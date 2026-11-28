@@ -111,7 +111,7 @@ runs on **Render** (free tier) from the same repo.
 
 1. **Firestore**: deploy the rules and indexes once: `npx firebase login`, then
    `npx firebase deploy --only firestore:rules,firestore:indexes --project <your-project-id>`.
-2. **API on Render**: New > Blueprint > pick this repo (it reads `render.yaml`). Fill in the secret values:
+2. **API on Render**: New > Blueprint > pick this repo and set the Blueprint path to `deploy/render.yaml` (it is not at the repo root, because Vercel would treat it as a second service). Fill in the secret values:
    `FIREBASE_SERVICE_ACCOUNT` (the whole service account JSON), `ANTHROPIC_API_KEY`, `LICHESS_TOKEN`,
    and `ALLOWED_ORIGINS` (your Vercel URL, e.g. `https://chessmove.vercel.app`). Note the service URL,
    e.g. `https://chessmove-api.onrender.com`.
