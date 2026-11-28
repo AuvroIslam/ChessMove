@@ -10,7 +10,7 @@ import { useArena } from "../lib/arena";
 import type { RunType } from "../lib/profiles";
 import { Icon, IconBadge, type IconName } from "../components/Icon";
 import { MiniBoard } from "../components/MiniBoard";
-import { LeaderLine, LeaderSkeleton, ploText, useLeaderboard } from "./LeaderboardPage";
+import { LeaderLine, LeaderSkeleton, useLeaderboard } from "./LeaderboardPage";
 import { HERO_PAIR, HERO_PUZZLE, Lives, RUN_INFO, useRunBests } from "./RunsPage";
 
 type ArenaMode = "puzzle" | "position";
@@ -57,7 +57,7 @@ const LEARN: { to: string; icon: IconName; title: string; meta: string }[] = [
 ];
 
 export function HomePage() {
-  const { profile, isGuest, user, available } = useAuth();
+  const { isGuest, user, available } = useAuth();
   const navigate = useNavigate();
   const arena = useArena();
   const [mode, setMode] = useState<ArenaMode>(loadMode);
@@ -108,12 +108,6 @@ export function HomePage() {
                 <Icon name="people" size={20} />
                 Play a friend
               </Link>
-              {profile && (
-                <Link to="/profile" className="home-plo" title={profile.provisional ? "Your PLO is still settling" : "Your PLO"}>
-                  <span className="home-kicker">Your PLO</span>
-                  <b className="num">{ploText(profile.plo, profile.provisional)}</b>
-                </Link>
-              )}
             </div>
           </div>
 

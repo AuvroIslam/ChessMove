@@ -95,23 +95,6 @@
   align-items: center;
   gap: 20px;
 }
-.home-plo {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.home-plo b {
-  font-size: 26px;
-  line-height: 1;
-  font-weight: 800;
-  color: var(--chalk);
-}
-.home-plo:hover b {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-
 .home-board {
   display: none; /* phones: the words and the button come first */
   margin: 0;
