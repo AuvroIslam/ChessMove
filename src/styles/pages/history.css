@@ -1,0 +1,115 @@
+/* Puzzle / position review (HistoryPage) and the profile's "Recent puzzles" list. */
+.hist-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hist-step {
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: var(--raised);
+  color: var(--chalk-2);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.hist-step.setup {
+  color: var(--pencil);
+  font-weight: 600;
+}
+.hist-step.you {
+  color: var(--chalk);
+}
+.hist-step.miss {
+  box-shadow: inset 0 0 0 2px var(--book-green);
+}
+.hist-step.active {
+  background: var(--raised-hover);
+  color: #fff;
+}
+.hist-src {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* the list on the profile */
+.hist-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: inherit;
+  border-radius: var(--r-ctl);
+  padding: 0 4px;
+}
+.hist-row:hover {
+  background: var(--hover);
+}
+.hist-list li + li {
+  border-top: 1px solid var(--rule);
+}
+.hist-what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.hist-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.hist-mark.ok {
+  background: rgba(129, 182, 76, 0.18);
+  color: var(--book-green);
+}
+.hist-mark.bad {
+  background: rgba(230, 70, 60, 0.16);
+  color: var(--flag-red);
+}
+.prof-tabs {
+  margin-bottom: 8px;
+}
+
+/* position review: two boards + a side panel */
+.hist-pos {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  padding: 16px 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.hist-pos-boards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-content: start;
+}
+.hist-pos-boards .pp-board {
+  width: 100%;
+  max-width: min(100%, calc(100dvh - var(--header-h) - 150px));
+}
+.hist-pos-boards .pp-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.hist-pos-side {
+  min-height: 0;
+  display: flex;
+}
+@media (max-width: 900px) {
+  .hist-pos {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    height: auto;
+  }
+}

@@ -1,0 +1,427 @@
+/* =====================================================================
+   Arena: lobby (.arena-*), match (.vs, .mt-*).
+   Shared play layout, boards and PloChip live in runs.css.
+   Visual system: docs/VISUAL.md section 0. Tokens come from core.css.
+   ===================================================================== */
+
+/* ------------------------------------------------------------------ lobby */
+/* top-aligned, so the head doesn't jump when the card changes height (idle, searching, offline) */
+.arena-page {
+  display: grid;
+  align-content: start;
+}
+.arena {
+  width: 100%;
+  max-width: 920px;
+  /* a fixed top offset (no jumping between states) that grows with tall windows, so the lobby sits
+     near the optical middle of a big screen instead of hugging the header */
+  margin: clamp(0px, 8vh - 24px, 56px) auto 0;
+  margin-top: clamp(0px, (100dvh - 640px) / 2.2 + 28px, 170px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.arena .page-head {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+  align-items: center;
+}
+.arena-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  min-height: 300px;
+}
+.arena-card .mode-switch {
+  margin-top: 0;
+}
+.arena-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.arena-facts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-body);
+  color: var(--chalk-2);
+}
+.arena-facts .icon {
+  flex-shrink: 0;
+  color: var(--pencil);
+}
+.arena-play {
+  margin-top: auto;
+}
+.btn.arena-play-btn {
+  min-height: 56px;
+  font-size: 18px;
+}
+.arena-note {
+  margin: 0;
+  text-align: center;
+}
+
+/* searching: a knight on a square, pulsing outward */
+.arena-search {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+.arena-pulse {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  margin: 18px 0 26px;
+  display: grid;
+  place-items: center;
+  background: var(--board-dark);
+  color: var(--sheet);
+  border-radius: var(--r-plate);
+}
+.arena-pulse::before,
+.arena-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--book-green);
+  border-radius: var(--r-plate);
+  animation: arena-pulse 1.8s ease-out infinite;
+}
+.arena-pulse::after {
+  animation-delay: 0.9s;
+}
+.arena-pulse.calm::before,
+.arena-pulse.calm::after {
+  border-color: var(--rule-strong);
+}
+@keyframes arena-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+.arena-search h2 {
+  margin: 0;
+  font-size: var(--fs-h2);
+  line-height: 1.2;
+  font-weight: 800;
+}
+.arena-search p {
+  margin: 0;
+}
+.arena-wait {
+  font-size: var(--fs-strong);
+  font-weight: 700;
+  color: var(--pencil);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.arena-search .btn {
+  margin-top: 6px;
+  min-width: 140px;
+}
+
+/* the right column: runs + leaderboard */
+.arena-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tile.arena-tile {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+.arena-tile h3 {
+  margin: 0;
+}
+.arena-tile p {
+  font-size: var(--fs-meta);
+  color: var(--pencil);
+}
+.arena-tile-best {
+  margin-left: auto;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pencil);
+  white-space: nowrap;
+}
+.arena-tile-best b {
+  display: block;
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--chalk);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.arena-side .section-label {
+  margin-top: 4px;
+}
+
+/* ------------------------------------------------------------------ match: scoreboard in the panel head */
+.mt-panel .panel-head {
+  padding: 12px 14px;
+}
+.vs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.vs-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.vs-side.opp {
+  align-items: flex-end;
+  text-align: right;
+}
+.vs-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  color: var(--chalk-2);
+}
+.vs-score {
+  font-size: 38px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--chalk);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.vs-score.ahead {
+  color: var(--book-green);
+}
+/* the clock: a lit face like a chess clock, red when time is short */
+.vs-clock {
+  min-width: 112px;
+  padding: 9px 14px 10px;
+  background: var(--chalk);
+  color: var(--ink);
+  border-radius: var(--r-ctl);
+  text-align: center;
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.vs-clock.idle {
+  background: var(--hall);
+  color: var(--pencil);
+}
+.vs-clock.low {
+  background: var(--flag-red);
+  color: var(--ink);
+}
+.mt-rule {
+  margin: 0;
+}
+.mt-mistakes .icon {
+  color: var(--pencil);
+}
+.mt-mistakes.has,
+.mt-mistakes.has .icon {
+  color: var(--flag-red);
+}
+.panel-foot .mt-foot-meta {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.panel-foot .btn.mt-resign {
+  flex: none;
+  margin-left: auto;
+}
+
+/* countdown: takes the place of the board(s) */
+.mt-count {
+  width: var(--board);
+  height: var(--board);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--table);
+  border-radius: var(--r-plate);
+}
+.mt-count.is-pick {
+  width: calc(2 * var(--pb) + var(--ws-gap));
+  height: calc(var(--pb) + var(--pp-q) + var(--pp-label) + var(--pp-foot));
+}
+.mt-count-num {
+  font-size: 120px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--chalk);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.mt-count-text {
+  font-size: var(--fs-strong);
+  font-weight: 700;
+  color: var(--pencil);
+}
+
+/* ------------------------------------------------------------------ match end */
+.mt-end h1 {
+  font-size: 30px;
+}
+.mt-end.win h1 {
+  color: var(--book-green);
+}
+.mt-final {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-top: 4px;
+  background: var(--hall);
+  border-radius: var(--r-ctl);
+}
+.mt-final-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.mt-final-side b {
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.mt-final-vs {
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  color: var(--pencil);
+}
+.mt-plo {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--chalk);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.mt-plo .up {
+  color: var(--book-green);
+}
+.mt-plo .down {
+  color: var(--flag-red);
+}
+.mt-plo span:not(.up):not(.down) {
+  color: var(--pencil);
+}
+
+/* ------------------------------------------------------------------ responsive */
+@media (max-width: 900px) {
+  .arena {
+    margin-top: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .arena .page-head {
+    flex-wrap: nowrap;
+  }
+  .arena .page-head p {
+    font-size: var(--fs-meta);
+  }
+  .arena-card {
+    min-height: 0;
+    padding: 14px;
+    gap: 12px;
+  }
+  .arena-facts {
+    gap: 6px;
+  }
+  .arena-search {
+    min-height: 300px;
+  }
+  .arena-side {
+    gap: 8px;
+  }
+  .tile.arena-tile {
+    padding: 10px 12px;
+  }
+  .mt-panel .panel-head {
+    padding: 8px 12px;
+  }
+  .vs-score {
+    font-size: 28px;
+  }
+  .vs-clock {
+    min-width: 84px;
+    font-size: 24px;
+    padding: 7px 10px 8px;
+  }
+  .mt-count-num {
+    font-size: 88px;
+  }
+  .mt-final-side b {
+    font-size: 34px;
+  }
+  .mt-end h1 {
+    font-size: 26px;
+  }
+}
+
+/* ------------------------------------------------------------------ late additions */
+.arena-note a {
+  color: var(--chalk);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* the answer log: one dot per item, green solved, red mistake */
+.mt-log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mt-log-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.mt-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.mt-dot.ok {
+  background: var(--book-green);
+}
+.mt-dot.bad {
+  background: var(--flag-red);
+}
+@media (max-width: 900px) {
+  /* the bottom bar already links to the leaderboard */
+  .arena-ranks {
+    display: none;
+  }
+}

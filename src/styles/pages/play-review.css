@@ -1,0 +1,425 @@
+/* =====================================================================
+   Play a bot (PlayPage) + Game review (ReviewPage)
+   Prefixes: .play-*  and  .rv-*
+   ===================================================================== */
+
+/* ------------------------------------------------------------------ play: bot picker */
+.play-bots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.play-bot {
+  gap: 8px;
+  padding: 12px;
+  font-family: inherit;
+  font-size: inherit;
+}
+/* hover feedback is the border colour only, no lift */
+.tile.play-bot:hover {
+  transform: none;
+}
+.play-bot.active {
+  background: var(--green-soft);
+}
+.play-bot-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.play-bot-name {
+  display: block;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.play-bot-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+/* level badge: one treatment for all four levels, only the text colour varies */
+.play-level {
+  padding: 1px 7px;
+  border-radius: var(--r-mark);
+  background: var(--raised);
+  font-size: 12px;
+  font-weight: 700;
+}
+.play-level.tone-green {
+  color: var(--green-hover);
+}
+.play-level.tone-blue {
+  color: var(--chalk-2);
+}
+.play-level.tone-gold {
+  color: var(--gold);
+}
+.play-level.tone-red {
+  color: #ff8a7a;
+}
+.play-bot-blurb {
+  color: var(--chalk-2);
+  font-size: 13px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.play-start {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.play-start-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.play-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--chalk-2);
+  white-space: nowrap;
+}
+.play-swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+.play-swatch.white {
+  background: #eee;
+  color: #222;
+}
+.play-swatch.black {
+  background: #111;
+  color: #eee;
+  border: 1px solid #555;
+}
+.play-eval-toggle {
+  min-height: 38px;
+  font-weight: 700;
+}
+.play-go {
+  margin-left: auto;
+  min-width: 220px;
+}
+
+/* ------------------------------------------------------------------ shared: panel body */
+/* .panel-body is a flex column that scrolls. Without this, its scrollable children
+   (the move strip) would be squashed to nothing when the body overflows on phones. */
+.play-panel .panel-body > *,
+.rv-panel .panel-body > * {
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------------ play: game */
+.play-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.play-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.play-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.play-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: blink 1s infinite;
+}
+.play-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.play-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.play-resign {
+  margin-left: auto;
+}
+.btn.ghost.play-on {
+  color: var(--green-hover);
+}
+.play-xp {
+  color: var(--gold);
+}
+
+/* ------------------------------------------------------------------ review: input (a hub page like the others) */
+.rv-input {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rv-pgn {
+  height: clamp(120px, 34dvh, 260px);
+  resize: none;
+}
+.rv-input-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rv-depth {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rv-depth .select {
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.rv-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 50px;
+  justify-content: center;
+}
+.rv-progress-bar {
+  height: 10px;
+  background: var(--panel-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.rv-progress-bar span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* ------------------------------------------------------------------ review: results */
+.rv-players {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.rv-player {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+}
+.rv-player-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rv-accuracy {
+  font-size: 13px;
+  color: var(--pencil);
+}
+.rv-accuracy b {
+  color: var(--chalk);
+}
+/* inaccuracies / mistakes / blunders per player, always visible */
+.rv-counts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rv-count-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13px;
+  color: var(--chalk-2);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.rv-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rv-move {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--panel-2);
+  border-radius: var(--radius-sm);
+  border-left: 4px solid var(--line);
+  padding: 10px 12px;
+}
+.rv-move-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rv-score {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--text-2);
+  background: var(--panel-3);
+  border-radius: 5px;
+  padding: 1px 7px;
+}
+.rv-best {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--text-2);
+}
+
+.rv-graph {
+  display: block;
+  width: 100%;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.rv-graph-bg {
+  fill: #403d39;
+}
+.rv-graph-white {
+  fill: #e8e8e8;
+}
+.rv-graph-mid {
+  stroke: #888;
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+.rv-graph-cursor {
+  stroke: var(--green);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.rv-graph circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.rv-summary {
+  flex-shrink: 0;
+}
+.rv-summary table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.rv-summary th,
+.rv-summary td {
+  padding: 4px 12px;
+  text-align: center;
+}
+.rv-summary th:first-child,
+.rv-summary td:first-child {
+  text-align: left;
+}
+.rv-summary tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+/* ------------------------------------------------------------------ responsive */
+@media (max-width: 960px) {
+  .play-bots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .play-bots {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .play-bot {
+    padding: 10px;
+    gap: 6px;
+  }
+  .play-bot-blurb {
+    font-size: 13px;
+  }
+  /* keep the start bar reachable while picking a bot */
+  .play-start {
+    position: sticky;
+    bottom: 0;
+    gap: 10px;
+    padding: 12px;
+    z-index: 2;
+  }
+  .play-start-group {
+    width: 100%;
+  }
+  .play-start-group .segmented {
+    flex: 1;
+  }
+  .play-start-group .segmented button {
+    padding: 8px 6px;
+    min-height: 38px;
+  }
+  /* the Play button gets its own full-width row under the colour and eval toggles */
+  .play-eval-toggle,
+  .play-go {
+    flex: 1 1 100%;
+    margin-left: 0;
+    min-width: 0;
+  }
+  .ws-top .play-tag {
+    font-size: 14px;
+  }
+  /* tap targets >= 38px on touch screens */
+  .btn.small.play-ctl,
+  .rv-panel .btn.small {
+    min-height: 38px;
+  }
+  .rv-panel .btn.icon-only.small {
+    width: 38px;
+  }
+  .rv-input-actions .btn.big {
+    flex: 1 1 100%;
+  }
+  .rv-graph {
+    height: 52px;
+  }
+}
+@media (max-width: 420px) {
+  .play-bot-top .icon-badge {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .play-bot-name {
+    font-size: 15px;
+    white-space: normal; /* "Grandmaster Gus" wraps instead of being cut off on narrow tiles */
+  }
+}
+@media (max-width: 380px) {
+  /* very narrow phones: the White / Random / Black buttons explain themselves */
+  .play-start-group .play-label {
+    display: none;
+  }
+}

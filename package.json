@@ -1,0 +1,49 @@
+{
+  "name": "chessmove",
+  "version": "1.0.0",
+  "description": "ChessMove - learn chess with club-level opening lines, middlegame lessons, endgame drills, game review and an AI coach",
+  "scripts": {
+    "postinstall": "node scripts/copy-engine.mjs",
+    "dev": "concurrently -n fb,web,api -c yellow,green,cyan \"npm:emulators\" \"vite\" \"tsx watch server/index.ts\"",
+    "dev:live": "concurrently -n web,api -c green,cyan \"vite\" \"tsx watch server/index.ts\"",
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-chessmove --import .firebase-data --export-on-exit .firebase-data",
+    "build": "tsc --noEmit && vite build",
+    "start": "tsx server/index.ts",
+    "typecheck": "tsc --noEmit",
+    "verify-content": "tsx scripts/verify-content.ts",
+    "test:glicko": "tsx scripts/test-glicko.ts",
+    "test:arena": "firebase emulators:exec --only auth,firestore --project demo-chessmove \"tsx scripts/test-arena.ts\"",
+    "test:arena:live": "tsx scripts/test-arena.ts --live"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/express": "^4.17.25",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^4.7.0",
+    "concurrently": "^10.0.7",
+    "fzstd": "^0.1.1",
+    "puppeteer-core": "^25.19.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "chess.js": "^1.4.0",
+    "express": "^4.22.3",
+    "firebase": "^13.4.0",
+    "firebase-admin": "^14.5.1",
+    "lucide-react": "^1.83.0",
+    "react": "^19.3.1",
+    "react-chessboard": "^5.12.4",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "stockfish": "^19.0.1",
+    "ws": "^8.23.1"
+  },
+  "private": true
+}

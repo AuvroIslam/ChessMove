@@ -1,0 +1,562 @@
+/* Home: puzzle-first (docs/ARENA.md section 7).
+   Desktop (fits 1280x650 without scrolling): a 2-column grid.
+     [ Arena hero: words + board as one centred group ] [ Top players ]
+     [ Puzzle Run                ] [ Position Run                      ]
+     [ Learn strip: six compact tiles                                  ]
+   The hero takes whatever height is left (a size container) and the board is sized from it.
+   Phones: one column, the hero has no board, and the page scrolls.
+   Overrides of core classes use two classes (e.g. `.tile.home-run`) so they win in any load order. */
+
+.page.home {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+.home-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.home-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pencil);
+  white-space: nowrap;
+}
+.home-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  color: var(--chalk-2);
+}
+.home-more:hover {
+  color: var(--chalk);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- hero: the arena */
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding: 18px 16px;
+  background: var(--table);
+  border-radius: var(--r-plate);
+}
+.home-hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.home-title {
+  font-size: 30px;
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--chalk);
+  margin: 8px 0 10px;
+  text-wrap: balance;
+}
+.home-lead {
+  text-wrap: pretty;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--chalk-2);
+  margin: 0 0 16px;
+}
+.home-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  width: 100%;
+}
+.segmented.home-modes {
+  align-self: flex-start;
+}
+.home-modes button {
+  padding: 0 16px;
+}
+.home-mode-hint {
+  font-size: var(--fs-meta);
+  color: var(--pencil);
+}
+.home-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.home-plo {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.home-plo b {
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--chalk);
+}
+.home-plo:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.home-board {
+  display: none; /* phones: the words and the button come first */
+  margin: 0;
+}
+.home-board-frame {
+  pointer-events: none;
+}
+/* positions mode: two thumbnails, A and B */
+.home-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+  gap: 12px;
+}
+.home-pair-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  color: var(--chalk);
+}
+.home-pair-board .thumb-board {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+.home-caption {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--pencil);
+  text-wrap: balance;
+}
+.home-caption b {
+  color: var(--chalk-2);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- run cards */
+.home-runs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.tile.home-run {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+.home-run-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.home-run-text h3 {
+  margin: 0;
+}
+.home-run-sub {
+  font-size: var(--fs-meta);
+  line-height: 1.35;
+  color: var(--chalk-2);
+}
+.home-lives {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 3px;
+  color: var(--pencil);
+  font-size: 12px;
+  font-weight: 600;
+}
+.home-lives > span {
+  margin-left: 6px;
+}
+.home-run-best {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+.home-run-best b {
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--chalk);
+}
+/* ---------------------------------------------------------------- the /runs page */
+.runs-inner {
+  max-width: 900px;
+}
+.runs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.tile.runs-card {
+  gap: 12px;
+  padding: 16px;
+}
+/* a look at what you will solve: one board, or the A/B pair, on a Hall tray */
+.runs-preview {
+  --thumb: min(176px, calc(50% - 5px));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--r-ctl);
+  background: var(--hall);
+}
+.runs-preview .thumb-board {
+  width: var(--thumb);
+  aspect-ratio: 1 / 1;
+}
+.runs-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.runs-card-head h3 {
+  margin: 0;
+}
+.runs-card .home-lives {
+  display: inline-flex;
+}
+.runs-card-text {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  color: var(--chalk-2);
+}
+.btn.runs-go {
+  align-self: flex-start;
+}
+@media (min-width: 901px) {
+  .page.runs-page {
+    display: flex;
+  }
+  .runs-inner {
+    width: 100%;
+    margin: auto; /* one centred group on tall screens */
+  }
+}
+@media (min-width: 901px) and (max-height: 720px) {
+  .runs-preview {
+    --thumb: min(156px, calc(50% - 5px));
+  }
+}
+
+/* ---------------------------------------------------------------- top players */
+.home-ranks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 12px 12px;
+  min-height: 0;
+}
+.home-ranks-head,
+.home-learn-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+}
+.home-ranks-head h2,
+.home-learn-head h2 {
+  margin: 0;
+  font-size: var(--fs-h3);
+}
+.home-ranks-list .lb-row {
+  grid-template-columns: 28px minmax(0, 1fr) 56px;
+  min-height: 44px;
+  padding: 0 4px;
+}
+.home-ranks-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 12px;
+  text-align: center;
+  font-size: var(--fs-body);
+  color: var(--pencil);
+}
+.home-ranks-foot {
+  margin-top: auto;
+  padding: 10px 4px 0;
+  border-top: 1px solid var(--rule);
+}
+.home-ranks .lb-skeleton {
+  padding: 4px 0;
+}
+
+/* ---------------------------------------------------------------- learn strip */
+.home-learn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.home-learn-head {
+  padding: 0 2px;
+}
+.home-learn-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.tile.home-learn-tile {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.home-learn-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.home-learn-text b {
+  font-size: var(--fs-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-learn-text .meta {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- desktop */
+@media (min-width: 901px) {
+  .page.home {
+    display: flex;
+  }
+  .home-inner {
+    width: 100%;
+    height: 100%;
+    max-height: 700px; /* tall screens: the leftover goes above and below */
+    margin: auto;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "hero ranks"
+      "runs runs"
+      "learn learn";
+  }
+  .home-hero {
+    grid-area: hero;
+    --pad-y: 24px;
+    --pad-x: 36px;
+    --gap: clamp(32px, 3.5vw, 56px);
+    --text: 27rem; /* 432px: the words' column */
+    --cap: 24px; /* caption line under the board */
+    container-type: size;
+    min-height: 300px;
+    grid-template-columns: minmax(0, var(--text)) auto;
+    justify-content: center; /* words + board are ONE centred group */
+    align-items: center;
+    column-gap: var(--gap);
+    padding: var(--pad-y) var(--pad-x);
+  }
+  /* cq units resolve against .home-hero, so the size is set on its children */
+  .home-hero > * {
+    --home-board: clamp(200px, min(100cqh - var(--cap) - 8px, 100cqw - var(--text) - var(--gap)), 440px);
+  }
+  .home-board {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    width: var(--home-board);
+    /* same height in both modes, so switching never moves the words */
+    height: calc(var(--home-board) + var(--cap) + 8px);
+  }
+  /* positions: the A/B pair is shorter than the board, so it and its caption sit centred together */
+  .home-board-frame.home-pair {
+    height: auto;
+  }
+  .home-board-frame {
+    width: var(--home-board);
+    height: var(--home-board);
+  }
+  .home-caption {
+    height: var(--cap);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .home-title {
+    font-size: clamp(34px, 3vw, 44px);
+  }
+  .home-runs {
+    grid-area: runs;
+  }
+  .home-ranks {
+    grid-area: ranks;
+  }
+  /* the five rows share the card's height (up to 56px each) */
+  .home-ranks-list {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .home-ranks-list .lb-row {
+    flex: 1 1 0;
+    max-height: 56px;
+  }
+  .home-learn {
+    grid-area: learn;
+  }
+  .home-learn-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+/* big screens (1920x960 and up): let the page grow, so the hero board isn't a small island */
+@media (min-width: 1500px) and (min-height: 860px) {
+  .home-inner {
+    max-width: 1380px;
+    max-height: 820px;
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+/* short laptop windows (1280x650): tighter hero, the run cards drop their lives line */
+@media (min-width: 901px) and (max-height: 720px) {
+  .page.home {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .home-hero {
+    --pad-y: 16px;
+  }
+  .home-title {
+    margin-bottom: 8px;
+  }
+  .home-lead {
+    margin-bottom: 12px;
+  }
+  .home-mode {
+    margin-bottom: 14px;
+  }
+  .tile.home-run {
+    padding: 12px 16px;
+  }
+  .home-lives {
+    display: none;
+  }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .home-inner {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+  .tile.home-learn-tile {
+    gap: 8px;
+    padding: 10px 8px;
+  }
+  .home-learn-text b {
+    font-size: var(--fs-body);
+  }
+  .home-hero {
+    --pad-x: 24px;
+    --text: 22rem;
+  }
+}
+
+/* ---------------------------------------------------------------- phones */
+@media (max-width: 900px) {
+  .page.home {
+    padding: 12px 12px 20px;
+  }
+  .home-actions .btn.big {
+    flex: 1;
+    max-width: 260px;
+  }
+  .runs-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .runs-preview {
+    --thumb: min(150px, calc(50% - 5px));
+    padding: 12px;
+  }
+}
+/* phones: both run cards fit without scrolling (shorter previews, the long text is on the run page) */
+@media (max-width: 560px) {
+  .tile.runs-card {
+    gap: 10px;
+    padding: 12px;
+  }
+  .runs-preview {
+    --thumb: 116px;
+    padding: 10px;
+  }
+  .runs-card-text {
+    display: none;
+  }
+  .runs-card .icon-badge {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .btn.runs-go {
+    align-self: stretch;
+  }
+}
+@media (max-width: 560px) {
+  .home-runs {
+    gap: 8px;
+  }
+  /* two narrow cards side by side: icon on top, best under the title */
+  .tile.home-run {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 8px;
+    padding: 12px;
+  }
+  .tile.home-run .icon-badge {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .tile.home-run .home-run-text {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .tile.home-run .home-run-text h3 {
+    font-size: var(--fs-strong);
+  }
+  .home-run .home-run-sub {
+    display: none;
+  }
+  .home-run .home-run-best b {
+    font-size: 22px;
+  }
+  .home-run .home-lives > span {
+    display: none;
+  }
+  .home-learn-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tile.home-learn-tile {
+    padding: 10px;
+  }
+}

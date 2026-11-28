@@ -1,0 +1,183 @@
+/* Line preview bar ("show this line on the board").
+   Follows docs/VISUAL.md: a chess record sits on Sheet paper (the board's light square),
+   ink is Table, the current move uses the board's last-move tint. */
+
+.line-preview {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px;
+  background: var(--sheet, #ebecd0);
+  color: var(--table, #211f1c);
+  border-radius: 4px;
+}
+.line-preview .btn {
+  flex-shrink: 0;
+}
+.lp-close {
+  background: var(--table, #211f1c);
+  color: var(--chalk, #f1efe8);
+}
+.lp-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.15;
+}
+.lp-title {
+  font-size: 0.74rem;
+  color: var(--sheet-num, #4e5a3c);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lp-title b {
+  color: var(--table, #211f1c);
+}
+.lp-moves {
+  display: flex;
+  gap: 1px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+.lp-moves::-webkit-scrollbar {
+  display: none;
+}
+.lp-move {
+  border: 0;
+  background: transparent;
+  color: var(--table, #211f1c);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 4px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.lp-move:hover {
+  background: var(--sheet-hover, #dfe1bf);
+}
+.lp-move.active {
+  background: var(--sheet-current, #b2c544);
+}
+.lp-move.upcoming {
+  color: var(--sheet-num, #4e5a3c);
+  font-weight: 500;
+}
+.lp-no {
+  color: var(--sheet-num, #4e5a3c);
+  font-weight: 500;
+  margin-right: 2px;
+}
+.lp-move:focus-visible,
+.line-preview .btn:focus-visible {
+  outline: 2px solid var(--table, #211f1c);
+  outline-offset: 1px;
+}
+
+/* the controls row holds the bar edge to edge while previewing */
+.ws.previewing .ws-controls {
+  align-items: stretch;
+  padding-top: 4px;
+}
+
+/* "Show on board" buttons under coach answers */
+.coach-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+.coach-line-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--rule-strong, #7a7468);
+  background: transparent;
+  color: var(--chalk, #f1efe8);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.coach-line-btn:hover {
+  background: var(--hover, #36332f);
+}
+.coach-line-btn.active {
+  border-color: var(--green, #81b64c);
+}
+.coach-line-btn .cl-title {
+  font-weight: 700;
+}
+.coach-line-btn .cl-moves {
+  color: var(--pencil, #a8a293);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+.coach-line-btn .icon {
+  flex-shrink: 0;
+}
+
+/* phones: the coach sheet covers the board, so hide it while a line is being shown
+   (it comes back, with the conversation, when the preview is closed) */
+@media (max-width: 900px) {
+  .ws.previewing .coach-sheet {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+.coach-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* top-3 rows open their engine line on the board */
+.top-move[data-clickable] {
+  cursor: pointer;
+}
+.top-move[data-clickable]:hover {
+  background: var(--hover, #36332f);
+}
+.top-move[data-clickable]:focus-visible {
+  outline: 2px solid var(--chalk, #f1efe8);
+  outline-offset: 1px;
+}
+
+/* each coach line: "show it" plus "What next?" to continue from its end */
+.coach-line-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.coach-line-row > .coach-line-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.coach-line-next {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+/* a follow-up question is tagged with the line it continues from */
+.msg-after {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pencil);
+}

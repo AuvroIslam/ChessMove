@@ -1,0 +1,127 @@
+rules_version = '2';
+
+// ChessMove (docs/ARENA.md sections 3 and 10).
+// The API server writes ratings, results and matches with the Admin SDK, which skips these
+// rules. Clients may only create their own profile with the default values, change their
+// own name, raise (never lower) their own best run scores up to a cap, and mark their own
+// doc as registered once they have really signed in with Google or email.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAnonymous() {
+      return request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    function validName(n) {
+      return n is string && n.matches('^[A-Za-z0-9_ ]{3,20}$') && n.trim().size() >= 3;
+    }
+
+    // Best runs are reported by the client, so they can't be proven. The cap keeps them sane:
+    // both practice pools hold more than 500 items, so a run never repeats an item before it.
+    function validRunScore(x) {
+      return x is int && x >= 0 && x <= 500;
+    }
+
+    function validBestRun(b) {
+      return b is map && b.keys().hasOnly(['puzzle', 'position']) && b.keys().hasAll(['puzzle', 'position'])
+        && validRunScore(b.puzzle) && validRunScore(b.position);
+    }
+
+    // updatedAt is either left alone or set to the server time (serverTimestamp()).
+    function validUpdatedAt() {
+      return request.resource.data.updatedAt == resource.data.updatedAt
+        || request.resource.data.updatedAt == request.time;
+    }
+
+    // guest stays the same, or flips true -> false when the token is a real (linked) account.
+    function validGuestChange() {
+      return request.resource.data.guest == resource.data.guest
+        || (resource.data.guest == true && request.resource.data.guest == false && !isAnonymous());
+    }
+
+    match /users/{uid} {
+      // Anyone can open a profile by its uid. Listing (queries) is limited to registered
+      // players: that is all the leaderboard needs, and nobody can look guests up by name
+      // (which would tell a bot opponent, who has no doc, apart from a real guest).
+      allow get: if true;
+      allow list: if resource.data.guest == false;
+
+      // Create your own profile with the defaults only.
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly([
+             'name', 'guest', 'plo', 'rd', 'vol', 'provisional', 'games', 'wins', 'losses', 'draws',
+             'bestRun', 'createdAt', 'updatedAt', 'lastMatchAt'])
+        && request.resource.data.keys().hasAll([
+             'name', 'guest', 'plo', 'rd', 'vol', 'provisional', 'games', 'wins', 'losses', 'draws',
+             'bestRun', 'createdAt', 'updatedAt', 'lastMatchAt'])
+        && validName(request.resource.data.name)
+        && request.resource.data.guest == isAnonymous()
+        && request.resource.data.plo == 1500
+        && request.resource.data.rd == 350
+        && request.resource.data.vol == 0.06
+        && request.resource.data.provisional == true
+        && request.resource.data.games == 0
+        && request.resource.data.wins == 0
+        && request.resource.data.losses == 0
+        && request.resource.data.draws == 0
+        && request.resource.data.bestRun == { 'puzzle': 0, 'position': 0 }
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.lastMatchAt == null;
+
+      // Change your name, raise your best runs, become registered. Nothing else.
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'bestRun', 'updatedAt', 'guest'])
+        && validName(request.resource.data.name)
+        && validBestRun(request.resource.data.bestRun)
+        && request.resource.data.bestRun.puzzle >= resource.data.bestRun.puzzle
+        && request.resource.data.bestRun.position >= resource.data.bestRun.position
+        && validUpdatedAt()
+        && validGuestChange();
+
+      allow delete: if false;
+    }
+
+    match /matches/{matchId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Your own puzzle/position history (src/lib/history.ts), for review on your profile.
+    // Private: only you can read it. You can add entries and delete them, never edit them.
+    // It's self-reported practice data, so it never touches ratings.
+    match /users/{uid}/history/{hid} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly([
+             'kind', 'source', 'at', 'correct', 'rating', 'matchId', 'puzzleId', 'fen', 'setup', 'line',
+             'played', 'left', 'right', 'forSide', 'picked', 'answer', 'explanation'])
+        && request.resource.data.kind in ['puzzle', 'position']
+        && request.resource.data.source in ['run', 'match']
+        && request.resource.data.at is int
+        && request.resource.data.correct is bool
+        && request.resource.data.rating is number
+        && (!('line' in request.resource.data) || (request.resource.data.line is list && request.resource.data.line.size() <= 16))
+        && (!('played' in request.resource.data) || (request.resource.data.played is list && request.resource.data.played.size() <= 16))
+        && (!('explanation' in request.resource.data) || (request.resource.data.explanation is string && request.resource.data.explanation.size() <= 400))
+        && (!('fen' in request.resource.data) || request.resource.data.fen.size() <= 100)
+        && (!('left' in request.resource.data) || request.resource.data.left.size() <= 100)
+        && (!('right' in request.resource.data) || request.resource.data.right.size() <= 100);
+      allow update: if false;
+    }
+
+    // Everything else, including matchMeta/* (server-only: bot flag, anti-farming and timing
+    // notes), is closed to clients.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

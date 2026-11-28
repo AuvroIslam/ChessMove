@@ -1,0 +1,469 @@
+/* =====================================================================
+   Play screens shared by the Arena match and the solo Runs:
+   the play layout (.play), PuzzleBoard (.pz-*), PositionPick (.pp-*), PloChip (.plo-*),
+   lives (.lives) and the run pages (.run-*).
+   Visual system: docs/VISUAL.md section 0. Tokens come from core.css.
+   ===================================================================== */
+
+/* ------------------------------------------------------------------ layout: stage + panel */
+.play {
+  --pp-q: 30px;
+  --pp-label: 30px;
+  --pp-foot: 28px;
+  /* one board of a "which is better" pair */
+  --pb: min(
+    calc((100vw - var(--panel-w) - 2 * var(--ws-gap) - 2 * var(--ws-pad) - 24px) / 2),
+    calc(100dvh - var(--header-h) - var(--bottombar-h) - 2 * var(--ws-pad) - var(--pp-q) - var(--pp-label) - var(--pp-foot) - 8px),
+    600px
+  );
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto var(--panel-w);
+  justify-content: center;
+  gap: var(--ws-gap);
+  padding: var(--ws-pad);
+  overflow: hidden;
+}
+.play-stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.play-side {
+  position: relative;
+  min-height: 0;
+  display: flex;
+}
+/* the row under a puzzle board: same height and keys as the board pages */
+.play-ctl {
+  width: var(--board);
+  align-items: center;
+}
+.play-ctl .meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+/* big screens: the pair of boards stops growing, so it sits in the middle instead of at the top */
+.play.is-pick .play-stage {
+  justify-content: center;
+}
+.play-ctl > .grow {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------------ PuzzleBoard */
+.pz-board {
+  position: relative;
+  width: var(--board);
+  height: var(--board);
+  flex: none;
+}
+.pz-board .board-wrap {
+  border-radius: var(--r-plate);
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color var(--t-fast);
+}
+.pz-board.flash-bad .board-wrap {
+  outline-color: var(--flag-red);
+}
+.pz-board.flash-good .board-wrap {
+  outline-color: var(--book-green);
+}
+.pz-promo {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: rgba(22, 21, 19, 0.6);
+  border-radius: var(--r-plate);
+}
+.pz-promo-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  background: var(--table);
+  border-radius: var(--r-plate);
+}
+.pz-promo-title {
+  font-size: var(--fs-strong);
+  font-weight: 700;
+  color: var(--chalk);
+}
+.pz-promo-row {
+  display: flex;
+  gap: 8px;
+}
+/* a piece on a light square, like the board */
+.btn.pz-promo-btn {
+  width: 64px;
+  height: 64px;
+  padding: 4px;
+  background: var(--sheet);
+  border-color: var(--sheet-rule);
+}
+.btn.pz-promo-btn:hover {
+  background: var(--sheet-hover);
+}
+.btn.pz-promo-btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------------------------------------------ PositionPick */
+.pp {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pp-q {
+  height: var(--pp-q);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--chalk);
+}
+.pp-q b {
+  font-weight: 800;
+  margin-left: 0.3em;
+}
+/* .pp-q is a flex row, which drops the spaces around the chip */
+.pp-q .turn-chip {
+  margin: 0 2px 0 7px;
+}
+.pp-boards {
+  display: flex;
+  gap: var(--ws-gap);
+}
+.pp-pos {
+  width: var(--pb);
+  display: flex;
+  flex-direction: column;
+}
+.pp-label {
+  height: var(--pp-label);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--chalk);
+  font-size: 17px;
+  line-height: 1;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pp-better,
+.pp-worse {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-meta);
+  font-weight: 800;
+}
+.pp-better {
+  color: var(--book-green);
+}
+.pp-worse {
+  color: var(--flag-red);
+}
+.pp-board-btn {
+  display: block;
+  width: var(--pb);
+  height: var(--pb);
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--r-ctl);
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  cursor: pointer;
+  transition:
+    outline-color var(--t-fast),
+    opacity var(--t-fast);
+}
+.pp-board-btn:hover:not(:disabled),
+.pp-board-btn:focus-visible {
+  outline-color: var(--chalk);
+}
+.pp-board-btn:disabled {
+  cursor: default;
+}
+.pp-board {
+  width: 100%;
+  height: 100%;
+}
+.pp-pos.is-picked .pp-board-btn {
+  outline: 3px solid var(--chalk);
+}
+.pp-pos.is-right .pp-board-btn {
+  outline: 3px solid var(--book-green);
+}
+.pp-pos.is-wrong .pp-board-btn {
+  outline: 3px solid var(--flag-red);
+}
+.pp-pos.is-dim .pp-board-btn {
+  opacity: 0.7;
+}
+.pp-foot {
+  height: var(--pp-foot);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  color: var(--pencil);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ PloChip */
+.plo-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 8px 4px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-ctl);
+  color: var(--chalk);
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.plo-num {
+  font-size: 15px;
+  font-weight: 800;
+}
+.plo-q {
+  color: var(--pencil);
+  margin-left: 1px;
+}
+.plo-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pencil);
+}
+.plo-delta {
+  font-size: 13px;
+  font-weight: 800;
+}
+.plo-delta.up {
+  color: var(--book-green);
+}
+.plo-delta.down {
+  color: var(--flag-red);
+}
+.plo-small {
+  padding: 2px 6px 3px;
+}
+.plo-small .plo-num {
+  font-size: 13px;
+}
+.plo-small .plo-label {
+  font-size: 11px;
+}
+/* lobby head: a solid stat tile, not an outlined box that reads like a button or a field */
+.plo-big {
+  padding: 8px 14px 10px;
+  gap: 7px;
+  border-color: transparent;
+  background: var(--table);
+  border-radius: var(--r-plate);
+}
+.plo-big .plo-num {
+  font-size: 28px;
+}
+.plo-big .plo-label {
+  font-size: var(--fs-meta);
+}
+.plo-big .plo-delta {
+  font-size: 17px;
+}
+
+/* ------------------------------------------------------------------ lives */
+.lives {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--flag-red);
+}
+.lives .life.lost {
+  color: var(--rule-strong);
+  opacity: 0.55;
+}
+
+/* ------------------------------------------------------------------ run pages */
+.run-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.run-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: var(--hall);
+  border-radius: var(--r-ctl);
+  min-width: 0;
+}
+.run-stat b {
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--chalk);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.run-stat span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pencil);
+}
+.run-stat.good b {
+  color: var(--book-green);
+}
+.run-explain {
+  font-size: var(--fs-body);
+  color: var(--chalk-2);
+}
+.run-card {
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 24px 20px 20px;
+}
+.run-card h1 {
+  margin: 4px 0 0;
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 800;
+}
+.run-card p {
+  margin: 0;
+}
+.run-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 6px 0 4px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.run-rules li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-body);
+  color: var(--chalk-2);
+}
+.run-rules li .icon {
+  flex-shrink: 0;
+  color: var(--pencil);
+}
+.run-big {
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--chalk);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.run-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-strong);
+  font-weight: 700;
+  color: var(--pencil);
+}
+.run-best.new {
+  color: var(--book-green);
+}
+.run-card .row {
+  justify-content: center;
+  width: 100%;
+}
+.run-card .row .btn {
+  flex: 1;
+}
+.run-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ------------------------------------------------------------------ responsive */
+@media (max-width: 900px) {
+  .play {
+    --pp-q: 26px;
+    --pp-label: 26px;
+    --pp-foot: 24px;
+    --pb: min(calc((100vw - 2 * var(--ws-pad) - var(--ws-gap) - 8px) / 2), calc((100dvh - var(--header-h) - var(--bottombar-h)) * 0.36), 340px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    justify-items: center;
+  }
+  .play-stage,
+  .play-side {
+    width: 100%;
+    max-width: var(--board);
+  }
+  .play.is-pick .play-stage,
+  .play.is-pick .play-side {
+    max-width: calc(2 * var(--pb) + var(--ws-gap) + 8px);
+  }
+  .play-stage {
+    align-items: center;
+  }
+  .pp-q {
+    font-size: 15px;
+  }
+  .pp-boards {
+    gap: calc(var(--ws-gap) + 8px);
+  }
+  .pp-board-btn,
+  .pp-board-btn:hover:not(:disabled),
+  .pp-board-btn:focus-visible {
+    outline-offset: 1px;
+  }
+  .pp-label {
+    font-size: 15px;
+  }
+  .pp-worse .icon + *,
+  .pp-worse {
+    font-size: 12px;
+  }
+  .btn.pz-promo-btn {
+    width: 52px;
+    height: 52px;
+  }
+  .run-stat b {
+    font-size: 19px;
+  }
+  .run-stat {
+    padding: 6px 8px;
+  }
+}
+/* phones: the row under the board keeps to one line (side chip, puzzle number, mistakes) */
+@media (max-width: 480px) {
+  .play-ctl {
+    gap: 10px;
+  }
+  .play-ctl > .meta + .meta {
+    display: none;
+  }
+}
+.run-link {
+  color: var(--chalk);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

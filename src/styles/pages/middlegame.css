@@ -1,0 +1,472 @@
+/* =====================================================================
+   Middlegame: list page (.mg-page), lesson (.mg-*), "which is better" quiz (.qz-*)
+   Visual system: docs/VISUAL.md ("Scoresheet"). Tokens and shared classes come
+   from core.css; this file only places them. No shadows for depth, no pills,
+   no circles, no gradients, no hover lift.
+   ===================================================================== */
+
+/* ------------------------------------------------------------------ list page */
+/* progress in the page head: a crosstable score ("3/6"), not a pill */
+
+/* the two tools (quiz, position lab): wide row plates above the numbered lessons */
+.mg-features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.tile.mg-feature {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+.mg-feature p {
+  margin: 2px 0 6px;
+}
+.mg-tile-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+/* section header on Hall: condensed h2, no rule */
+.mg-section {
+  margin: 0 0 10px;
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--chalk);
+}
+.mg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  gap: 12px;
+}
+.tile.mg-lesson-tile {
+  gap: 8px;
+}
+/* "Lesson 3": a real sequence, so it is numbered; tabular like a chapter list */
+.mg-num {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pencil);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.mg-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mg-meta {
+  margin-top: auto;
+}
+
+/* ------------------------------------------------------------------ lesson */
+.mg-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+/* step markers: round dots (never squares, which read as checkboxes).
+   small grey = reading step, larger pencil = exercise, green = solved,
+   the current step is a chalk pill. */
+.mg-dots {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.mg-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+}
+.mg-dot span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 5px;
+  background: var(--rule-strong);
+  transition:
+    background-color var(--t-fast),
+    width var(--t-fast);
+}
+.mg-dot.is-exercise span {
+  width: 11px;
+  height: 11px;
+  background: var(--pencil);
+}
+.mg-dot.is-solved span {
+  background: var(--book-green);
+}
+.mg-dot:hover span {
+  background: var(--chalk-2);
+}
+.mg-dot.is-active span {
+  width: 22px;
+  height: 10px;
+  background: var(--chalk);
+}
+.mg-dot.is-active.is-solved span {
+  background: var(--book-green);
+}
+.mg-dot:focus-visible {
+  outline-offset: -2px;
+}
+
+.mg-lesson .panel-foot .mg-foot-back {
+  flex: none;
+  width: 44px;
+  padding: 0;
+}
+.mg-lesson .panel-foot .btn.primary {
+  flex: 2;
+}
+.mg-lesson-title {
+  min-width: 0;
+}
+.mg-step-count {
+  white-space: nowrap;
+}
+.mg-step-title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  color: var(--chalk);
+}
+.mg-step-text {
+  color: var(--chalk-2);
+}
+
+/* exercise: no box of its own (the panel is the plate); the prompt reads like
+   "White to play" under a book diagram, marked with the your-move green */
+.mg-task {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mg-task-prompt {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--chalk);
+  font-size: 15px;
+  font-weight: 700;
+}
+.mg-task-prompt .icon {
+  color: var(--book-green);
+  margin-top: 1px;
+}
+
+/* multiple choice: outlined answer rows, lettered like a) b) c) in a book */
+.mg-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mg-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px 8px 10px;
+  text-align: left;
+  background: var(--hall);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-ctl);
+  color: var(--chalk);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    border-color var(--t-fast);
+}
+.mg-option:hover:not(:disabled) {
+  background: var(--hover);
+  border-color: var(--chalk);
+}
+.mg-option:disabled {
+  cursor: default;
+}
+.mg-option.is-correct {
+  border-color: var(--book-green);
+}
+.mg-option.is-correct .icon,
+.mg-option.is-correct .mg-option-letter {
+  color: var(--book-green);
+}
+.mg-option.is-wrong {
+  border-color: var(--flag-red);
+}
+.mg-option.is-wrong .icon,
+.mg-option.is-wrong .mg-option-letter {
+  color: var(--flag-red);
+}
+.mg-option.is-dim {
+  opacity: 0.5;
+}
+.mg-option-letter {
+  flex-shrink: 0;
+  width: 16px;
+  text-align: center;
+  color: var(--pencil);
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+/* collapsible "who's better and why" (lesson + quiz):
+   the toggle is a left-aligned secondary control; the open body sits on the
+   panel itself, so the factor rows are not boxed twice */
+.mg-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.mg-breakdown-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mg-breakdown-body > .btn {
+  align-self: flex-start;
+}
+
+/* ------------------------------------------------------------------ quiz */
+.qz {
+  --qz-panel-w: 360px;
+  --qz-label: 30px;
+  --qz-eval: 34px;
+  --qb: min(
+    calc((100vw - var(--qz-panel-w) - 2 * var(--ws-gap) - 2 * var(--ws-pad)) / 2),
+    calc(100dvh - var(--header-h) - var(--bottombar-h) - 2 * var(--ws-pad) - var(--qz-label) - var(--qz-eval) - 12px),
+    560px
+  );
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto var(--qz-panel-w);
+  justify-content: center;
+  gap: var(--ws-gap);
+  padding: var(--ws-pad);
+  overflow: hidden;
+}
+.qz-boards {
+  display: flex;
+  gap: var(--ws-gap);
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+}
+.qz-pos {
+  width: var(--qb);
+  display: flex;
+  flex-direction: column;
+}
+/* "Position 1": a diagram label in the condensed signage voice */
+.qz-pos-label {
+  height: var(--qz-label);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--chalk);
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 800;
+}
+.qz-pos-label .meta {
+}
+.qz-better {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--book-green);
+  font-size: 15px;
+  font-weight: 800;
+}
+/* the two diagrams are the answer buttons: a 1px frame (from .thumb-board) at rest,
+   a Chalk frame on hover/focus, then green or red once the verdict is in */
+.qz-board-btn {
+  display: block;
+  width: var(--qb);
+  height: var(--qb);
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--r-ctl);
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  cursor: pointer;
+  transition:
+    outline-color var(--t-fast),
+    opacity var(--t-fast);
+}
+.qz-board-btn:hover:not(:disabled),
+.qz-board-btn:focus-visible {
+  outline: 2px solid var(--chalk);
+  outline-offset: 3px;
+}
+.qz-board-btn:disabled {
+  cursor: default;
+}
+.qz-board {
+  width: 100%;
+  height: 100%;
+}
+.qz-pos.is-right .qz-board-btn {
+  outline: 3px solid var(--book-green);
+}
+.qz-pos.is-wrong .qz-board-btn {
+  outline: 3px solid var(--flag-red);
+}
+.qz-pos.is-dim .qz-board-btn {
+  opacity: 0.7;
+}
+.qz-pos-eval {
+  height: var(--qz-eval);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  min-width: 0;
+}
+.qz-eval-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qz-panel {
+  position: relative;
+  min-height: 0;
+  display: flex;
+}
+/* progress: a 3px square-ended rule like the XP bar */
+.qz-bar {
+  height: 3px;
+  margin-top: 8px;
+  background: var(--rule);
+  border-radius: 0;
+  overflow: hidden;
+}
+.qz-bar span {
+  display: block;
+  height: 100%;
+  background: var(--book-green);
+}
+.qz-question p {
+  margin: 8px 0 0;
+}
+.qz-question p:first-of-type {
+  color: var(--chalk);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.qz-question .row {
+  column-gap: 14px;
+}
+.qz-breakdowns {
+  gap: 14px;
+}
+
+/* ------------------------------------------------------------------ responsive */
+@media (max-width: 1240px) {
+  .qz {
+    --qz-panel-w: 330px;
+  }
+}
+@media (max-width: 900px) {
+  .mg-features {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .mg-grid {
+    gap: 10px;
+  }
+  .mg-feature p {
+    font-size: 13px;
+  }
+  /* phone: up to two lines, never cut mid-word */
+  .mg-lesson-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    white-space: normal;
+  }
+  /* phone: the two boards side by side on top (easy to compare), panel below */
+  .qz {
+    --qz-label: 26px;
+    --qz-eval: 30px;
+    --qb: min(calc((100vw - 2 * var(--ws-pad) - var(--ws-gap)) / 2), calc((100dvh - var(--header-h) - var(--bottombar-h)) * 0.4), 340px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    justify-items: center;
+  }
+  .qz-panel {
+    width: 100%;
+    max-width: calc(2 * var(--qb) + var(--ws-gap));
+    /* the panel is as tall as its content, so no empty plate sits under the question */
+    align-items: flex-start;
+  }
+  .qz-panel > .panel {
+    max-height: 100%;
+  }
+  .qz-pos-label {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .qz-better {
+    font-size: 13px;
+  }
+  .qz-pos-eval .qz-eval-text,
+  .qz-pick-text {
+    display: none;
+  }
+  .qz-question p:first-of-type {
+    font-size: 15px;
+  }
+}
+
+/* quiz: side to move, source links, bank size, loading */
+.qz-to-move {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.qz-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 10px 0 0;
+}
+.qz-source a {
+  color: var(--chalk);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.qz-bank {
+  margin: 14px 0 0;
+}
+.qz-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

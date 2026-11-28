@@ -1,0 +1,159 @@
+/* =====================================================================
+   Openings: list page (op-*) and opening trainer (ot-*)
+   ===================================================================== */
+
+/* ------------------------------------------------------------------ list */
+.op-section {
+  margin-bottom: 18px;
+}
+.op-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.op-section-head h2 {
+  margin: 0;
+}
+.op-side-dot {
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.op-side-dot.white {
+  background: #eee;
+}
+.op-side-dot.black {
+  background: #111;
+  border: 2px solid #666;
+}
+/* 3 openings per row with a large diagram; the board is about as tall as the text beside it,
+   so the tile has no empty bands above and below the board */
+.op-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.tile.op-tile {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+}
+.op-thumb {
+  width: 150px;
+  height: 150px;
+  flex-shrink: 0;
+}
+@media (max-width: 1100px) {
+  .op-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.op-tile-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.op-tile-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.op-tagline {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.3;
+}
+.meta.op-trap {
+  background: var(--red-soft);
+  color: var(--orange);
+}
+
+@media (max-width: 640px) {
+  .op-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .op-thumb {
+    width: 112px;
+    height: 112px;
+  }
+}
+@media (max-width: 900px) {
+  .op-section-head .muted {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ trainer: body */
+.ot-line-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ot-line-pick .select {
+  width: 100%;
+  min-height: 40px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ot-ideas {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--chalk-2);
+}
+.ot-ideas li {
+  margin-bottom: 2px;
+}
+.ot-tag {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: var(--r-mark);
+}
+.ot-tag.bad {
+  background: var(--flag-red);
+  color: #fff;
+}
+.ot-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.meta.ot-focus {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: inline-block;
+}
+.meta.ot-focus .icon {
+  vertical-align: -2px;
+  margin-right: 3px;
+}
+
+/* three short footer buttons (Hint / Take back / Restart) must fit one row in a 308px panel */
+.ot-panel .panel-foot .btn {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+@media (max-width: 900px) {
+  /* tap targets in feedback notes */
+  .ot-panel .note .btn.small {
+    min-height: 38px;
+  }
+  .ot-panel .segmented button {
+    padding: 7px 8px;
+  }
+}

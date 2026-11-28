@@ -1,0 +1,18 @@
+node_modules
+dist
+.env
+public/engine
+*.log
+scripts/.cache
+.firebase-data/
+
+# Firebase service account keys (never commit these)
+*-firebase-adminsdk-*.json
+firebase-service-account*.json
+secrets/
+
+# local tooling
+scripts/*.tmp.*
+.firebase/
+.claude/settings.local.json
+.vercel

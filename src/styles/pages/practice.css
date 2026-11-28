@@ -1,0 +1,356 @@
+/* =====================================================================
+   Free practice, Analysis board and the Board editor
+   (all classes are prefixed fp-). Visual rules: docs/VISUAL.md ("Scoresheet").
+
+   - Panel sections are separated by space and a condensed heading, not boxes.
+   - "Whose move" is a Hall slip; your move carries the 3px Book-green bar.
+   - Side marks are round colour dots (squares read as checkboxes).
+   - The piece palette is a rank of board squares holding the pieces.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------- panel head */
+.fp-tight {
+  margin: 0;
+}
+.fp-reply {
+  flex: 1 1 150px;
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-left: auto;
+}
+.fp-panel .panel-foot .btn {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.fp-reply-line {
+  margin-top: 6px;
+}
+/* PanelHead: the reply-mode select sits after the title */
+.fp-panel .ph-right .fp-reply {
+  max-width: 190px;
+}
+
+/* ---------------------------------------------------------------- panel body: sections */
+.fp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* a little more air between sections than inside them: space, not rules, separates them */
+.fp-section + .fp-section {
+  margin-top: 6px;
+}
+/* section heading in the signage voice (VISUAL 3: section h2) */
+.fp-sec-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-strong);
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--chalk);
+}
+.fp-sec-title .icon {
+  color: var(--pencil);
+}
+/* form labels: 13px 600 Pencil, sentence case */
+.fp-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--pencil);
+}
+.fp-copy {
+  gap: 2px;
+}
+.fp-copy .btn {
+  padding-inline: 8px;
+}
+.fp-line {
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.fp-input-row {
+  display: flex;
+  gap: 6px;
+}
+.fp-input-row .input {
+  padding: 7px 10px;
+}
+/* textarea and its Load button side by side, so Load is never below the fold */
+.fp-paste {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 8px;
+}
+.fp-paste textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+}
+.fp-paste .btn {
+  align-self: stretch;
+  flex-direction: column;
+  gap: 4px;
+  padding-inline: 12px;
+}
+.fp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fp-field .segmented {
+  display: flex;
+}
+/* the decision (where you start, which side you take) follows the inputs, set off by a rule
+   (pinning it to the bottom left a big empty band on tall screens) */
+.fp-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.fp-side-switch button .tiny {
+  font-weight: 600;
+  color: inherit;
+}
+
+/* colour mark: a round dot (a square would read as a checkbox) */
+.fp-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  vertical-align: -1px;
+}
+.fp-dot.white {
+  background: var(--chalk);
+}
+.fp-dot.black {
+  background: var(--black-side);
+  border: 1px solid var(--rule-strong);
+}
+/* inside the lit (Chalk) cell the White square needs a frame to stay visible */
+.fp-side-switch .fp-dot.white {
+  box-shadow: 0 0 0 1px var(--rule-strong);
+}
+
+/* toggled ghost buttons (eval bar, engine lines): lit like the active nav rule */
+.btn.ghost.fp-on,
+.btn.ghost.fp-on:hover:not(:disabled) {
+  color: var(--chalk);
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 var(--chalk);
+}
+.fp-rot {
+  transform: rotate(180deg);
+}
+
+/* spacer between the fused clock keys and the ghost controls: pushes them right */
+.fp-ctl-gap {
+  flex: 1 1 4px;
+  min-width: 4px;
+}
+
+/* ---------------------------------------------------------------- setup: how to choose the position
+   A tray like the mode switch: the active choice is a raised button. */
+.fp-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 3px;
+  background: var(--inset);
+  border-radius: calc(var(--r-ctl) + 3px);
+}
+.fp-choice {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  min-width: 0;
+  padding: 6px 4px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-ctl);
+  color: var(--pencil);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.fp-choice + .fp-choice {
+  border-left: 0;
+}
+.fp-choice:hover {
+  color: var(--chalk);
+}
+.fp-choice.active {
+  background: var(--raised);
+  color: var(--chalk);
+  box-shadow: var(--edge);
+}
+.fp-choice:focus-visible {
+  outline-offset: -2px;
+}
+.fp-choices + .mode-hint {
+  white-space: normal;
+}
+
+/* ---------------------------------------------------------------- practice: whose move (the clock face) */
+/* "your move": the 3px Book-green bar */
+.fp-best {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.fp-best-move {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--book-green);
+}
+
+/* ---------------------------------------------------------------- board editor: the piece tray
+   A rank of board squares (light / dark) holding the pieces. The chosen piece
+   sits on the board's highlight tint with an Ink frame. */
+.fp-pal-row {
+  --pb: min(40px, calc((var(--board) - 36px) / 13));
+  display: flex;
+  gap: 0;
+  align-items: center;
+}
+.fp-pal-row .fp-piece-btn {
+  width: var(--pb);
+  height: var(--pb);
+}
+.fp-pal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0;
+}
+.fp-pal-grid .fp-piece-btn {
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 38px;
+  max-height: 52px;
+}
+.fp-pal-grid .fp-piece-btn.w {
+  order: 0;
+}
+.fp-pal-grid .fp-piece-btn.erase {
+  order: 1;
+}
+.fp-pal-grid .fp-piece-btn.b {
+  order: 2;
+}
+.fp-piece-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    box-shadow var(--t-fast);
+}
+/* checker the tray. DOM order: wK..wP (1-6), bK..bP (7-12), eraser (13).
+   Row: squares alternate by position. Grid: row 1 = white pieces + eraser, row 2 = black pieces. */
+.fp-pal-row .fp-piece-btn:nth-child(even),
+.fp-pal-grid .fp-piece-btn.w:nth-child(even),
+.fp-pal-grid .fp-piece-btn.b:nth-child(odd) {
+  background: var(--board-dark);
+}
+.fp-piece-btn svg:not(.icon) {
+  width: 100%;
+  height: 100%;
+}
+.fp-piece-btn:hover {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.fp-palette .fp-piece-btn.active:is(.w, .b, .erase) {
+  background: var(--sheet-current);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.fp-piece-btn:focus-visible {
+  z-index: 1;
+}
+.fp-editor-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fp-editor-options p {
+  margin: 0;
+}
+.fp-castle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+}
+.fp-editor-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------------------------------------------------------------- responsive */
+.fp-phone-only {
+  display: none !important;
+}
+@media (max-width: 900px) {
+  .fp-phone-only {
+    display: grid !important;
+  }
+  .fp-desktop-only {
+    display: none !important;
+  }
+  .fp-hide-sm {
+    display: none;
+  }
+  .fp-choice {
+    min-height: 40px;
+    padding: 6px 4px;
+  }
+}
+
+/* PanelHead on phones: the reply-mode select drops under the title instead of squeezing it */
+@media (max-width: 900px) {
+  .fp-panel .ph-title {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .fp-panel .ph-title h2 {
+    flex: 1 0 auto;
+    white-space: nowrap;
+  }
+  .fp-panel .ph-title > .ph-right {
+    flex: 1 1 100%;
+  }
+  .fp-panel .ph-right .fp-reply {
+    width: 100%;
+    max-width: none;
+  }
+}

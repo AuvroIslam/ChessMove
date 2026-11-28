@@ -1,0 +1,121 @@
+/* Learn hub (/learn): the learning sections as tiles, in the pillar style Home used before.
+   Courses (3 wide tiles) then tools (4 smaller ones). Your XP level sits on the right of the head. */
+
+.learn-inner {
+  max-width: 1080px;
+}
+.learn-label {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.learn-grid {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.learn-grid.courses {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.learn-grid.tools {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tile.learn-tile {
+  gap: 8px;
+  padding: 14px;
+}
+.learn-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.learn-tile-head h3 {
+  margin: 0 0 2px;
+}
+.tile.learn-tile p {
+  color: var(--chalk-2);
+  line-height: 1.4;
+}
+.learn-done {
+  align-self: flex-start;
+  color: var(--book-green);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+/* XP level: label, a thin green bar, the streak */
+.learn-level {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 160px;
+}
+.learn-xp {
+  width: 160px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.learn-xp span {
+  display: block;
+  height: 100%;
+  background: var(--book-green);
+}
+.learn-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  color: var(--chalk-2);
+}
+
+@media (max-width: 1000px) {
+  .learn-grid.tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .learn-grid.courses {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learn-grid {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .learn-level {
+    align-items: flex-start;
+  }
+}
+@media (max-width: 560px) {
+  .tile.learn-tile {
+    padding: 12px;
+  }
+  .learn-grid.tools .tile.learn-tile p {
+    display: none;
+  }
+  /* tools: compact rows (icon, name, one meta line) so the whole hub fits a phone */
+  .learn-grid.tools .tile.learn-tile {
+    padding: 10px;
+  }
+  .learn-grid.tools .learn-tile-head {
+    gap: 8px;
+  }
+  .learn-grid.tools .icon-badge {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .learn-grid.tools .learn-tile-head h3 {
+    font-size: var(--fs-strong);
+    white-space: nowrap;
+  }
+  .learn-grid.tools .meta {
+    white-space: nowrap;
+  }
+}
