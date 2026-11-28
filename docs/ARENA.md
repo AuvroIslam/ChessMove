@@ -179,8 +179,10 @@ All match logic is **server-authoritative**: the server holds solutions, the clo
     player exactly like a human opponent's.
 
 ### Match flow
-- 3-second countdown, then **180 seconds**. Both players get the **same sequence** of 100 items, starting
-  at `min(PLO A, PLO B) - 300` (clamped to the bank range) and rising about 40 rating points per item.
+- 3-second countdown, then **180 seconds**. Both players get the **same sequence** of 100 items on the
+  **difficulty curve** (`curveTarget`, same numbers in `src/lib/curve.ts` for solo runs): the first 12 items
+  are very easy, starting at the bank's easiest rating and rising 25 points each; after that +15 per item
+  (about 1150 by item 30, 1450 by item 50). It does not depend on the players' PLO.
 - Puzzle items: the client gets `fen` + `setup` (never the solution). The client sends each of its moves;
   the server answers correct/incorrect and, if the puzzle continues, the opponent's reply. Any correct
   solver move that gives **checkmate** also counts as correct (puzzles can have alternative mates).

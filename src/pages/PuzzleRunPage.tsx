@@ -1,4 +1,5 @@
 import "../styles/pages/runs.css";
+import { Chess } from "chess.js";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { loadPracticePuzzles, type Puzzle } from "../lib/banks";
@@ -8,7 +9,11 @@ import { Note, Panel, PanelHead } from "../components/Workspace";
 import { Icon, IconBadge, type IconName } from "../components/Icon";
 import { PuzzleBoard, makeLocalJudge, solverSide, type PuzzlePhase } from "../components/PuzzleBoard";
 import { TurnChip } from "../components/TurnChip";
-import { recordHistory } from "../lib/history";
+import { recordHistory, type HistoryEntry } from "../lib/history";
+import { curveTarget } from "../lib/curve";
+import { CoachSheet } from "../components/Workspace";
+import { uciLineToSan } from "../lib/chessUtils";
+import { PuzzleReview } from "./HistoryPage";
 
 /* ======================================================================
    Shared by both solo runs: 3 lives, start near 800, a little harder after every solve.
@@ -57,21 +62,24 @@ export function useRun<T extends { id: string; rating: number }>(bank: T[] | nul
   const [bestBefore, setBestBefore] = useState(0);
   const [count, setCount] = useState(0); // items shown so far in this run
   const used = useRef(new Set<string>());
+  // the easiest rating in the bank: the curve starts there (very easy warm-up, then a slow climb)
+  const min = useMemo(() => (bank && bank.length ? Math.min(...bank.map((x) => x.rating)) : RUN_START), [bank]);
 
   function start() {
     if (!bank) return;
     used.current = new Set();
+    const t = curveTarget(min, 0);
     setLives(LIVES);
     setSolved(0);
-    setTarget(RUN_START);
+    setTarget(t);
     setBestBefore(bestNow);
-    setCurrent(pickNext(bank, RUN_START, used.current));
+    setCurrent(pickNext(bank, t, used.current));
     setCount(1);
     setStage("play");
   }
   function solve() {
     if (!bank) return;
-    const t = target + 30 + Math.round(Math.random() * 20);
+    const t = curveTarget(min, solved + 1);
     setSolved((s) => s + 1);
     setTarget(t);
     setCurrent(pickNext(bank, t, used.current));
@@ -134,7 +142,7 @@ export function RunIntro({ icon, title, rules, best, onStart, loading, error }: 
 }
 
 /** After the third mistake: the score, the best, and saving a new best. */
-export function RunOver({ type, solved, bestBefore, onAgain, unit }: { type: RunType; solved: number; bestBefore: number; onAgain: () => void; unit: string }) {
+export function RunOver({ type, solved, bestBefore, onAgain, unit, children }: { type: RunType; solved: number; bestBefore: number; onAgain: () => void; unit: string; children?: ReactNode }) {
   const isNew = solved > bestBefore;
   const saved = useRef(false);
   useEffect(() => {
@@ -160,6 +168,7 @@ export function RunOver({ type, solved, bestBefore, onAgain, unit }: { type: Run
           <Icon name={isNew ? "star" : "trophy"} size={17} /> {isNew ? "New best" : `Best: ${Math.max(bestBefore, solved)}`}
         </span>
         <p className="small muted">{lead}</p>
+        {children}
         <div className="row">
           <button className="btn primary" onClick={onAgain}>
             <Icon name="restart" /> Play again
@@ -224,13 +233,26 @@ export function PuzzleRunPage() {
 
   const run = useRun(bank, "puzzle");
   const [phase, setPhase] = useState<PuzzlePhase>("setup");
+  // every finished puzzle of this run, so you can go back and look at it (and ask the coach)
+  const [log, setLog] = useState<HistoryEntry[]>([]);
+  const [reviewing, setReviewing] = useState<number | null>(null);
+  const [retryKey, setRetryKey] = useState(0); // the current puzzle restarts after a look back
+  const [coachOpen, setCoachOpen] = useState(false);
+  // a new run starts with an empty trail
+  const startRun = () => {
+    setLog([]);
+    setReviewing(null);
+    setCoachOpen(false);
+    run.start();
+  };
   const [waiting, setWaiting] = useState(false); // a mistake was shown; waiting for "Next puzzle"
   const cur = run.current;
-  const judge = useMemo(() => (cur ? makeLocalJudge(cur) : null), [cur]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const judge = useMemo(() => (cur ? makeLocalJudge(cur) : null), [cur, retryKey]);
   const played = useRef<string[]>([]);
   useEffect(() => {
     played.current = [];
-  }, [cur]);
+  }, [cur, retryKey]);
   useEffect(() => setWaiting(false), [cur]);
 
   if (run.stage === "intro")
@@ -240,17 +262,33 @@ export function PuzzleRunPage() {
         title="Puzzle Run"
         rules={[
           { icon: LIFE, text: "You have 3 lives. A wrong move costs one." },
-          { icon: "zap", text: "Puzzles start easy and get harder with every solve." },
+          { icon: "zap", text: "The first dozen are very easy. Then they get harder, slowly." },
           { icon: "shield", text: "Just practice: your PLO doesn't change." },
         ]}
         best={run.bestNow}
-        onStart={run.start}
+        onStart={startRun}
         loading={!bank && !error}
         error={error}
       />
     );
+  if (reviewing !== null && log[reviewing])
+    return (
+      <PuzzleReview
+        e={log[reviewing]}
+        backLabel={run.stage === "over" ? "Back to the result" : "Back to the run"}
+        onBack={() => {
+          setReviewing(null);
+          setRetryKey((k) => k + 1);
+        }}
+        trail={<RunTrail log={log} active={reviewing} onOpen={setReviewing} />}
+      />
+    );
   if (run.stage === "over" || !cur || !judge)
-    return <RunOver type="puzzle" solved={run.solved} bestBefore={run.bestBefore} onAgain={run.start} unit={run.solved === 1 ? "puzzle solved" : "puzzles solved"} />;
+    return (
+      <RunOver type="puzzle" solved={run.solved} bestBefore={run.bestBefore} onAgain={startRun} unit={run.solved === 1 ? "puzzle solved" : "puzzles solved"}>
+        {log.length > 0 && <RunTrail log={log} onOpen={setReviewing} title="Look back at this run" />}
+      </RunOver>
+    );
 
   const solver = solverSide(cur.fen, cur.setup);
   const side = solver === "white" ? "White" : "Black";
@@ -283,7 +321,7 @@ export function PuzzleRunPage() {
       stage={
         <>
           <PuzzleBoard
-            key={cur.id}
+            key={`${cur.id}:${retryKey}`}
             fen={cur.fen}
             setup={cur.setup}
             onMove={(uci) => {
@@ -293,7 +331,9 @@ export function PuzzleRunPage() {
             onPhase={setPhase}
             reviewStepMs={750}
             onFinished={(ok) => {
-              recordHistory({ kind: "puzzle", source: "run", correct: ok, rating: cur.rating, puzzleId: cur.id, fen: cur.fen, setup: cur.setup, line: cur.solution, played: played.current });
+              const entry: HistoryEntry = { kind: "puzzle", source: "run", at: Date.now(), correct: ok, rating: cur.rating, puzzleId: cur.id, fen: cur.fen, setup: cur.setup, line: cur.solution, played: [...played.current] };
+              recordHistory(entry);
+              setLog((l) => [...l, { ...entry, id: `run-${l.length}` }]);
               if (ok) run.solve();
               else {
                 run.miss();
@@ -305,10 +345,16 @@ export function PuzzleRunPage() {
             <TurnChip side={solver} />
             <span className="meta">Puzzle {run.count}</span>
             <span className="meta">Rated {cur.rating}</span>
+            <button className="btn ws-coach" onClick={() => setCoachOpen(true)} title="Ask the coach about this puzzle">
+              <Icon name="coach" size={24} />
+              <span className="ws-coach-long">Ask the coach</span>
+              <span className="ws-coach-short">Coach</span>
+            </button>
           </div>
         </>
       }
       panel={
+        <>
         <Panel
           head={<PanelHead kicker={{ to: "/runs", label: "Runs" }} icon="target" title="Puzzle Run" meta={<Lives left={run.lives} />} sub="Practice only. Solve as many as you can." />}
           foot={
@@ -325,13 +371,72 @@ export function PuzzleRunPage() {
         >
           {status}
           <RunStats solved={run.solved} rating={cur.rating} best={run.bestBefore} />
+          {log.length > 0 && <RunTrail log={log} onOpen={setReviewing} />}
           {waiting && cur.gameUrl && (
             <a className="small muted run-link" href={cur.gameUrl} target="_blank" rel="noreferrer">
               See the game this came from
             </a>
           )}
         </Panel>
+        <CoachSheet
+          open={coachOpen}
+          onClose={() => setCoachOpen(false)}
+          resetKey={cur.id}
+          greeting="Stuck? Ask me for a hint. I'll nudge you toward the idea without giving the answer away, unless you ask for it."
+          suggestions={["Give me a hint", "What should I look at first?", "Just show me the answer"]}
+          getContext={() => puzzleCoachContext(cur, "a Puzzle Run (practice, not rated)", true)}
+        />
+        </>
       }
     />
   );
+}
+
+/** The items finished in this run: tap one to look at it again (and ask the coach about it). */
+export function RunTrail({ log, onOpen, active, title = "This run" }: { log: HistoryEntry[]; onOpen: (i: number) => void; active?: number; title?: string }) {
+  return (
+    <div className="run-trail">
+      <span className="section-label">{title}</span>
+      <div className="run-trail-row" role="list">
+        {log.map((e, i) => (
+          <button
+            key={i}
+            role="listitem"
+            className={`run-trail-dot ${e.correct ? "ok" : "bad"} ${active === i ? "active" : ""}`}
+            onClick={() => onOpen(i)}
+            title={`${e.kind === "puzzle" ? "Puzzle" : "Position"} ${i + 1}: ${e.correct ? "right" : "missed"}. Tap to look at it again.`}
+            aria-label={`${e.kind === "puzzle" ? "Puzzle" : "Position"} ${i + 1}, ${e.correct ? "right" : "missed"}`}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** What the coach knows about a puzzle. `live`: the student is still solving it, so hints only. */
+export function puzzleCoachContext(p: { fen: string; setup: string; solution?: string[]; line?: string[] }, where: string, live: boolean) {
+  const start = applySetup(p.fen, p.setup);
+  const line = p.solution ?? p.line ?? [];
+  const sans = uciLineToSan(start, line, 12);
+  const solver = solverSide(p.fen, p.setup) === "white" ? "White" : "Black";
+  return {
+    activity: `Solving a tactics puzzle in ${where}. The student plays ${solver}.`,
+    fen: start,
+    notes: live
+      ? `The puzzle's solution is: ${sans.join(" ")}. The student is still solving it: give a hint (what to look at, which piece or idea) and do NOT say the solution moves unless the student clearly asks for the answer. Don't put the solution in a LINE.`
+      : `The puzzle's solution is: ${sans.join(" ")}. The student already played this puzzle and wants to understand it.`,
+  };
+}
+
+function applySetup(fen: string, setup: string): string {
+  if (!setup) return fen;
+  try {
+    const g = new Chess(fen);
+    g.move({ from: setup.slice(0, 2), to: setup.slice(2, 4), promotion: setup[4] });
+    return g.fen();
+  } catch {
+    return fen;
+  }
 }

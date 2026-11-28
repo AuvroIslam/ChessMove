@@ -19,6 +19,16 @@ import { useArrowKeys, useEngine } from "../lib/hooks";
 import { describeScore, formatScore } from "../lib/chessUtils";
 import type { Score } from "../lib/engine";
 import { when } from "../components/HistoryList";
+import { CoachSheet } from "../components/Workspace";
+import { puzzleCoachContext } from "./PuzzleRunPage";
+import type { ReactNode } from "react";
+
+/** When a review is opened from inside a run: a way back, and the run's other items. */
+interface ReviewExtras {
+  onBack?: () => void;
+  backLabel?: string;
+  trail?: ReactNode;
+}
 
 export function HistoryPage() {
   const { id = "" } = useParams();
@@ -52,10 +62,10 @@ export function HistoryPage() {
   return entry.kind === "puzzle" ? <PuzzleReview e={entry} /> : <PositionReview e={entry} />;
 }
 
-function Head({ e }: { e: HistoryEntry }) {
+function Head({ e, inRun }: { e: HistoryEntry; inRun?: boolean }) {
   return (
     <PanelHead
-      kicker={{ to: "/profile", label: "Profile" }}
+      kicker={inRun ? undefined : { to: "/profile", label: "Profile" }}
       icon={e.kind === "puzzle" ? "target" : "scale"}
       title={e.kind === "puzzle" ? "Puzzle review" : "Position review"}
       meta={<span className="meta">{e.rating > 0 ? `Rated ${Math.round(e.rating)} · ` : ""}{when(e.at)}</span>}
@@ -66,7 +76,8 @@ function Head({ e }: { e: HistoryEntry }) {
 
 /* ------------------------------------------------------------------ puzzles */
 
-function PuzzleReview({ e }: { e: HistoryEntry }) {
+export function PuzzleReview({ e, onBack, backLabel = "Back to the run", trail }: { e: HistoryEntry } & ReviewExtras) {
+  const [coachOpen, setCoachOpen] = useState(false);
   const fen0 = e.fen ?? "";
   const setup = e.setup ?? "";
   const line = e.line ?? [];
@@ -114,6 +125,21 @@ function PuzzleReview({ e }: { e: HistoryEntry }) {
 
   return (
     <Workspace
+      onCoach={() => setCoachOpen(true)}
+      coach={
+        <CoachSheet
+          open={coachOpen}
+          onClose={() => setCoachOpen(false)}
+          resetKey={`${e.id ?? e.at}`}
+          greeting="Ask me about this puzzle: why the right move works, what was wrong with yours, or what the idea is."
+          suggestions={["Why is this the right move?", "What was wrong with my move?", "What's the idea here?"]}
+          getContext={() => {
+            const base = puzzleCoachContext({ fen: fen0, setup, line }, e.source === "match" ? "a ranked match (already finished)" : "a Puzzle Run (already finished)", false);
+            const yours = (e.played ?? []).length ? ` The student played: ${(e.played ?? []).join(" ")} (UCI), and ${e.correct ? "solved it" : "missed it"}.` : "";
+            return { ...base, fen: cur.fen, notes: `${base.notes}${yours} The board now shows step ${step} of the line.` };
+          }}
+        />
+      }
       board={
         trying ? (
           <PuzzleBoard key={retry} fen={fen0} setup={setup} onMove={makeLocalJudge({ fen: fen0, setup, solution: line })} onFinished={() => undefined} />
@@ -148,10 +174,15 @@ function PuzzleReview({ e }: { e: HistoryEntry }) {
       }
       panel={
         <Panel
-          head={<Head e={e} />}
+          head={<Head e={e} inRun={Boolean(onBack)} />}
           foot={
             <>
-              <button className="btn primary" onClick={() => setTrying((t) => !t)}>
+              {onBack && (
+                <button className="btn primary" onClick={onBack}>
+                  <Icon name="back" /> {backLabel}
+                </button>
+              )}
+              <button className={`btn ${onBack ? "" : "primary"}`} onClick={() => setTrying((t) => !t)}>
                 <Icon name={trying ? "show" : "restart"} /> {trying ? "Show the answer" : "Try it again"}
               </button>
               <Link className="btn" to={`/analysis?fen=${encodeURIComponent(trying ? steps[Math.min(1, steps.length - 1)].fen : cur.fen)}`}>
@@ -191,6 +222,7 @@ function PuzzleReview({ e }: { e: HistoryEntry }) {
               );
             })}
           </div>
+          {trail}
           {e.puzzleId && (
             <a className="muted small hist-src" href={`https://lichess.org/training/${e.puzzleId}`} target="_blank" rel="noreferrer">
               <Icon name="info" size={14} /> Puzzle {e.puzzleId} on Lichess
@@ -209,7 +241,8 @@ function san(fen: string, uci?: string): string {
 
 /* ------------------------------------------------------------------ positions */
 
-function PositionReview({ e }: { e: HistoryEntry }) {
+export function PositionReview({ e, onBack, backLabel = "Back to the run", trail }: { e: HistoryEntry } & ReviewExtras) {
+  const [coachOpen, setCoachOpen] = useState(false);
   const left = e.left ?? "";
   const right = e.right ?? "";
   const forSide = e.forSide ?? "white";
@@ -277,15 +310,64 @@ function PositionReview({ e }: { e: HistoryEntry }) {
         })}
       </section>
       <aside className="hist-pos-side">
-        <Panel head={<Head e={e} />}>
+        <Panel
+          head={<Head e={e} inRun={Boolean(onBack)} />}
+          foot={
+            <>
+              {onBack && (
+                <button className="btn primary" onClick={onBack}>
+                  <Icon name="back" /> {backLabel}
+                </button>
+              )}
+              <button className="btn" onClick={() => setCoachOpen(true)}>
+                <Icon name="coach" size={22} /> Ask the coach
+              </button>
+            </>
+          }
+        >
           <p className="pp-q">
             Which is better for <TurnChip side={forSide} size="sm" text={sideName} />?
           </p>
           {e.correct ? <Note tone="good" icon="correct" title="You got it right" /> : <Note tone="bad" icon="wrong" title="You picked the other one" />}
           {e.explanation && <p className="small">{e.explanation}</p>}
           <p className="muted small">The engine numbers are from White's side: plus means White is better.</p>
+          {trail}
         </Panel>
+        <CoachSheet
+          open={coachOpen}
+          onClose={() => setCoachOpen(false)}
+          resetKey={`${e.id ?? e.at}`}
+          greeting="Ask me why one position is better: king safety, active pieces, pawn weaknesses, or anything you noticed."
+          suggestions={["Why is the other position better?", "What should I look at first?", "What's the plan in the better one?"]}
+          getContext={() => positionCoachContext(e, evals)}
+        />
       </aside>
     </div>
   );
+}
+
+/** What the coach knows about a "which is better" pair. Before the answer, it helps compare without telling. */
+export function positionCoachContext(
+  e: { left?: string; right?: string; forSide?: "white" | "black"; answer?: "left" | "right"; picked?: "left" | "right"; correct?: boolean; explanation?: string },
+  evals?: { left?: Score; right?: Score },
+  live = false,
+) {
+  const side = e.forSide === "black" ? "Black" : "White";
+  const fmt = (s?: Score) => (s ? formatScore(s) : "not checked yet");
+  const better = e.answer === "right" ? e.right : e.left;
+  const lines = [
+    `Two positions are compared: which one is better for ${side}?`,
+    `Position 1 FEN: ${e.left}. Engine (White's view): ${fmt(evals?.left)}.`,
+    `Position 2 FEN: ${e.right}. Engine (White's view): ${fmt(evals?.right)}.`,
+  ];
+  if (live) lines.push(`The student hasn't answered yet. Help them compare (king safety, piece activity, pawns, material) but do NOT say which position is better unless they clearly ask for the answer. The answer is Position ${e.answer === "right" ? 2 : 1}.`);
+  else {
+    lines.push(`The better one is Position ${e.answer === "right" ? 2 : 1}. The student picked Position ${e.picked === "right" ? 2 : 1} (${e.correct ? "right" : "wrong"}).`);
+    if (e.explanation) lines.push(`Explanation shown to the student: ${e.explanation}`);
+  }
+  return {
+    activity: `Comparing two positions ("which is better for ${side}?")`,
+    fen: better ?? e.left ?? "",
+    notes: lines.join(" "),
+  };
 }

@@ -270,6 +270,13 @@ function lowerBound(items: { rating: number }[], target: number): number {
   return lo;
 }
 
+/** The difficulty curve (same numbers as src/lib/curve.ts): very easy warm-up, then a slow climb. */
+export const WARMUP = 12;
+export function curveTarget(min: number, i: number): number {
+  if (i < WARMUP) return min + i * 25;
+  return min + (WARMUP - 1) * 25 + (i - WARMUP + 1) * 15;
+}
+
 export const SEQUENCE_LENGTH = 100; // fast players reached 52 of 60 in a 3-minute position match
 export const SEQUENCE_STEP = 40;
 /** Items are drawn at random from those within this many points of the target... */
@@ -295,7 +302,9 @@ export function buildSequence<T extends { rating: number; id: string }>(
   const start = Math.min(bank.maxRating, Math.max(bank.minRating, startRating));
   const n = Math.min(count, items.length);
   for (let i = 0; i < n; i++) {
-    const target = start + i * SEQUENCE_STEP;
+    // Everyone starts very easy (the bank's easiest items) and climbs slowly, whatever their PLO.
+    void start;
+    const target = curveTarget(bank.minRating, i);
     // Walk outwards from the target and collect the unused items within SEQUENCE_WINDOW (up to
     // SEQUENCE_POOL of them), so the same rating rarely gives the same item twice across
     // matches and a list of answers from earlier matches is of little use.

@@ -467,3 +467,51 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* ---- "This run": the finished items, tap one to look at it again ---- */
+.run-trail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.run-trail-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.run-trail-dot {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.run-trail-dot.ok {
+  background: rgba(129, 182, 76, 0.2);
+  color: var(--book-green);
+}
+.run-trail-dot.bad {
+  background: rgba(230, 70, 60, 0.18);
+  color: var(--flag-red);
+}
+.run-trail-dot:hover,
+.run-trail-dot.active {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.run-card .run-trail {
+  align-items: center;
+  margin: 4px 0 8px;
+}
+.run-card .run-trail-row {
+  justify-content: center;
+  max-width: 420px;
+}
+.play-ctl .ws-coach {
+  margin-left: auto;
+}
+.pr-coach {
+  align-self: flex-start;
+}

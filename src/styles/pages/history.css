@@ -113,3 +113,8 @@
     height: auto;
   }
 }
+
+/* the coach sheet sits over the side panel of the position review */
+.hist-pos-side {
+  position: relative;
+}
