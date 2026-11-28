@@ -1,23 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/((?!data/|engine/|assets/).*)",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/(.*)",
-      "destination": {
-        "type": "service",
-        "service": "chessmove-api"
-      }
-    }
-  ],
-  "services": {
-    "chessmove-api": {
-      "root": ".",
-      "framework": "vite",
-      "buildCommand": "npm install"
-    }
-  }
+  "framework": "vite",
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/((?!data/|engine/|assets/).*)", "destination": "/index.html" }]
 }
