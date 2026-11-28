@@ -104,6 +104,10 @@ export function HomePage() {
                 <Icon name="swords" size={20} />
                 Play ranked
               </button>
+              <Link to={`/arena?invite=1&mode=${mode}`} className="btn big" title="Make an invite link for a friend (not rated)">
+                <Icon name="people" size={20} />
+                Play a friend
+              </Link>
               {profile && (
                 <Link to="/profile" className="home-plo" title={profile.provisional ? "Your PLO is still settling" : "Your PLO"}>
                   <span className="home-kicker">Your PLO</span>

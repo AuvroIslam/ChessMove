@@ -266,9 +266,15 @@ export function ProfilePage() {
                           <span className="match-score num" title={own ? "Solved: you, them" : `Solved: ${p.name}, opponent`}>
                             {m.myScore}-{m.oppScore}
                           </span>
-                          <span className={`match-delta num ${delta > 0 ? "up" : delta < 0 ? "down" : ""}`}>
-                            {delta > 0 ? `+${delta}` : delta < 0 ? `−${-delta}` : "0"}
-                          </span>
+                          {m.friendly ? (
+                            <span className="match-delta match-friendly" title="Friendly match: not rated">
+                              Friend
+                            </span>
+                          ) : (
+                            <span className={`match-delta num ${delta > 0 ? "up" : delta < 0 ? "down" : ""}`}>
+                              {delta > 0 ? `+${delta}` : delta < 0 ? `−${-delta}` : "0"}
+                            </span>
+                          )}
                         </li>
                       );
                     })}

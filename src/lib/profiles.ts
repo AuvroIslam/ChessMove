@@ -54,6 +54,8 @@ export interface MatchRecord {
   ploBefore: [number, number];
   ploAfter: [number, number];
   createdAt: number | null;
+  /** an unrated match against a friend (invite link) */
+  friendly: boolean;
 }
 
 /** One match seen from one player's side, ready for a history row. */
@@ -70,6 +72,7 @@ export interface MatchView {
   ploAfter: number;
   ploDelta: number;
   createdAt: number | null;
+  friendly: boolean;
 }
 
 export const START_RATING = { plo: 1500, rd: 350, vol: 0.06 } as const;
@@ -265,6 +268,7 @@ export function toMatch(id: string, d: DocumentData): MatchRecord {
     ploBefore: pair(d.ploBefore, START_RATING.plo),
     ploAfter: pair(d.ploAfter, START_RATING.plo),
     createdAt: ms(d.createdAt),
+    friendly: d.friendly === true,
   };
 }
 
@@ -294,6 +298,7 @@ export function matchView(m: MatchRecord, uid: string): MatchView {
     ploAfter: m.ploAfter[me],
     ploDelta: m.ploAfter[me] - m.ploBefore[me],
     createdAt: m.createdAt,
+    friendly: m.friendly,
   };
 }
 

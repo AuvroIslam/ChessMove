@@ -21,6 +21,7 @@ import {
   type ArenaStatus,
   type ClientMsg,
   type ConnState,
+  type Invite,
   type MatchInfo,
   type Me,
   type Side,
@@ -33,6 +34,7 @@ export type {
   ArenaMode,
   ArenaScore,
   ArenaStatus,
+  Invite,
   MatchInfo,
   Me as ArenaMe,
   PositionMatchItem,
@@ -83,6 +85,17 @@ export interface ArenaApi {
   resign(): void;
   /** Back to idle after a match ended (does nothing mid-match). */
   reset(): void;
+  /** Your open friend invite (code to share), or null. */
+  invite: Invite | null;
+  /** Creating an invite or joining one is on its way to the server. */
+  inviting: "create" | "join" | null;
+  /** Why the last invite or join failed (bad code, friend not there, ...). */
+  inviteError: string | null;
+  /** Make an invite code for a friendly (unrated) match. */
+  createInvite(mode: ArenaMode): void;
+  /** Join a friend's invite by its code. */
+  joinInvite(code: string): void;
+  cancelInvite(): void;
 }
 
 const VERDICT_TIMEOUT_MS = 10000;
@@ -152,7 +165,7 @@ export function ArenaProvider({ children }: { children: ReactNode }) {
   /** Does the socket need to stay up (queued, waiting to queue, or in a match)? */
   const needed = () => {
     const s = stateRef.current;
-    return !!s.wantQueue || inMatch(s);
+    return !!s.wantQueue || !!s.wantInvite || !!s.invite || inMatch(s);
   };
 
   const connectRef = useRef<() => void>(() => {});
@@ -221,6 +234,10 @@ export function ArenaProvider({ children }: { children: ReactNode }) {
           }
           // (Re)join the queue the player asked for. A running match comes back on its own.
           if (s.wantQueue && !inMatch(s)) send({ t: "queue", mode: s.wantQueue });
+          if (s.wantInvite && !inMatch(s)) {
+            if ("create" in s.wantInvite) send({ t: "friend-create", mode: s.wantInvite.create });
+            else send({ t: "friend-join", code: s.wantInvite.join });
+          }
           break;
         case "queued":
           // The server still has us queued but the player cancelled meanwhile.
@@ -404,6 +421,37 @@ export function ArenaProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => apply({ type: "reset" }), [apply]);
 
+  /** Shared by createInvite and joinInvite: record the wish, then send it now or after connecting. */
+  const invite = useCallback(
+    (want: { create: ArenaMode } | { join: string }) => {
+      if (inMatch(stateRef.current)) return;
+      if (!available && !loading) {
+        apply({ type: "error", message: "Accounts are offline right now, so matches can't start." });
+        return;
+      }
+      if (stateRef.current.status === "queued") send({ t: "cancel" });
+      apply({ type: "invite", want });
+      if (stateRef.current.conn === "ready") {
+        if ("create" in want) send({ t: "friend-create", mode: want.create });
+        else send({ t: "friend-join", code: want.join });
+      } else {
+        attemptsRef.current = 0;
+        if (retryRef.current) {
+          clearTimeout(retryRef.current);
+          retryRef.current = null;
+        }
+        connectRef.current();
+      }
+    },
+    [apply, send, available, loading],
+  );
+  const createInvite = useCallback((mode: ArenaMode) => invite({ create: mode }), [invite]);
+  const joinInvite = useCallback((code: string) => invite({ join: code.trim().toUpperCase() }), [invite]);
+  const cancelInvite = useCallback(() => {
+    apply({ type: "invite-cancel" });
+    send({ t: "friend-cancel" });
+  }, [apply, send]);
+
   const value = useMemo<ArenaApi>(
     () => ({
       status: state.status,
@@ -428,8 +476,14 @@ export function ArenaProvider({ children }: { children: ReactNode }) {
       sendPick,
       resign,
       reset,
+      invite: state.invite,
+      inviting: state.wantInvite ? ("create" in state.wantInvite ? "create" : "join") : null,
+      inviteError: state.inviteError,
+      createInvite,
+      joinInvite,
+      cancelInvite,
     }),
-    [state, now, queue, cancel, sendMove, sendPick, resign, reset],
+    [state, now, queue, cancel, sendMove, sendPick, resign, reset, createInvite, joinInvite, cancelInvite],
   );
 
   return <ArenaCtx.Provider value={value}>{children}</ArenaCtx.Provider>;

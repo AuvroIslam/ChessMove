@@ -345,3 +345,17 @@ What a cheater can and can't do, and the rule that stops each thing. The checks 
   falls under the repeat rule, wins against brand-new accounts (deviation 350) are worth little, and both
   sides must land in the queue at the same moment, but it is not blocked.
 - A guest can pick any valid name, and names are not unique.
+
+## 11. Play with a friend (friendly matches)
+
+- **Invite:** `{ t: "friend-create", mode }` makes a 6-character code (no 0/O/1/I/L), valid for 15 minutes;
+  the server answers `{ t: "friend-room", code, mode, expiresAt }`, or `{ t: "friend-expired", code }` when
+  it runs out. One open invite per player; joining the ranked queue closes it. `{ t: "friend-cancel" }`
+  closes it.
+- **Join:** `{ t: "friend-join", code }`. The match starts at once for both (same 3-minute sprint, same
+  item sequence). Errors: unknown/expired code, your own code, host not online, host already in a match.
+- **Links:** `/arena?join=CODE` joins; `/arena?invite=1&mode=puzzle|position` makes an invite (Home's
+  "Play a friend").
+- **Unrated:** `matched` carries `rated: false`. The result is saved as a `matches` doc with
+  `friendly: true` (ploBefore == ploAfter), user docs are not touched (no PLO, games, wins or losses), and
+  friendly matches don't count toward the repeat-opponent rule.

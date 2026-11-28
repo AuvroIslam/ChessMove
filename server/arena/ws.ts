@@ -4,6 +4,7 @@
  */
 import type { IncomingMessage, Server } from "node:http";
 import type { Duplex } from "node:stream";
+import { randomInt } from "node:crypto";
 import { WebSocket, WebSocketServer } from "ws";
 import { bankFor, buildSequence, getPositionBank, getPuzzleBank, loadBanks, type ArenaMode, type Bank } from "./banks";
 import { createBot } from "./bot";
@@ -14,6 +15,10 @@ import { Matchmaker, type QueueEntry } from "./matchmaker";
 const OFFLINE = "Ranked play is offline right now.";
 const OTHER_TAB_MATCH = "Your match moved to your other tab.";
 const OTHER_TAB_QUEUE = "You're searching in your other tab now.";
+/** Friend invites: how long a code stays valid, and its alphabet (no 0/O, 1/I/L). */
+const INVITE_MS = 15 * 60_000;
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const newCode = () => Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
 /** How long a result waits for a player who was offline when the match ended. */
 const PENDING_END_MS = 10 * 60_000;
 
@@ -88,7 +93,18 @@ export function attachArena(server: Server, opts: { path?: string } = {}): Arena
     return m && !m.isOver ? m : null;
   };
 
-  const startMatch = (mode: ArenaMode, players: [Participant, Participant], conns2: (Conn | null)[]) => {
+  /** Friend invites by code; one open invite per player. */
+  const rooms = new Map<string, { code: string; mode: ArenaMode; hostUid: string; at: number; timer: NodeJS.Timeout }>();
+  const roomOf = new Map<string, string>(); // host uid -> code
+  const closeRoom = (code: string) => {
+    const r = rooms.get(code);
+    if (!r) return;
+    clearTimeout(r.timer);
+    rooms.delete(code);
+    if (roomOf.get(r.hostUid) === code) roomOf.delete(r.hostUid);
+  };
+
+  const startMatch = (mode: ArenaMode, players: [Participant, Participant], conns2: (Conn | null)[], rated = true) => {
     const bank = bankFor(mode) as Bank<Item & { id: string }>;
     const start = Math.min(players[0].plo, players[1].plo) - 300;
     const items = buildSequence(bank, start);
@@ -96,6 +112,7 @@ export function attachArena(server: Server, opts: { path?: string } = {}): Arena
       mode,
       players,
       items,
+      rated,
       onEnded: (m, summary) => {
         matches.delete(m.id);
         for (const p of m.participants) if (matchOf.get(p.uid) === m) matchOf.delete(p.uid);
@@ -130,7 +147,9 @@ export function attachArena(server: Server, opts: { path?: string } = {}): Arena
         match.attach(p.uid, c.send);
       }
     });
-    console.log(`[arena] match ${match.id} (${mode}): ${players[0].name} ${players[0].plo} vs ${players[1].name} ${players[1].plo}${players.some((p) => p.bot) ? " [bot]" : ""}`);
+    console.log(
+      `[arena] match ${match.id} (${mode}${rated ? "" : ", friendly"}): ${players[0].name} ${players[0].plo} vs ${players[1].name} ${players[1].plo}${players.some((p) => p.bot) ? " [bot]" : ""}`,
+    );
   };
 
   const matchmaker = new Matchmaker<Conn>({
@@ -298,7 +317,88 @@ export function attachArena(server: Server, opts: { path?: string } = {}): Arena
     const old = matchmaker.get(c.uid);
     if (old && old.player !== c) old.player.send({ t: "error", message: OTHER_TAB_QUEUE });
     pendingEnds.delete(c.uid);
+    const invite = roomOf.get(c.uid); // ranked play replaces an open friend invite
+    if (invite) closeRoom(invite);
     matchmaker.enqueue(c.uid, mode, c.user.rating.rating, c);
+  }
+
+  /** Checks shared by queueing and friend invites; sends the error itself. */
+  async function canPlay(c: Conn, mode: ArenaMode): Promise<boolean> {
+    if (!c.uid || !c.user) {
+      c.send({ t: "error", message: "Still connecting. Try again in a second." });
+      return false;
+    }
+    if (liveMatch(c.uid)) {
+      c.send({ t: "error", message: "You're already in a match." });
+      return false;
+    }
+    if (!(await firebaseAvailable())) {
+      c.send({ t: "error", message: OFFLINE });
+      return false;
+    }
+    if (bankFor(mode).items.length < 10) {
+      c.send({ t: "error", message: "That match type isn't ready yet. Try again soon." });
+      return false;
+    }
+    return true;
+  }
+
+  /** Host: make an invite code for a friendly (unrated) match. */
+  async function onFriendCreate(c: Conn, mode: unknown) {
+    if (!isMode(mode)) return;
+    claim(c);
+    if (!(await canPlay(c, mode))) return;
+    const uid = c.uid!;
+    if (matchmaker.get(uid)) matchmaker.remove(uid);
+    const old = roomOf.get(uid);
+    if (old) closeRoom(old);
+    let code = newCode();
+    while (rooms.has(code)) code = newCode();
+    const timer = setTimeout(() => {
+      if (!rooms.has(code)) return;
+      closeRoom(code);
+      conns.get(uid)?.send({ t: "friend-expired", code });
+    }, INVITE_MS);
+    timer.unref?.();
+    rooms.set(code, { code, mode, hostUid: uid, at: Date.now(), timer });
+    roomOf.set(uid, code);
+    c.send({ t: "friend-room", code, mode, expiresAt: Date.now() + INVITE_MS });
+  }
+
+  /** Guest: join a friend's invite; the match starts for both. */
+  async function onFriendJoin(c: Conn, rawCode: unknown) {
+    const code = String(rawCode ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    const room = rooms.get(code);
+    if (!room) {
+      c.send({ t: "error", message: "That invite code doesn't exist or has expired. Ask your friend for a new one." });
+      return;
+    }
+    claim(c);
+    if (!(await canPlay(c, room.mode))) return;
+    const uid = c.uid!;
+    if (room.hostUid === uid) {
+      c.send({ t: "error", message: "That's your own invite. Send the link to a friend." });
+      return;
+    }
+    const host = conns.get(room.hostUid);
+    if (!host || host.ws.readyState !== WebSocket.OPEN || !host.user) {
+      c.send({ t: "error", message: "Your friend isn't on the invite page right now. Ask them to open it again." });
+      return;
+    }
+    if (liveMatch(room.hostUid)) {
+      c.send({ t: "error", message: "Your friend is already in a match." });
+      return;
+    }
+    if (!rooms.has(code)) return; // someone else joined first
+    closeRoom(code);
+    const old = roomOf.get(uid);
+    if (old) closeRoom(old);
+    for (const id of [uid, room.hostUid]) if (matchmaker.get(id)) matchmaker.remove(id);
+    const [hu, gu] = await Promise.all([getUser(room.hostUid), getUser(uid)]);
+    if (hu) host.user = { ...hu, name: hu.name || host.user.name };
+    if (gu && c.user) c.user = { ...gu, name: gu.name || c.user.name };
+    if (!host.user || !c.user) return;
+    startMatch(room.mode, [participant(host.user), participant(c.user)], [host, c], false);
   }
 
   function onMessage(c: Conn, raw: string) {
@@ -332,6 +432,18 @@ export function attachArena(server: Server, opts: { path?: string } = {}): Arena
       case "cancel":
         c.queueNext = null;
         if (c.uid && matchmaker.get(c.uid)?.player === c) matchmaker.remove(c.uid);
+        return;
+      case "friend-create":
+        void onFriendCreate(c, msg.mode);
+        return;
+      case "friend-join":
+        void onFriendJoin(c, msg.code);
+        return;
+      case "friend-cancel":
+        if (c.uid) {
+          const code = roomOf.get(c.uid);
+          if (code) closeRoom(code);
+        }
         return;
     }
     if (!c.uid) {
@@ -441,6 +553,7 @@ export function attachArena(server: Server, opts: { path?: string } = {}): Arena
     matches,
     close() {
       clearInterval(heartbeat);
+      for (const code of [...rooms.keys()]) closeRoom(code);
       matchmaker.stop();
       for (const m of matches.values()) m.dispose();
       matches.clear();

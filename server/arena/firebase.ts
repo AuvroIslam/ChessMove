@@ -340,6 +340,8 @@ export interface MatchRecord {
   at: number;
   reason?: string;
   timing?: [AnswerTiming, AnswerTiming];
+  /** false for a friendly match: saved for history, but no rating or win/loss change. */
+  rated?: boolean;
 }
 
 export interface MatchSettlement {
@@ -397,7 +399,7 @@ async function previousMeetings(a: string, b: string, at: number): Promise<numbe
     );
     return snap.docs.filter((d) => {
       const u = d.data().uids;
-      return Array.isArray(u) && u.includes(b) && d.data().createdAt?.toMillis?.() < at;
+      return Array.isArray(u) && u.includes(b) && !d.data().friendly && d.data().createdAt?.toMillis?.() < at;
     }).length;
   } catch (err) {
     console.warn("[arena] repeat-opponent lookup failed:", (err as Error).message);
@@ -427,9 +429,10 @@ export async function recordMatch(rec: MatchRecord): Promise<MatchSettlement> {
   };
   if (!init()) return fallback();
 
+  const friendly = rec.rated === false;
   const humans = rec.sides.every((s) => !s.bot);
-  const previous = humans ? await previousMeetings(rec.sides[0].uid, rec.sides[1].uid, rec.at) : 0;
-  const factor = repeatFactor(previous);
+  const previous = humans && !friendly ? await previousMeetings(rec.sides[0].uid, rec.sides[1].uid, rec.at) : 0;
+  const factor = friendly ? 0 : repeatFactor(previous);
 
   try {
     return await db!.runTransaction(async (tx) => {
@@ -452,7 +455,7 @@ export async function recordMatch(rec: MatchRecord): Promise<MatchSettlement> {
 
       rec.sides.forEach((_s, i) => {
         const ref = refs[i];
-        if (!ref) return;
+        if (!ref || friendly) return; // friendly: the profile's rating and record stay as they are
         const won = rec.winner === i;
         const lost = rec.winner !== null && rec.winner !== i;
         const patch: DocumentData = {
@@ -483,6 +486,7 @@ export async function recordMatch(rec: MatchRecord): Promise<MatchSettlement> {
         ploBefore,
         ploAfter,
         createdAt: at,
+        ...(friendly ? { friendly: true } : {}),
       });
       // Server-only notes: the bot flag, the repeat-opponent rule and answer times.
       const botSide = rec.sides.findIndex((s) => s.bot);

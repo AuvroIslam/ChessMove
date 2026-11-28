@@ -80,6 +80,8 @@ export interface MatchOptions {
   countdownMs?: number;
   /** Persists the result (defaults to the Firestore transaction). */
   record?: (rec: MatchRecord) => Promise<MatchSettlement>;
+  /** false for a friendly match (invite link): saved, but no PLO or win/loss change. */
+  rated?: boolean;
   onEnded?: (match: Match, summary: MatchSummary) => void;
   random?: () => number;
 }
@@ -189,6 +191,7 @@ export class Match {
       durationMs: this.durationMs,
       me: { name: s.p.name, plo: s.p.plo, provisional: s.p.provisional },
       opponent: { name: o.name, plo: o.plo, provisional: o.provisional, guest: o.guest },
+      rated: this.opts.rated !== false,
     });
     if (this.state === "playing") {
       // A reconnect restarts the current puzzle from its first move.
@@ -426,6 +429,7 @@ export class Match {
       at: Date.now(),
       reason,
       timing: [timingOf(a.answerMs), timingOf(b.answerMs)],
+      rated: this.opts.rated !== false,
     };
     let settlement: MatchSettlement;
     try {

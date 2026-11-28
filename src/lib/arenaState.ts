@@ -35,6 +35,15 @@ export interface MatchInfo {
   opponent: PlayerTag & { guest: boolean };
   /** server clock minus local clock, in ms */
   offsetMs: number;
+  /** false for a friendly match from an invite: no PLO change */
+  rated: boolean;
+}
+
+/** An open friend invite (you are the host). */
+export interface Invite {
+  code: string;
+  mode: ArenaMode;
+  expiresAt: number;
 }
 
 export interface PuzzleItem {
@@ -97,7 +106,11 @@ export type ServerMsg =
       opponent: PlayerTag & { guest: boolean };
       /** optional: server clock when sent. Makes the offset exact (also on a rejoin). */
       serverNow?: number;
+      /** false for a friendly match */
+      rated?: boolean;
     }
+  | { t: "friend-room"; code: string; mode: ArenaMode; expiresAt: number }
+  | { t: "friend-expired"; code: string }
   | ({ t: "item" } & ArenaItem)
   | ({ t: "verdict" } & Verdict)
   | { t: "score"; matchId: string; me: ScoreLine; opponent: ScoreLine }
@@ -110,7 +123,10 @@ export type ClientMsg =
   | { t: "cancel" }
   | { t: "move"; matchId: string; idx: number; uci: string }
   | { t: "pick"; matchId: string; idx: number; side: Side }
-  | { t: "resign"; matchId: string };
+  | { t: "resign"; matchId: string }
+  | { t: "friend-create"; mode: ArenaMode }
+  | { t: "friend-join"; code: string }
+  | { t: "friend-cancel" };
 
 export interface ArenaState {
   conn: ConnState;
@@ -130,6 +146,12 @@ export interface ArenaState {
   wantQueue: ArenaMode | null;
   /** lost the socket during a match and waiting to get back in */
   rejoining: boolean;
+  /** your open friend invite */
+  invite: Invite | null;
+  /** an invite to create, or a code to join, sent once the socket is ready */
+  wantInvite: { create: ArenaMode } | { join: string } | null;
+  /** why the last invite or join didn't work (shown on its own, not as "arena offline") */
+  inviteError: string | null;
 }
 
 export type ArenaAction =
@@ -141,6 +163,8 @@ export type ArenaAction =
   | { type: "error"; message: string | null }
   /** back online, but the server no longer has our match (it restarted): give it up */
   | { type: "gone"; matchId: string }
+  | { type: "invite"; want: { create: ArenaMode } | { join: string } }
+  | { type: "invite-cancel" }
   | { type: "reset" };
 
 export const initialArenaState: ArenaState = {
@@ -158,6 +182,9 @@ export const initialArenaState: ArenaState = {
   error: null,
   wantQueue: null,
   rejoining: false,
+  invite: null,
+  wantInvite: null,
+  inviteError: null,
 };
 
 const ZERO_SCORE: ArenaScore = { me: { solved: 0, mistakes: 0 }, opponent: { solved: 0, mistakes: 0 } };
@@ -175,7 +202,7 @@ export function matchOffset(s: ArenaState, msg: Extract<ServerMsg, { t: "matched
   if (typeof msg.serverNow === "number") return msg.serverNow - now;
   if (sameMatch(s, msg.matchId)) return s.match!.offsetMs;
   // A fresh match from the queue is sent COUNTDOWN_MS before startsAt.
-  if (s.wantQueue || s.status === "queued" || s.status === "connecting") return msg.startsAt - COUNTDOWN_MS - now;
+  if (s.wantQueue || s.wantInvite || s.invite || s.status === "queued" || s.status === "connecting") return msg.startsAt - COUNTDOWN_MS - now;
   // A rejoin after a reload: we can't measure, so trust the local clock.
   return 0;
 }
@@ -219,6 +246,7 @@ function onServer(s: ArenaState, msg: ServerMsg, now: number): ArenaState {
         me: msg.me,
         opponent: msg.opponent,
         offsetMs,
+        rated: msg.rated !== false,
       };
       return {
         ...s,
@@ -232,8 +260,18 @@ function onServer(s: ArenaState, msg: ServerMsg, now: number): ArenaState {
         error: null,
         wantQueue: null,
         rejoining: false,
+        invite: null,
+        wantInvite: null,
+        inviteError: null,
       };
     }
+
+    case "friend-room":
+      return { ...s, invite: { code: msg.code, mode: msg.mode, expiresAt: msg.expiresAt }, wantInvite: null, error: null, inviteError: null };
+
+    case "friend-expired":
+      if (s.invite?.code !== msg.code) return s;
+      return { ...s, invite: null, inviteError: "Your invite expired. Make a new one when your friend is ready." };
 
     case "item": {
       if (!sameMatch(s, msg.matchId) || s.status === "ended") return s;
@@ -269,6 +307,8 @@ function onServer(s: ArenaState, msg: ServerMsg, now: number): ArenaState {
     }
 
     case "error":
+      // a failed join or invite: show it as such, and stop trying to send it again
+      if (s.wantInvite) return { ...s, inviteError: msg.message, wantInvite: null };
       return { ...s, error: msg.message };
   }
   return s;
@@ -327,6 +367,22 @@ export function arenaReducer(s: ArenaState, a: ArenaAction): ArenaState {
     case "gone":
       if (!inMatch(s) || !s.rejoining || !sameMatch(s, a.matchId)) return s;
       return { ...s, status: "ended", end: null, rejoining: false, error: "The match server lost this match." };
+
+    case "invite":
+      if (inMatch(s)) return s;
+      return {
+        ...s,
+        wantInvite: a.want,
+        invite: null,
+        error: null,
+        inviteError: null,
+        wantQueue: null,
+        status: s.status === "queued" || s.status === "connecting" || s.status === "ended" ? "idle" : s.status,
+        end: s.status === "ended" ? null : s.end,
+      };
+
+    case "invite-cancel":
+      return { ...s, invite: null, wantInvite: null, inviteError: null };
 
     case "reset":
       if (inMatch(s)) return s;

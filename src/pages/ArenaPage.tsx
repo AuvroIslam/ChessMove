@@ -1,6 +1,6 @@
 import "../styles/pages/runs.css";
 import "../styles/pages/arena.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ModeSwitch, Note, type ModeOption } from "../components/Workspace";
 import { Icon } from "../components/Icon";
@@ -50,6 +50,23 @@ export function ArenaPage() {
     if (status === "countdown" || status === "playing") navigate(`/arena/match`);
   }, [status, navigate]);
 
+  // Invite links: /arena?join=CODE joins a friend's match, /arena?invite=1 makes a new invite.
+  const joinParam = (params.get("join") ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  const inviteParam = params.get("invite") === "1";
+  const linkHandled = useRef(false);
+  useEffect(() => {
+    if (linkHandled.current || auth.loading || !auth.user) return;
+    if (joinParam.length === 6) {
+      linkHandled.current = true;
+      arena.joinInvite(joinParam);
+      navigate("/arena", { replace: true });
+    } else if (inviteParam) {
+      linkHandled.current = true;
+      arena.createInvite(mode);
+      navigate("/arena", { replace: true });
+    }
+  }, [joinParam, inviteParam, auth.loading, auth.user, arena, mode, navigate]);
+
   // The socket opens on its own once the account is known. Not up after a few seconds, or
   // "connecting" for too long, means the arena can't be reached.
   const mountedAt = useRef(Date.now());
@@ -65,7 +82,10 @@ export function ArenaPage() {
   const plo = profile?.plo ?? arena.match?.me.plo ?? null;
   const provisional = profile?.provisional ?? true;
   const ready = !auth.loading && Boolean(auth.user);
-  const searching = status === "queued" || (status === "connecting" && !offline);
+  const searching = !arena.invite && !arena.inviting && (status === "queued" || (status === "connecting" && !offline));
+  const invite = arena.invite;
+  const joining = arena.inviting === "join";
+  const creating = arena.inviting === "create";
   const searchMode = arena.mode ?? mode;
   // A result the server kept for us while we were gone (e.g. the 15 s disconnect loss): we never
   // saw that match in this tab, so show the outcome here.
@@ -83,7 +103,20 @@ export function ArenaPage() {
         </div>
 
         <section className="card arena-card" aria-live="polite">
-          {searching ? (
+          {invite || creating ? (
+            <InviteCard arena={arena} now={now} />
+          ) : joining ? (
+            <div className="arena-search">
+              <span className="arena-pulse calm" aria-hidden>
+                <Icon name="people" size={40} />
+              </span>
+              <h2>Joining your friend's match</h2>
+              <p className="muted">The match starts as soon as you're in.</p>
+              <button className="btn" onClick={() => arena.cancelInvite()}>
+                <Icon name="close" /> Cancel
+              </button>
+            </div>
+          ) : searching ? (
             <div className="arena-search">
               <span className={`arena-pulse ${status === "connecting" ? "calm" : ""}`} aria-hidden>
                 <Icon name="knight" size={44} />
@@ -131,6 +164,10 @@ export function ArenaPage() {
                 <Note tone="neutral" icon="people" title={auth.loading ? "Getting your account ready" : "You are not signed in yet"}>
                   <div className="small">{auth.loading ? "One moment, then you can play." : "Reload the page to play as a guest, or sign in."}</div>
                 </Note>
+              ) : arena.inviteError ? (
+                <Note tone="bad" icon="people" title="Couldn't start the friend match">
+                  <div className="small">{arena.inviteError}</div>
+                </Note>
               ) : missed ? (
                 <Note tone={missed.result === "win" ? "good" : missed.result === "loss" ? "bad" : "neutral"} icon="flag" title="Your last match ended while you were away">
                   <div className="small">
@@ -144,6 +181,7 @@ export function ArenaPage() {
                   <Icon name="swords" size={22} /> {offline && ready && !accountsDown ? "Try again" : "Play"}
                 </button>
               </div>
+              <FriendRow mode={mode} disabled={!ready || accountsDown} onInvite={() => arena.createInvite(mode)} onJoin={(code) => arena.joinInvite(code)} />
               {auth.isGuest && ready && (
                 <p className="arena-note tiny muted">
                   You are playing as a guest. <Link to="/signin">Sign in</Link> to keep your PLO and get on the leaderboard.
@@ -169,6 +207,100 @@ export function ArenaPage() {
           </Link>
         </aside>
       </div>
+    </div>
+  );
+}
+
+/** "Play a friend" + join with a code, under the ranked Play button. */
+function FriendRow({ mode, disabled, onInvite, onJoin }: { mode: ArenaMode; disabled: boolean; onInvite: () => void; onJoin: (code: string) => void }) {
+  const [code, setCode] = useState("");
+  const clean = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (clean.length === 6) onJoin(clean);
+  }
+  return (
+    <div className="arena-friend">
+      <button className="btn" disabled={disabled} onClick={onInvite}>
+        <Icon name="people" /> Play a friend
+      </button>
+      <form className="arena-join" onSubmit={submit}>
+        <input
+          className="input"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          placeholder="Friend's code"
+          aria-label="Friend's invite code"
+          maxLength={8}
+          autoCapitalize="characters"
+          spellCheck={false}
+        />
+        <button className="btn" disabled={disabled || clean.length !== 6}>
+          Join
+        </button>
+      </form>
+      <p className="arena-note tiny muted">Friend matches use the same {mode === "puzzle" ? "puzzles" : "positions"} and clock, but don't change your PLO.</p>
+    </div>
+  );
+}
+
+/** Your open invite: the code, a link to share, and the wait for your friend. */
+function InviteCard({ arena, now }: { arena: ReturnType<typeof useArena>; now: number }) {
+  const inv = arena.invite;
+  const [copied, setCopied] = useState(false);
+  const link = inv ? `${location.origin}/arena?join=${inv.code}` : "";
+  const left = inv ? Math.max(0, inv.expiresAt - now) : 0;
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard blocked: the link is still shown to copy by hand */
+    }
+  }
+  async function share() {
+    try {
+      await navigator.share({ title: "ChessMove", text: `Play me on ChessMove. Code ${inv?.code}`, url: link });
+    } catch {
+      /* cancelled */
+    }
+  }
+  return (
+    <div className="arena-invite">
+      <span className="arena-pulse calm" aria-hidden>
+        <Icon name="people" size={40} />
+      </span>
+      <h2>{inv ? "Waiting for your friend" : "Making your invite"}</h2>
+      {inv ? (
+        <>
+          <p className="muted">
+            Send them this link or the code. {inv.mode === "puzzle" ? "Puzzle" : "Position"} match, not rated.
+          </p>
+          <div className="invite-code" aria-label={`Invite code ${inv.code.split("").join(" ")}`}>
+            {inv.code}
+          </div>
+          <div className="invite-link">
+            <span className="invite-url" title={link}>
+              {link.replace(/^https?:\/\//, "")}
+            </span>
+            <button className="btn primary" onClick={copy}>
+              <Icon name={copied ? "check" : "copy"} /> {copied ? "Copied" : "Copy link"}
+            </button>
+            {typeof navigator !== "undefined" && "share" in navigator && (
+              <button className="btn" onClick={share}>
+                <Icon name="send" /> Share
+              </button>
+            )}
+          </div>
+          <span className="arena-wait">Code works for {formatClock(left)}</span>
+        </>
+      ) : (
+        <p className="muted">One moment.</p>
+      )}
+      <button className="btn ghost" onClick={() => arena.cancelInvite()}>
+        <Icon name="close" /> Cancel invite
+      </button>
     </div>
   );
 }

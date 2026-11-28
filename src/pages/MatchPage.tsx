@@ -376,8 +376,11 @@ function Scoreboard({
         <b className={`vs-score ${me.solved > opp.solved ? "ahead" : ""}`}>{me.solved}</b>
         <PloChip plo={match.me.plo} provisional={match.me.provisional} size="small" />
       </div>
-      <div className={`vs-clock ${low ? "low" : ""} ${counting ? "idle" : ""}`} role="timer" aria-label={`Time left ${formatClock(clock)}`}>
-        {formatClock(clock)}
+      <div className="vs-mid">
+        <div className={`vs-clock ${low ? "low" : ""} ${counting ? "idle" : ""}`} role="timer" aria-label={`Time left ${formatClock(clock)}`}>
+          {formatClock(clock)}
+        </div>
+        {!match.rated && <span className="vs-friendly">Friendly, not rated</span>}
       </div>
       <div className="vs-side opp">
         <span className="vs-name" title={match.opponent.name}>
@@ -396,6 +399,7 @@ function EndScreen({ arena }: { arena: ArenaApi }) {
   const mode: ArenaMode = arena.match?.mode ?? arena.mode ?? "puzzle";
   const title = end.result === "win" ? "You won" : end.result === "loss" ? "You lost" : "It's a draw";
   const delta = Math.round(end.me.ploDelta);
+  const friendly = arena.match ? !arena.match.rated : false;
   const gap = end.opponent.solved - end.me.solved;
   const lead =
     end.result === "win"
@@ -436,23 +440,28 @@ function EndScreen({ arena }: { arena: ArenaApi }) {
             </span>
           </div>
         </div>
-        <p className="mt-plo">
-          PLO {Math.round(end.me.plo)}{" "}
-          <span className={delta > 0 ? "up" : delta < 0 ? "down" : ""}>
-            ({delta < 0 ? "-" : "+"}
-            {Math.abs(delta)})
-          </span>
-        </p>
+        {friendly ? (
+          <p className="mt-plo">Friendly match. Your PLO stays {Math.round(end.me.plo)}.</p>
+        ) : (
+          <p className="mt-plo">
+            PLO {Math.round(end.me.plo)}{" "}
+            <span className={delta > 0 ? "up" : delta < 0 ? "down" : ""}>
+              ({delta < 0 ? "-" : "+"}
+              {Math.abs(delta)})
+            </span>
+          </p>
+        )}
         <div className="row">
           <button
             className="btn primary"
             onClick={() => {
               arena.reset();
-              arena.queue(mode);
+              if (friendly) arena.createInvite(mode);
+              else arena.queue(mode);
               navigate("/arena");
             }}
           >
-            <Icon name="restart" /> Play again
+            <Icon name="restart" /> {friendly ? "Rematch: new invite" : "Play again"}
           </button>
           <button
             className="btn"
