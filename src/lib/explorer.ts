@@ -3,6 +3,7 @@
 import { Chess } from "chess.js";
 import { OPENINGS, parseLine, type LineKind } from "../data/openings";
 import { fenKey, sanToUci } from "./chessUtils";
+import { apiUrl } from "./api";
 
 export interface BookMove {
   san: string;
@@ -109,7 +110,7 @@ export function fetchExplorer(fen: string, band: BandId): Promise<ExplorerResult
   const key = `${band}|${fenKey(fen)}`;
   let p = cache.get(key);
   if (!p) {
-    p = fetch(`/api/explorer?fen=${encodeURIComponent(fen)}&ratings=${ratings}`)
+    p = fetch(apiUrl(`/api/explorer?fen=${encodeURIComponent(fen)}&ratings=${ratings}`))
       .then((r) => (r.ok ? (r.json() as Promise<ExplorerResult>) : { available: false, reason: `http-${r.status}` }))
       // Lichess writes castling as king-takes-rook (e1h1); normalise every move to standard UCI via its SAN.
       .then((res) => (res.moves ? { ...res, moves: res.moves.map((m) => ({ ...m, uci: sanToUci(fen, m.san) ?? m.uci })) } : res))

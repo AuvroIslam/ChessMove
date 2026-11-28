@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CancelledError, Engine, type Analysis } from "./engine";
 import { fetchExplorer, type BandId, type ExplorerResult } from "./explorer";
+import { apiUrl } from "./api";
 
 /** One Stockfish worker per call site, terminated on unmount. */
 export function useEngine(): Engine | null {
@@ -82,7 +83,7 @@ let healthPromise: Promise<Health> | null = null;
 export function useHealth(): Health | null {
   const [h, setH] = useState<Health | null>(null);
   useEffect(() => {
-    healthPromise ??= fetch("/api/health")
+    healthPromise ??= fetch(apiUrl("/api/health"))
       .then((r) => r.json() as Promise<Health>)
       .catch(() => ({ coach: false, explorer: false }));
     healthPromise.then(setH);

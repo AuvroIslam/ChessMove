@@ -28,6 +28,27 @@ let coachAuthFailed = false;
 const app = express();
 app.use(express.json({ limit: "200kb" }));
 
+// When the site is hosted elsewhere (e.g. Vercel), allow it to call /api from the browser.
+// ALLOWED_ORIGINS is a comma-separated list, e.g. https://chessmove.vercel.app
+const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? "")
+  .split(",")
+  .map((s) => s.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && allowedOrigins.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    if (req.method === "OPTIONS") {
+      res.sendStatus(204);
+      return;
+    }
+  }
+  next();
+});
+
 app.get("/api/health", (_req, res) => {
   res.json({ coach: !coachAuthFailed, explorer: Boolean(LICHESS_TOKEN) });
 });

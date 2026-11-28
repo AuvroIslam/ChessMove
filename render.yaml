@@ -1,0 +1,25 @@
+# Render blueprint for the ChessMove API server (matches over WebSocket, AI coach, Lichess explorer).
+# The website itself is deployed on Vercel; see README "Deploy".
+services:
+  - type: web
+    name: chessmove-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: FIREBASE_PROJECT_ID
+        value: chessmove
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: LICHESS_TOKEN
+        sync: false
+      - key: COACH_MODEL
+        value: claude-haiku-5-5

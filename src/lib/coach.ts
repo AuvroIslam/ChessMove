@@ -6,6 +6,7 @@ import { boardAscii, describeScore, formatLine, formatScore, uciLineToSan } from
 import { analyzePosition, reportToText } from "./positional";
 import type { BookMove, ExplorerResult } from "./explorer";
 import { movesTotal } from "./explorer";
+import { apiUrl } from "./api";
 
 export interface CoachContext {
   /** What the student is doing, e.g. "Practising the Italian Game as White". */
@@ -79,7 +80,7 @@ export async function streamCoach(
 ): Promise<{ error?: string; offline?: boolean }> {
   let res: Response;
   try {
-    res = await fetch("/api/coach", {
+    res = await fetch(apiUrl("/api/coach"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages }),

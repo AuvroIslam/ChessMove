@@ -102,3 +102,23 @@ scripts/                   content builders, verifiers and tests
 ## Credits
 
 Stockfish (GPLv3) via the `stockfish` npm package. Puzzles from the Lichess puzzle database (CC0). Lichess opening explorer. Piece set from `react-chessboard`.
+
+## Deploy (Vercel + Render)
+
+The website is static and runs on **Vercel**. The API server (ranked matches over WebSocket, the AI
+coach, the Lichess explorer proxy) needs a long-running Node process, which Vercel can't host, so it
+runs on **Render** (free tier) from the same repo.
+
+1. **Firestore**: deploy the rules and indexes once: `npx firebase login`, then
+   `npx firebase deploy --only firestore:rules,firestore:indexes --project <your-project-id>`.
+2. **API on Render**: New > Blueprint > pick this repo (it reads `render.yaml`). Fill in the secret values:
+   `FIREBASE_SERVICE_ACCOUNT` (the whole service account JSON), `ANTHROPIC_API_KEY`, `LICHESS_TOKEN`,
+   and `ALLOWED_ORIGINS` (your Vercel URL, e.g. `https://chessmove.vercel.app`). Note the service URL,
+   e.g. `https://chessmove-api.onrender.com`.
+3. **Website on Vercel**: Add New Project > import this repo (settings come from `vercel.json`). Add the
+   environment variables `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`,
+   `VITE_FIREBASE_APP_ID`, `VITE_USE_EMULATORS=false` and `VITE_API_URL=<your Render URL>`, then deploy.
+4. **Firebase Auth**: Authentication > Settings > Authorized domains > add your Vercel domain.
+
+Render's free tier sleeps after 15 minutes without traffic; the first visit after that takes about a
+minute to wake the API (matches in progress are lost on a restart).

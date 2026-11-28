@@ -7,7 +7,7 @@
  * - Everything here fails soft: if Firebase is unreachable the arena reports itself offline
  *   and the rest of the API keeps working.
  */
-import { getApps, initializeApp, type App } from "firebase-admin/app";
+import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
 import { getAuth, type Auth, type UserRecord } from "firebase-admin/auth";
 import { FieldValue, Timestamp, initializeFirestore, type DocumentData, type Firestore } from "firebase-admin/firestore";
 import { DEFAULT_RATING, clean, isProvisional, rateMatch, toPlo, type Rating } from "./glicko2";
@@ -63,6 +63,23 @@ export function usingEmulators(): boolean {
   return Boolean(process.env.FIRESTORE_EMULATOR_HOST || process.env.FIREBASE_AUTH_EMULATOR_HOST);
 }
 
+/**
+ * On hosts where you can't upload a key file (Render, Railway, ...), put the whole service account JSON
+ * in FIREBASE_SERVICE_ACCOUNT (plain JSON or base64). Otherwise GOOGLE_APPLICATION_CREDENTIALS
+ * (a path to the key file) or the host's default credentials are used.
+ */
+function serviceAccountFromEnv(): { credential?: ReturnType<typeof cert> } {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT?.trim();
+  if (!raw) return {};
+  try {
+    const json = raw.startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8");
+    return { credential: cert(JSON.parse(json)) };
+  } catch (err) {
+    console.warn("[arena] FIREBASE_SERVICE_ACCOUNT is not valid service account JSON:", (err as Error).message);
+    return {};
+  }
+}
+
 function init(): boolean {
   if (app) return true;
   try {
@@ -71,7 +88,7 @@ function init(): boolean {
       process.env.FIREBASE_AUTH_EMULATOR_HOST ||= "127.0.0.1:9099";
       process.env.FIRESTORE_EMULATOR_HOST ||= "127.0.0.1:8080";
     }
-    app = getApps().find((a) => a.name === "arena") ?? initializeApp({ projectId: pid }, "arena");
+    app = getApps().find((a) => a.name === "arena") ?? initializeApp({ projectId: pid, ...serviceAccountFromEnv() }, "arena");
     db = initializeFirestore(app);
     auth = getAuth(app);
     return true;

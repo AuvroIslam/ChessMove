@@ -3,6 +3,7 @@
 // and the queue / match state machine from arenaState.ts.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "./auth";
+import { arenaWsUrl } from "./api";
 import {
   arenaReducer,
   backoffMs,
@@ -97,7 +98,7 @@ interface Pending {
 }
 
 export function wsUrl(): string {
-  return `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`;
+  return arenaWsUrl();
 }
 
 const ArenaCtx = createContext<ArenaApi | null>(null);
