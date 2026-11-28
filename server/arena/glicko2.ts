@@ -2,7 +2,8 @@
  * Glicko-2 rating system, following Mark Glickman's "Example of the Glicko-2 system"
  * (http://www.glicko.net/glicko/glicko2.pdf). Pure functions, no I/O.
  *
- * Ratings are on the Glicko scale (1500 / 350). PLO is round(rating).
+ * Ratings use Glicko-2 math (only differences matter). New players start at PLO 100 with RD 350, and a
+ * rating never drops below RATING_FLOOR (100), like chess.com's floor. PLO is round(rating).
  */
 
 export interface Rating {
@@ -19,7 +20,12 @@ export interface GameResult {
   score: number;
 }
 
-export const DEFAULT_RATING: Readonly<Rating> = Object.freeze({ rating: 1500, rd: 350, vol: 0.06 });
+export const DEFAULT_RATING: Readonly<Rating> = Object.freeze({ rating: 100, rd: 350, vol: 0.06 });
+/** No one goes below where they started. */
+export const RATING_FLOOR = 100;
+/** PLO and puzzle ratings are on different scales: a player of PLO p solves like a puzzle rating of p + 500. */
+export const PLO_TO_PUZZLE = 500;
+const floor = (r: Rating): Rating => (r.rating < RATING_FLOOR ? { ...r, rating: RATING_FLOOR } : r);
 export const TAU = 0.5;
 export const MAX_RD = 350;
 export const PROVISIONAL_RD = 110;
@@ -140,8 +146,8 @@ export function rateMatch(
   const a0 = decay(clean(a), idleDays(a.lastMatchAt, now));
   const b0 = decay(clean(b), idleDays(b.lastMatchAt, now));
   return [
-    update(a0, [{ rating: b0.rating, rd: b0.rd, score: scoreA }]),
-    update(b0, [{ rating: a0.rating, rd: a0.rd, score: 1 - scoreA }]),
+    floor(update(a0, [{ rating: b0.rating, rd: b0.rd, score: scoreA }])),
+    floor(update(b0, [{ rating: a0.rating, rd: a0.rd, score: 1 - scoreA }])),
   ];
 }
 

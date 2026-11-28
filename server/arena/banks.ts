@@ -270,11 +270,18 @@ function lowerBound(items: { rating: number }[], target: number): number {
   return lo;
 }
 
-/** The difficulty curve (same numbers as src/lib/curve.ts): very easy warm-up, then a slow climb. */
-export const WARMUP = 12;
-export function curveTarget(min: number, i: number): number {
-  if (i < WARMUP) return min + i * 25;
-  return min + (WARMUP - 1) * 25 + (i - WARMUP + 1) * 15;
+/**
+ * Ranked difficulty (docs/ARENA.md section 6): the first RANKED_WARMUP items are easy warm-ups from the
+ * bank's easiest end; then it jumps to a little below the weaker player's level (`skill`, on the item
+ * rating scale) and climbs exponentially: slowly at first, faster later. It never falls back below a
+ * gentle +10 per item, so new players still climb.
+ */
+export const RANKED_WARMUP = 3;
+export function rankedTarget(min: number, skill: number, i: number): number {
+  if (i < RANKED_WARMUP) return min + i * 40;
+  const gentle = min + (RANKED_WARMUP - 1) * 40 + (i - RANKED_WARMUP + 1) * 10;
+  const fromRank = skill - 250 + 60 * (Math.exp(0.12 * (i - RANKED_WARMUP)) - 1);
+  return Math.max(gentle, fromRank);
 }
 
 export const SEQUENCE_LENGTH = 100; // fast players reached 52 of 60 in a 3-minute position match
@@ -302,9 +309,9 @@ export function buildSequence<T extends { rating: number; id: string }>(
   const start = Math.min(bank.maxRating, Math.max(bank.minRating, startRating));
   const n = Math.min(count, items.length);
   for (let i = 0; i < n; i++) {
-    // Everyone starts very easy (the bank's easiest items) and climbs slowly, whatever their PLO.
+    // a few easy warm-ups, then from the players' level, climbing exponentially
+    const target = Math.min(bank.maxRating, rankedTarget(bank.minRating, startRating, i));
     void start;
-    const target = curveTarget(bank.minRating, i);
     // Walk outwards from the target and collect the unused items within SEQUENCE_WINDOW (up to
     // SEQUENCE_POOL of them), so the same rating rarely gives the same item twice across
     // matches and a list of answers from earlier matches is of little use.

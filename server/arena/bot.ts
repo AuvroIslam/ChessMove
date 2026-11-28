@@ -6,6 +6,7 @@
  */
 import { randomInt } from "node:crypto";
 import { guestName } from "./firebase";
+import { PLO_TO_PUZZLE, RATING_FLOOR } from "./glicko2";
 
 const UID_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
@@ -41,7 +42,7 @@ export function normal(random: () => number = Math.random): number {
 /** A bot near the player's rating: player + normal(0, 60), clamped to +-150. */
 export function createBot(playerRating: number, random: () => number = Math.random): BotProfile {
   const offset = Math.max(-150, Math.min(150, normal(random) * 60));
-  const rating = Math.max(400, playerRating + offset);
+  const rating = Math.max(RATING_FLOOR, playerRating + offset);
   // Most guests have played a few games or none, so the deviation is usually high.
   const rd = random() < 0.65 ? 140 + random() * 160 : 70 + random() * 40;
   // Like a person, a bot has good and bad days and its own speed.
@@ -106,7 +107,8 @@ export class BotPlayer {
   plan(itemRating: number, kind: "puzzle" | "position" = "puzzle"): { correct: boolean; delayMs: number } {
     const p = this.profile;
     const strength = p.strength ?? p.rating;
-    const correct = this.random() < Math.min(MAX_SOLVE_CHANCE, solveChance(itemRating, strength));
+    // PLO and item ratings are on different scales (PLO 100 plays like a 600 puzzle)
+    const correct = this.random() < Math.min(MAX_SOLVE_CHANCE, solveChance(itemRating, strength + PLO_TO_PUZZLE));
     let ms = thinkMs(itemRating, strength, this.random) * (p.pace ?? 1);
     if (kind === "position") ms *= POSITION_PACE;
     // A miss tends to come a little sooner than a careful solve (a hasty move or a guess).

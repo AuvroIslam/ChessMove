@@ -75,7 +75,7 @@ export interface MatchView {
   friendly: boolean;
 }
 
-export const START_RATING = { plo: 1500, rd: 350, vol: 0.06 } as const;
+export const START_RATING = { plo: 100, rd: 350, vol: 0.06 } as const;
 export const PROVISIONAL_RD = 110;
 
 const NAME_RE = /^[A-Za-z0-9_ ]{3,20}$/;

@@ -64,7 +64,7 @@ service cloud.firestore {
              'bestRun', 'createdAt', 'updatedAt', 'lastMatchAt'])
         && validName(request.resource.data.name)
         && request.resource.data.guest == isAnonymous()
-        && request.resource.data.plo == 1500
+        && request.resource.data.plo == 100
         && request.resource.data.rd == 350
         && request.resource.data.vol == 0.06
         && request.resource.data.provisional == true

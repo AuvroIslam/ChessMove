@@ -10,6 +10,7 @@ import { bankFor, buildSequence, getPositionBank, getPuzzleBank, loadBanks, type
 import { createBot } from "./bot";
 import { AuthUnavailable, firebaseAvailable, getUser, loadUser, verifyToken, watchFirebase, type ArenaUser } from "./firebase";
 import { Match, type Item, type Participant, type Send } from "./match";
+import { PLO_TO_PUZZLE } from "./glicko2";
 import { Matchmaker, type QueueEntry } from "./matchmaker";
 
 const OFFLINE = "Ranked play is offline right now.";
@@ -106,8 +107,9 @@ export function attachArena(server: Server, opts: { path?: string } = {}): Arena
 
   const startMatch = (mode: ArenaMode, players: [Participant, Participant], conns2: (Conn | null)[], rated = true) => {
     const bank = bankFor(mode) as Bank<Item & { id: string }>;
-    const start = Math.min(players[0].plo, players[1].plo) - 300;
-    const items = buildSequence(bank, start);
+    // the weaker player's level on the item rating scale (PLO 100 plays like a 600 puzzle)
+    const skill = Math.min(players[0].plo, players[1].plo) + PLO_TO_PUZZLE;
+    const items = buildSequence(bank, skill);
     const match = new Match({
       mode,
       players,

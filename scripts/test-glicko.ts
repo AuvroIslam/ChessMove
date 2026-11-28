@@ -67,12 +67,15 @@ const fmt = (r: Rating) => `${r.rating.toFixed(2)} / ${r.rd.toFixed(2)} / ${r.vo
 // 5. A match between two new players.
 {
   const [a, b] = rateMatch({ ...DEFAULT_RATING }, { ...DEFAULT_RATING }, 1);
-  check("new players: winner gains about +162", near(a.rating - 1500, 162.3, 1), fmt(a));
-  check("new players: loser loses the same", near(1500 - b.rating, a.rating - 1500, 1e-6), fmt(b));
+  check("new players start at 100", DEFAULT_RATING.rating === 100);
+  check("new players: winner gains about +162", near(a.rating - DEFAULT_RATING.rating, 162.3, 1), fmt(a));
+  check("new players: loser stays at the 100 floor", b.rating === 100, fmt(b));
   check("RD shrinks after a game", a.rd < 350 && b.rd < 350, `${a.rd.toFixed(1)}`);
   check("still provisional after one game", isProvisional(a.rd));
   const [d1, d2] = rateMatch({ ...DEFAULT_RATING }, { ...DEFAULT_RATING }, 0.5);
-  check("draw between equals keeps ratings", near(d1.rating, 1500, 1e-6) && near(d2.rating, 1500, 1e-6));
+  check("draw between equals keeps ratings", near(d1.rating, 100, 1e-6) && near(d2.rating, 100, 1e-6));
+  const [, low] = rateMatch({ rating: 120, rd: 200, vol: 0.06 }, { rating: 130, rd: 200, vol: 0.06 }, 1);
+  check("a rating never drops below 100", low.rating === 100, fmt(low));
 }
 
 // 6. Established players move less; upsets move more.

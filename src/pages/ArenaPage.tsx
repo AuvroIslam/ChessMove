@@ -130,7 +130,7 @@ export function ArenaPage() {
                 <>
                   <h2>Looking for a player</h2>
                   <p className="muted">
-                    {searchMode === "puzzle" ? "Puzzle match" : "Position match"} near {plo ?? 1500}
+                    {searchMode === "puzzle" ? "Puzzle match" : "Position match"} near {plo ?? 100}
                     {arena.range ? ` (±${Math.round(arena.range)})` : ""}
                   </p>
                   <span className="arena-wait">Waited {formatClock(arena.waitedMs || 0)}</span>

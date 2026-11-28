@@ -97,7 +97,11 @@ matchMeta/{matchId}        # server only (clients can't read it), see section 10
 
 ## 4. Rating (Glicko-2)
 
-- New players: rating 1500, RD 350, volatility 0.06, tau 0.5. PLO = round(rating).
+- New players and guests: **PLO 100**, RD 350, volatility 0.06, tau 0.5. PLO = round(rating). A rating never
+  goes below **100** (the floor), so a new player who loses stays at 100. Glicko-2 only uses rating
+  differences, so the math is the same as on the classic 1500 scale.
+- PLO and item ratings are on different scales: a player of PLO p plays like an item rating of p + 500
+  (`PLO_TO_PUZZLE`). Used for the ranked difficulty and the bot's strength.
 - Every finished match is one rating period for both players: win 1, draw 0.5, loss 0.
 - Provisional while RD > 110. RD also grows slowly with inactivity (apply the Glicko-2 "no games" step
   for each full day since `lastMatchAt`, capped at 350) before computing the new rating.
@@ -179,10 +183,11 @@ All match logic is **server-authoritative**: the server holds solutions, the clo
     player exactly like a human opponent's.
 
 ### Match flow
-- 3-second countdown, then **180 seconds**. Both players get the **same sequence** of 100 items on the
-  **difficulty curve** (`curveTarget`, same numbers in `src/lib/curve.ts` for solo runs): the first 12 items
-  are very easy, starting at the bank's easiest rating and rising 25 points each; after that +15 per item
-  (about 1150 by item 30, 1450 by item 50). It does not depend on the players' PLO.
+- 3-second countdown, then **180 seconds**. Both players get the **same sequence** of 100 items
+  (`rankedTarget`): the first **3 are easy** warm-ups from the bank's easiest end (+40 each), then it jumps
+  to a little below the weaker player's level (min PLO + 500 - 250) and climbs **exponentially**
+  (`+60 * (e^(0.12 * (i - 3)) - 1)`), never slower than +10 per item. Solo runs keep their own gentle
+  curve (`src/lib/curve.ts`).
 - Puzzle items: the client gets `fen` + `setup` (never the solution). The client sends each of its moves;
   the server answers correct/incorrect and, if the puzzle continues, the opponent's reply. Any correct
   solver move that gives **checkmate** also counts as correct (puzzles can have alternative mates).
