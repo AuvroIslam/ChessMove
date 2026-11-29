@@ -24,7 +24,7 @@ export function Avatar({ name, guest, size = 32, className }: { name?: string | 
   );
 }
 
-export function UserMenu() {
+export function UserMenu({ placement = "down" }: { placement?: "down" | "up" } = {}) {
   const { user, profile, loading, isGuest, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const [muted, setMutedState] = useState(isMuted());
@@ -66,7 +66,7 @@ export function UserMenu() {
   }
 
   return (
-    <div className="user-wrap" ref={wrap}>
+    <div className={`user-wrap ${placement}`} ref={wrap}>
       <button
         className={`user-btn ${open ? "open" : ""}`}
         aria-haspopup="menu"

@@ -59,3 +59,25 @@ This file covers **UX and layout rules**. For everything visual (palette, fonts,
 | `Icon`, `IconBadge` | components/Icon.tsx | see `ICONS` for names (pieces: king queen rook bishop knight pawn) |
 
 Core CSS classes: `.page > .page-inner` (browse pages), `.page-head`, `.card`, `.tile-grid`, `.tile`, `.meta-row`, `.meta`, `.side-pill.white|black` (read-only label), `.side-switch` + `.side-dot` (the colour button), `.hub-progress`, `.disclosure` / `.disclosure-head`, `.done-check`, `.section-label`, `.btn` (`primary`, `ghost`, `danger`, `small`, `big`, `icon-only`, `block`), `.chip`, `.segmented`, `.input`, `.select`, `.toggle`, `.row` (`wrap`, `between`, `end`), `.grow`, `.muted`, `.small`, `.tiny`, `.center-page`, `.result-card`.
+
+## Fluid (2026-11-29)
+
+The hub pages (Home, Runs, Learn, Arena, Leaderboard) use a calmer, more playful layer inspired by
+modern chess apps; visual ideas only, all code is our own. Styles: `src/styles/fluid.css`, pieces:
+`src/components/Fluid.tsx`, sidebar: `src/components/Sidebar.tsx`.
+
+- **Shell.** Desktop: a left sidebar (236px, an icon rail at 76px under 1240px wide) with a highlight
+  that slides between items and a green "Play ranked" row; no top bar. Phones (900px and under): the
+  top bar and bottom tabs. Size boards from `--vw` (the width left beside the sidebar), never `100vw`.
+- **Surfaces.** Page `#161513`, flat cards `#23211e` (radius 16-22px, no borders), a lighter fill under
+  the pointer. At most one deep-green card (`.fcard.brand`, the thing to play) and one cream card
+  (`.fcard.cream`, the board's light square) per screen.
+- **Type.** Bricolage Grotesque (`--display`) for headings and big numbers; the system font for reading.
+- **Art.** Real positions as tilted boards (`<ArtBoard>`), bigger than their card and cut off by its edge,
+  never behind text. Their arrows draw themselves when the card is pointed at. Two boards fan out.
+- **Mascot.** The coach, the knight in sunglasses (`<Mascot>`), floats gently beside the greeting and hub
+  titles and on the Coach tile; its lenses catch the light on hover.
+- **Motion.** Pages rise in (`.rise`, staggered), anything pressable gives way (`scale(.96)`), numbers count
+  up, rings sweep in, icons tilt on hover. Springy for things that move, quick for colour. Everything
+  stops under `prefers-reduced-motion`.
+- Board screens keep their layout (one board, one panel, fits the screen) and pick up the new colours.

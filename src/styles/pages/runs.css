@@ -12,7 +12,7 @@
   --pp-foot: 28px;
   /* one board of a "which is better" pair */
   --pb: min(
-    calc((100vw - var(--panel-w) - 2 * var(--ws-gap) - 2 * var(--ws-pad) - 24px) / 2),
+    calc((var(--vw) - var(--panel-w) - 2 * var(--ws-gap) - 2 * var(--ws-pad) - 24px) / 2),
     calc(100dvh - var(--header-h) - var(--bottombar-h) - 2 * var(--ws-pad) - var(--pp-q) - var(--pp-label) - var(--pp-foot) - 8px),
     600px
   );

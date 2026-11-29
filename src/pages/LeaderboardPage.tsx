@@ -50,11 +50,11 @@ export function LeaderboardPage() {
 
   return (
     <div className="page lb-page">
-      <div className="page-inner acct-inner">
+      <div className="page-inner acct-inner rise">
         <div className="page-head">
           <div>
             <h1>Leaderboard</h1>
-            <p>The top 100 players by PLO. A ? means the rating is still settling.</p>
+            <p>The top 100 players by PLO. Win ranked matches to climb.</p>
           </div>
           {!isGuest && profile && load.state === "ready" && (
             <span className="hub-progress">
@@ -110,6 +110,8 @@ export function LeaderboardPage() {
             </div>
           )}
           {load.state === "ready" && rows.length > 0 && (
+            <>
+            {rows.length >= 3 && <Podium rows={rows.slice(0, 3)} myUid={myUid} />}
             <ol className="lb-list" aria-label="Top players">
               <li className="lb-row lb-head" aria-hidden="true">
                 <span className="lb-rank">#</span>
@@ -121,9 +123,35 @@ export function LeaderboardPage() {
                 <LeaderLine key={r.uid || i} row={r} rank={i + 1} me={r.uid === myUid} />
               ))}
             </ol>
+            </>
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** The top three on steps: second, first, third. The steps rise when the page opens. */
+function Podium({ rows, myUid }: { rows: LeaderRow[]; myUid?: string }) {
+  const order = [1, 0, 2];
+  return (
+    <div className="lb-podium" aria-hidden="true">
+      {order.map((i) => {
+        const r = rows[i];
+        return (
+          <Link key={r.uid || i} to={r.uid ? `/profile/${r.uid}` : "/leaderboard"} className={`lb-step step-${i + 1} ${r.uid === myUid ? "me" : ""}`}>
+            <span className="lb-step-who">
+              {i === 0 && <Icon name="crown" size={26} className="lb-crown" />}
+              <Avatar name={r.name} size={i === 0 ? 52 : 44} />
+              <b className="lb-step-name">{r.name}</b>
+              <span className="lb-step-plo num">{ploText(r.plo)}</span>
+            </span>
+            <span className="lb-step-block">
+              <span className="num">{i + 1}</span>
+            </span>
+          </Link>
+        );
+      })}
     </div>
   );
 }

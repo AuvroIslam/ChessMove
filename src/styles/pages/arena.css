@@ -16,7 +16,7 @@
   /* a fixed top offset (no jumping between states) that grows with tall windows, so the lobby sits
      near the optical middle of a big screen instead of hugging the header */
   margin: clamp(0px, 8vh - 24px, 56px) auto 0;
-  margin-top: clamp(0px, (100dvh - 640px) / 2.2 + 28px, 170px);
+  margin-top: clamp(0px, (100dvh - 760px) / 2.2 + 12px, 110px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
@@ -533,4 +533,12 @@
   .invite-code {
     font-size: 32px;
   }
+}
+
+/* fluid: the lobby card */
+.arena-head {
+  margin-bottom: 14px;
+}
+.arena-card.fcard {
+  padding: 20px;
 }

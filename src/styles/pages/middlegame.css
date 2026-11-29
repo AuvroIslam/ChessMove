@@ -253,7 +253,7 @@
   --qz-label: 30px;
   --qz-eval: 34px;
   --qb: min(
-    calc((100vw - var(--qz-panel-w) - 2 * var(--ws-gap) - 2 * var(--ws-pad)) / 2),
+    calc((var(--vw) - var(--qz-panel-w) - 2 * var(--ws-gap) - 2 * var(--ws-pad)) / 2),
     calc(100dvh - var(--header-h) - var(--bottombar-h) - 2 * var(--ws-pad) - var(--qz-label) - var(--qz-eval) - 12px),
     560px
   );

@@ -9,8 +9,8 @@
 
 :root {
   /* named palette */
-  --hall: #2b2926;
-  --table: #211f1c;
+  --hall: #161513; /* the page */
+  --table: #23211e; /* cards and panels: lighter than the page, flat */
   --ink: #211f1c;
   --sheet: #ebecd0;
   --chalk: #f1efe8;
@@ -19,10 +19,10 @@
   /* derived */
   --pencil: #a8a293;
   --chalk-2: #d9d5cb;
-  --rule: #403d38;
+  --rule: #393632;
   --rule-strong: #7a7468;
-  --hover: #36332f;
-  --tile-hover: #26241f;
+  --hover: #2e2c28;
+  --tile-hover: #2b2926; /* a card under the pointer */
   --black-side: #161513;
   --draw: #8a857a;
   --green-edge: #45753c;
@@ -34,14 +34,15 @@
   --sheet-current: #b2c544;
   --board-dark: #739552;
   /* radius scale: tied to object size */
-  --r-plate: 10px; /* board, panel, tiles, coach sheet */
-  --r-ctl: 6px; /* buttons, inputs, mode strip, slips, move list, thumbnails */
-  --r-mark: 4px; /* eval boxes, badges, icon holders, bars */
+  --r-plate: 16px; /* cards, panels, tiles, coach sheet */
+  --r-ctl: 11px; /* buttons, inputs, mode strip, slips, move list, thumbnails */
+  --r-mark: 6px; /* eval boxes, badges, icon holders, bars */
   /* control surfaces: solid, like chess.com — raised buttons sit on darker trays */
-  --raised: #3c3a37;
-  --raised-hover: #4b4846;
-  --inset: #1c1b19;
-  --edge: inset 0 -3px 0 rgba(0, 0, 0, 0.32);
+  --raised: #35322e;
+  --raised-hover: #423f3a;
+  --inset: #1a1917;
+  /* flat controls: they answer the pointer with colour and a press, not a raised edge */
+  --edge: 0 0 #0000;
   /* type scale: use these, not ad-hoc rem fractions */
   --fs-meta: 13px; /* labels, hints, meta rows */
   --fs-body: 14px; /* panel prose, note bodies, list items */
@@ -49,8 +50,17 @@
   --fs-h3: 17px; /* card titles */
   --fs-h2: 20px; /* panel titles */
   --fs-h1: 30px; /* hub titles */
-  /* motion */
-  --t-fast: 80ms;
+  /* motion: quick to answer, soft to settle */
+  --t-fast: 120ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* the one deep-green card per screen (the thing to play), and its controls */
+  --brand: #1e3619;
+  --brand-2: #2a4d22;
+  --brand-text: #e4f1d5;
+  --brand-muted: #a7c78c;
+  /* headings and big numbers */
+  --display: "Bricolage Grotesque", var(--font);
   /* chess.com's font stack minus its proprietary "Chess Sans": the system UI font (Segoe UI on Windows,
      San Francisco on Apple, Roboto on Android), bold weights for headings and buttons */
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -79,8 +89,11 @@
   --radius-sm: var(--r-ctl);
   --shadow: none;
 
-  /* layout (unchanged) */
-  --header-h: 56px;
+  /* layout. Desktop: a left sidebar (--side-w) and no top bar; phones: a top bar and bottom tabs.
+     --vw is the width left for the page: size boards from it, never from 100vw. */
+  --side-w: 236px;
+  --vw: calc(100vw - var(--side-w));
+  --header-h: 0px;
   --bottombar-h: 0px;
   --ws-pad: 16px;
   --ws-gap: 20px;
@@ -91,7 +104,7 @@
   /* the board is as large as possible while everything still fits on screen */
   --board: min(
     calc(100dvh - var(--header-h) - var(--bottombar-h) - 2 * var(--ws-pad) - var(--ctl-h) - var(--top-h) - 10px),
-    calc(100vw - var(--panel-w) - var(--ws-gap) - 2 * var(--ws-pad) - var(--evalbar-w) - 8px),
+    calc(var(--vw) - var(--panel-w) - var(--ws-gap) - 2 * var(--ws-pad) - var(--evalbar-w) - 8px),
     820px
   );
   color-scheme: dark;
@@ -128,6 +141,8 @@ h4 {
   margin: 0 0 0.35em;
   line-height: 1.2;
   font-weight: 700;
+  font-family: var(--display);
+  letter-spacing: -0.015em;
 }
 /* page h1 and section h2: the condensed "signage" voice */
 h1 {
@@ -269,9 +284,8 @@ button:hover .ico-fall-hover,
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 38px;
-  /* the 3px bottom edge (--edge) and the font's low caps make text look low: lift it ~2px */
-  padding: 7px 14px 11px;
+  min-height: 40px;
+  padding: 0 16px;
   border: 0;
   border-radius: var(--r-ctl);
   background: var(--raised);
@@ -284,7 +298,8 @@ button:hover .ico-fall-hover,
   transition:
     background-color var(--t-fast),
     color var(--t-fast),
-    transform 60ms;
+    box-shadow 200ms var(--ease),
+    transform 160ms var(--ease);
   white-space: nowrap;
   user-select: none;
 }
@@ -292,7 +307,7 @@ button:hover .ico-fall-hover,
   background: var(--raised-hover);
 }
 .btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.96);
 }
 .btn:disabled {
   /* unavailable = a flat grey key (no fading, which made solid buttons look like ghosts) */
@@ -308,18 +323,15 @@ button:hover .ico-fall-hover,
   color: var(--ink);
   font-weight: 800;
   border: 0;
-  box-shadow: inset 0 -3px 0 var(--green-edge);
-  transition:
-    background-color var(--t-fast),
-    transform 60ms,
-    box-shadow 60ms;
+  box-shadow: none;
 }
 .btn.primary:hover:not(:disabled) {
   background: var(--green-hover);
+  box-shadow: 0 6px 22px -8px rgba(129, 182, 76, 0.7);
 }
 .btn.primary:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: inset 0 -1px 0 var(--green-edge);
+  transform: scale(0.96);
+  box-shadow: none;
 }
 .btn.primary:disabled {
   background: var(--raised);
@@ -347,16 +359,18 @@ button:hover .ico-fall-hover,
 }
 .btn.big {
   min-height: 50px;
-  padding: 10px 24px 14px;
+  padding: 0 24px;
   font-size: 16px;
+  border-radius: 13px;
 }
 .btn.small {
   min-height: 32px;
-  padding: 4px 10px 7px;
+  padding: 0 11px;
   font-size: 14px;
+  border-radius: 9px;
 }
 .btn.icon-only {
-  padding: 0 0 2px; /* offset the bottom edge */
+  padding: 0;
   width: 40px;
 }
 .btn.icon-only.small {
@@ -630,10 +644,12 @@ label {
 .app {
   height: 100dvh;
   display: grid;
-  grid-template-rows: var(--header-h) minmax(0, 1fr) auto;
+  grid-template-columns: var(--side-w) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
+/* desktop uses the sidebar (src/styles/fluid.css); the top bar is for phones */
 .topbar {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 16px;
   padding: 0 16px;
@@ -836,6 +852,7 @@ label {
 .main {
   position: relative;
   min-height: 0;
+  min-width: 0;
   overflow: hidden;
 }
 .bottombar {
@@ -1019,7 +1036,7 @@ label {
 .ws {
   --board: min(
     calc(100dvh - var(--header-h) - var(--bottombar-h) - 2 * var(--ws-pad) - var(--ctl-h) - var(--top-h) - 10px),
-    calc(100vw - var(--panel-w) - var(--ws-gap) - 2 * var(--ws-pad) - var(--evalbar-w) - 8px),
+    calc(var(--vw) - var(--panel-w) - var(--ws-gap) - 2 * var(--ws-pad) - var(--evalbar-w) - 8px),
     820px
   );
 }
@@ -2025,10 +2042,13 @@ details.top-moves[open] > summary {
 @media (max-width: 1240px) {
   :root {
     --panel-w: 340px;
+    /* mid-size screens: the sidebar folds into an icon rail */
+    --side-w: 76px;
   }
 }
 @media (max-width: 900px) {
   :root {
+    --side-w: 0px;
     --header-h: 52px;
     --bottombar-h: 62px;
     --ws-pad: 10px;
@@ -2039,17 +2059,24 @@ details.top-moves[open] > summary {
     /* phone: the board is as wide as the screen, as long as about 150px stay free under it for the
        panel's title and buttons (the rest of the panel scrolls, see .ws below) */
     --board: min(
-      calc(100vw - 2 * var(--ws-pad) - var(--evalbar-w) - 8px),
+      calc(var(--vw) - 2 * var(--ws-pad) - var(--evalbar-w) - 8px),
       calc(100dvh - var(--header-h) - var(--bottombar-h) - 2 * var(--ws-pad) - var(--ctl-h) - var(--top-h) - 150px),
       620px
     );
   }
-  .nav {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--header-h) minmax(0, 1fr) auto;
+  }
+  .sidebar {
     display: none;
+  }
+  .topbar {
+    display: flex;
   }
   .bottombar {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     height: var(--bottombar-h);
     background: var(--table);
     border-top: 1px solid var(--rule);
@@ -2086,7 +2113,7 @@ details.top-moves[open] > summary {
     overscroll-behavior: contain;
     scrollbar-width: none;
     --board: min(
-      calc(100vw - 2 * var(--ws-pad) - var(--evalbar-w) - 8px),
+      calc(var(--vw) - 2 * var(--ws-pad) - var(--evalbar-w) - 8px),
       calc(100dvh - var(--header-h) - var(--bottombar-h) - 2 * var(--ws-pad) - var(--ctl-h) - var(--top-h) - 150px),
       620px
     );

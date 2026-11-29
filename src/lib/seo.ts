@@ -41,7 +41,7 @@ const PAGES: Record<string, Meta> = {
   },
   "/learn": {
     title: "Learn Chess: Openings, Middlegames and Endgames",
-    description: "Free chess lessons for club players: opening lines with the ideas behind them, middlegame plans, endgame drills, game review and an AI coach.",
+    description: "Free chess lessons for club players: opening lines with the ideas behind them, middlegame plans and endgame drills, with an AI coach.",
   },
   "/openings": {
     title: "Chess Opening Trainer",
@@ -58,6 +58,10 @@ const PAGES: Record<string, Meta> = {
   "/endgames": {
     title: "Chess Endgame Drills",
     description: "Practise the endgames every player must know, from basic checkmates to king and pawn endings, against the engine.",
+  },
+  "/tools": {
+    title: "Chess Tools: Bots, Practice, Review and Analysis",
+    description: "Play a bot at your level, practise any position, review your games and analyse with Stockfish, all free on PeakChess.",
   },
   "/practice": {
     title: "Practise Any Chess Position",

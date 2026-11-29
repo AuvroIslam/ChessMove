@@ -1,6 +1,7 @@
 import { NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { Sidebar, isActive, type NavItem } from "./components/Sidebar";
 import { useAuth } from "./lib/auth";
-import { Icon, type IconName } from "./components/Icon";
+import { Icon } from "./components/Icon";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { PloChip } from "./components/PloChip";
 import { UserMenu } from "./components/UserMenu";
@@ -14,6 +15,7 @@ import { LeaderboardPage } from "./pages/LeaderboardPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { SignInPage } from "./pages/SignInPage";
 import { LearnPage } from "./pages/LearnPage";
+import { ToolsPage } from "./pages/ToolsPage";
 import { OpeningsPage } from "./pages/OpeningsPage";
 import { OpeningTrainer } from "./pages/OpeningTrainer";
 import { MiddlegamePage } from "./pages/MiddlegamePage";
@@ -28,34 +30,18 @@ import { FreePracticePage } from "./pages/FreePracticePage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { RouteMeta } from "./lib/seo";
 
-interface NavItem {
-  to: string;
-  label: string;
-  /** label in the phone bottom bar */
-  short: string;
-  icon: IconName;
-  /** extra path prefixes that light this item up (the learning pages all belong to Learn) */
-  also?: string[];
-}
+const LEARN_PATHS = ["/learn", "/openings", "/middlegame", "/endgames"];
+const TOOL_PATHS = ["/tools", "/play", "/practice", "/review", "/analysis"];
 
-const LEARN_PATHS = ["/learn", "/openings", "/middlegame", "/endgames", "/practice", "/play", "/review", "/analysis"];
-
+const HOME: NavItem = { to: "/", label: "Home", short: "Home", icon: "home" };
 const ARENA: NavItem = { to: "/arena", label: "Arena", short: "Arena", icon: "swords" };
-const RUNS: NavItem = { to: "/runs", label: "Runs", short: "Runs", icon: "heart" };
+const RUNS: NavItem = { to: "/runs", label: "Runs", short: "Runs", icon: "runs" };
 const RANKS: NavItem = { to: "/leaderboard", label: "Leaderboard", short: "Ranks", icon: "trophy", also: ["/profile"] };
 const LEARN: NavItem = { to: "/learn", label: "Learn", short: "Learn", icon: "learn", also: LEARN_PATHS };
-const HOME: NavItem = { to: "/", label: "Home", short: "Home", icon: "home" };
+const TOOLS: NavItem = { to: "/tools", label: "Tools", short: "Tools", icon: "engine", also: TOOL_PATHS };
 
-/** Desktop top bar. Puzzles first, the learning sections live under Learn. */
-const TOP_NAV: NavItem[] = [ARENA, RUNS, RANKS, LEARN];
-/** Phone bottom bar. */
-const BOTTOM_NAV: NavItem[] = [HOME, ARENA, RUNS, RANKS, LEARN];
-
-function isActive(item: NavItem, path: string) {
-  const prefixes = [item.to, ...(item.also ?? [])];
-  if (item.to === "/") return path === "/";
-  return prefixes.some((p) => path === p || path.startsWith(p + "/"));
-}
+/** Desktop sidebar and the phone bottom bar: the same five places. */
+const NAV: NavItem[] = [HOME, ARENA, RUNS, RANKS, LEARN, TOOLS];
 
 export function App() {
   const location = useLocation();
@@ -65,6 +51,9 @@ export function App() {
   return (
     <div className="app">
       <RouteMeta />
+      {/* desktop */}
+      <Sidebar items={NAV} />
+      {/* phones */}
       <header className="topbar">
         <NavLink to="/" className="logo" aria-label="PeakChess home">
           <span className="logo-mark">
@@ -72,14 +61,6 @@ export function App() {
           </span>
           <span className="logo-text">PeakChess</span>
         </NavLink>
-        <nav className="nav" aria-label="Main">
-          {TOP_NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} className={`nav-link ${isActive(n, path) ? "active" : ""}`} title={n.label}>
-              <Icon name={n.icon} />
-              <span>{n.label}</span>
-            </NavLink>
-          ))}
-        </nav>
         <div className="topbar-right">
           {profile && <PloChip plo={profile.plo} />}
           <UserMenu />
@@ -103,6 +84,7 @@ export function App() {
             <Route path="/history/:id" element={<HistoryPage />} />
             {/* learning (secondary, under Learn); the old URLs keep working */}
             <Route path="/learn" element={<LearnPage />} />
+            <Route path="/tools" element={<ToolsPage />} />
             <Route path="/openings" element={<OpeningsPage />} />
             <Route path="/openings/:id" element={<OpeningTrainer />} />
             <Route path="/middlegame" element={<MiddlegamePage />} />
@@ -120,7 +102,7 @@ export function App() {
       </main>
 
       <nav className="bottombar" aria-label="Main">
-        {BOTTOM_NAV.map((n) => (
+        {NAV.map((n) => (
           <NavLink key={n.to} to={n.to} className={isActive(n, path) ? "active" : ""}>
             <Icon name={n.icon} size={22} />
             {n.short}

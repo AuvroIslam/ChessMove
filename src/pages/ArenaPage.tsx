@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ModeSwitch, Note, type ModeOption } from "../components/Workspace";
 import { Icon } from "../components/Icon";
+import { Mascot } from "../components/Fluid";
+import "../styles/pages/home.css";
 import type { ArenaMode } from "../lib/arena";
 import { useArena } from "../lib/arena";
 import { useAuth } from "../lib/auth";
@@ -91,11 +93,16 @@ export function ArenaPage() {
 
   return (
     <div className="page arena-page">
-      <div className="arena">
-        {/* the nav already says Arena and the header shows your PLO */}
-        <h1 className="sr-only">Arena</h1>
+      <div className="arena rise">
+        <div className="hub-head arena-head">
+          <Mascot size={52} />
+          <div>
+            <h1>Arena</h1>
+            <p>Ranked battles against a player near your rating.</p>
+          </div>
+        </div>
 
-        <section className="card arena-card" aria-live="polite">
+        <section className="fcard arena-card" aria-live="polite">
           {invite || creating ? (
             <InviteCard arena={arena} now={now} />
           ) : joining ? (
@@ -171,7 +178,7 @@ export function ArenaPage() {
               ) : null}
               <div className="arena-play">
                 <button className="btn primary big block arena-play-btn" disabled={!ready || accountsDown} onClick={() => arena.queue(mode)}>
-                  <Icon name="swords" size={22} /> {offline && ready && !accountsDown ? "Try again" : "Play"}
+                  <Icon name="swords" size={22} /> {offline && ready && !accountsDown ? "Try again" : "Play ranked"}
                 </button>
               </div>
               <FriendRow mode={mode} disabled={!ready || accountsDown} onInvite={() => arena.createInvite(mode)} onJoin={(code) => arena.joinInvite(code)} />

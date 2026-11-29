@@ -1,121 +1,323 @@
-/* Learn hub (/learn): the learning sections as tiles, in the pillar style Home used before.
-   Courses (3 wide tiles) then tools (4 smaller ones). Your XP level sits on the right of the head. */
-
+/* /learn (src/pages/LearnPage.tsx). The hub head (.hub-head) is in home.css, tiles in fluid.css. */
+.page.learn-page,
+.page.tools-page {
+  padding: 26px 28px 32px;
+}
 .learn-inner {
-  max-width: 1080px;
-}
-.learn-label {
-  margin: 4px 0 8px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.learn-grid {
-  display: grid;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.learn-grid.courses {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.learn-grid.tools {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.tile.learn-tile {
-  gap: 8px;
-  padding: 14px;
-}
-.learn-tile-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.learn-tile-head h3 {
-  margin: 0 0 2px;
-}
-.tile.learn-tile p {
-  color: var(--chalk-2);
-  line-height: 1.4;
-}
-.learn-done {
-  align-self: flex-start;
-  color: var(--book-green);
-  font-size: 15px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums lining-nums;
-  white-space: nowrap;
+  max-width: 1040px;
+  margin: 0 auto;
 }
 
-/* XP level: label, a thin green bar, the streak */
+/* the level: the page's one cream card */
 .learn-level {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-  min-width: 160px;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+}
+.learn-level .ring-track {
+  stroke: rgba(33, 31, 28, 0.12);
+}
+.learn-level .ring.gold .ring-fill,
+.learn-level .ring.gold .ring-dot {
+  stroke: #c58a00;
+  fill: #c58a00;
+}
+.learn-level .ring.gold .ring-fill {
+  fill: none;
+}
+.learn-level-num {
+  font-size: 24px;
+  color: var(--ink);
+}
+.learn-level-title {
+  margin-left: 4px;
+  font-weight: 600;
+  color: #5d6150;
 }
 .learn-xp {
-  width: 160px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--rule);
+  display: block;
+  height: 10px;
+  margin: 9px 0 7px;
+  max-width: 420px;
+  border-radius: 5px;
+  background: rgba(33, 31, 28, 0.12);
   overflow: hidden;
 }
 .learn-xp span {
   display: block;
   height: 100%;
-  background: var(--book-green);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5e9a34, var(--book-green));
+  transform-origin: left;
+  animation: grow-x 900ms var(--ease) both 200ms;
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
 }
 .learn-streak {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: var(--fs-meta);
+  gap: 5px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--sheet);
+  font-size: 13px;
   font-weight: 600;
-  color: var(--chalk-2);
+}
+.learn-streak b {
+  font-family: var(--display);
+  font-size: 18px;
+}
+.learn-streak .icon {
+  color: #ff9a4d;
 }
 
-@media (max-width: 1000px) {
-  .learn-grid.tools {
+.learn-label {
+  margin: 26px 0 12px;
+  font-size: 20px;
+  font-weight: 750;
+}
+
+/* courses: tall picture tiles */
+.learn-courses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.course-tile {
+  min-height: 400px;
+  padding: 18px 18px 0;
+}
+.course-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.course-badge {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--book-green);
+  transition: transform 400ms var(--spring);
+}
+.course-tile:hover .course-badge {
+  transform: rotate(-10deg) scale(1.08);
+}
+.course-tile h3 {
+  font-size: 21px;
+}
+.course-text {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--chalk-2);
+}
+/* the window sits at the foot of the tile, whole, a little tilted */
+.course-tile .art-board {
+  left: 50%;
+  bottom: 18px;
+  margin-left: -126px;
+}
+.course-tile:hover .art-board {
+  transform: rotate(0deg) translateY(-6px) scale(1.03);
+}
+.learn-done {
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--green-wash);
+  color: var(--book-green);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* tools: rows of four */
+.learn-tools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.tool-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--table);
+}
+.tool-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: var(--raised);
+  color: var(--chalk);
+  transition:
+    transform 400ms var(--spring),
+    background-color 200ms;
+}
+.tool-tile:hover .tool-icon {
+  transform: rotate(-8deg) scale(1.08);
+  background: #2f3a27;
+  color: var(--book-green);
+}
+.tool-tile b {
+  display: block;
+  font-size: 15px;
+}
+.tool-tile .grow > span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--pencil);
+}
+.tool-go {
+  color: var(--pencil);
+  transition: transform 300ms var(--spring);
+}
+.tool-tile:hover .tool-go {
+  transform: translateX(3px);
+  color: var(--chalk);
+}
+
+/* /tools: big cards, two by two */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.tool-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 132px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: var(--table);
+  color: var(--chalk);
+}
+.tool-card-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 20px;
+  background: var(--raised);
+  transition:
+    transform 450ms var(--spring),
+    background-color 200ms,
+    color 200ms;
+}
+.tool-card:hover .tool-card-icon {
+  transform: rotate(-8deg) scale(1.08);
+  background: #2f3a27;
+  color: var(--book-green);
+}
+.tool-card b {
+  display: block;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.tool-card-meta {
+  display: block;
+  margin-top: 1px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--book-green);
+}
+.tool-card-text {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--chalk-2);
+}
+.tool-card:hover .tool-go {
+  transform: translateX(3px);
+  color: var(--chalk);
+}
+
+@media (max-width: 1100px) {
+  .learn-tools {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 900px) {
-  .learn-grid.courses {
-    grid-template-columns: minmax(0, 1fr);
+  .page.learn-page,
+  .page.tools-page {
+    padding: 16px 14px 24px;
   }
-  .learn-grid {
-    gap: 8px;
-    margin-bottom: 14px;
+  .tools-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .tool-card {
+    min-height: 0;
+    gap: 14px;
+    padding: 16px;
+  }
+  .tool-card-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+  }
+  .tool-card b {
+    font-size: 18px;
   }
   .learn-level {
-    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
   }
-}
-@media (max-width: 560px) {
-  .tile.learn-tile {
-    padding: 12px;
+  .learn-level .fcard-sub {
+    font-size: 13px;
   }
-  .learn-grid.tools .tile.learn-tile p {
+  .learn-streak span {
     display: none;
   }
-  /* tools: compact rows (icon, name, one meta line) so the whole hub fits a phone */
-  .learn-grid.tools .tile.learn-tile {
-    padding: 10px;
+  .learn-courses {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
-  .learn-grid.tools .learn-tile-head {
-    gap: 8px;
+  .course-tile {
+    min-height: 0;
+    padding-bottom: 16px;
   }
-  .learn-grid.tools .icon-badge {
-    width: 34px !important;
-    height: 34px !important;
+  .course-tile .art-stage {
+    flex: none;
+    min-height: 0;
+    height: 190px;
+    margin-top: 12px;
   }
-  .learn-grid.tools .learn-tile-head h3 {
-    font-size: var(--fs-strong);
-    white-space: nowrap;
+  .course-tile .art-board {
+    bottom: 6px;
   }
-  .learn-grid.tools .meta {
-    white-space: nowrap;
+  .learn-tools {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .tool-tile {
+    padding: 12px;
+    gap: 10px;
+  }
+  .tool-go {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .learn-tools {
+    grid-template-columns: 1fr;
   }
 }

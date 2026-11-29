@@ -30,6 +30,7 @@ import {
   Eye,
   EyeOff,
   Flame,
+  Puzzle,
   Heart,
   Info,
   KeyRound,
@@ -168,6 +169,7 @@ export const ICONS = {
   soundOff: VolumeX,
   // arena, runs and accounts (UI glyphs, Lucide)
   learn: BookOpen,
+  runs: Puzzle,
   heart: Heart,
   timer: Timer,
   medal: Medal,

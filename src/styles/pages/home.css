@@ -1,455 +1,673 @@
-/* Home: puzzle-first (docs/ARENA.md section 7). Kept calm: one arena hero, the two runs, the top five.
-   Desktop (fits 1280x650 without scrolling): a 2-column grid.
-     [ Arena hero: words + board as one centred group ] [ Top     ]
-     [ Puzzle Run            ] [ Position Run         ] [ players ]
-   The hero takes whatever height is left (a size container) and the board is sized from it.
-   Phones: one column, the hero has no board, and the page scrolls.
-   Overrides of core classes use two classes (e.g. `.tile.home-run`) so they win in any load order. */
+/* Home (src/pages/HomePage.tsx) and the Runs hub (src/pages/RunsPage.tsx). Shared fluid pieces
+   (cards, tiles, art boards, widgets, mascot) are in src/styles/fluid.css. */
 
+/* ------------------------------------------------------------------ layout */
 .page.home {
-  padding-top: 16px;
-  padding-bottom: 16px;
+  padding: 26px 28px 32px;
 }
-.home-inner {
+.home-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 28px;
+  max-width: 1160px;
+  margin: 0 auto;
+  align-items: start;
 }
-.home-kicker {
+.home-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.home-side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+/* ------------------------------------------------------------------ greeting */
+.greet {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.greet-text {
+  flex: 1;
+  min-width: 0;
+}
+.greet h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+.greet-name {
+  color: var(--green-hover);
+}
+.greet p {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  color: var(--chalk-2);
+}
+.greet-streak {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
-  line-height: 1.3;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--pencil);
-  white-space: nowrap;
-}
-.home-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--fs-meta);
-  font-weight: 700;
-  color: var(--chalk-2);
-}
-.home-more:hover {
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 12px;
+  background: var(--table);
   color: var(--chalk);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-family: var(--display);
+  font-size: 17px;
+}
+.greet-streak .icon {
+  color: #ff9a4d;
 }
 
-/* ---------------------------------------------------------------- hero: the arena */
+/* ------------------------------------------------------------------ the arena card */
 .home-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
-  padding: 18px 16px;
-  background: var(--table);
-  border-radius: var(--r-plate);
+  grid-template-columns: minmax(0, 1fr) 250px;
+  min-height: 300px;
+  padding: 28px 0 28px 28px;
 }
 .home-hero-text {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  min-width: 0;
 }
-.home-title {
-  font-size: 30px;
-  line-height: 1.08;
+.home-hero-title {
+  margin: 0;
+  max-width: 13ch;
+  font-size: clamp(28px, 3.1vw, 36px);
   font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--chalk);
-  margin: 8px 0 10px;
-  text-wrap: balance;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: #fff;
+  animation: title-in 420ms var(--ease) both;
 }
-.home-lead {
-  text-wrap: pretty;
+@keyframes title-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(3px);
+  }
+}
+.home-hero-lead {
+  margin: 10px 0 18px;
+  max-width: 44ch;
   font-size: 15px;
-  line-height: 1.5;
-  color: var(--chalk-2);
-  margin: 0 0 16px;
+  line-height: 1.45;
+  color: var(--brand-muted);
 }
-.home-mode {
-  display: flex;
-  margin-bottom: 18px;
-  width: 100%;
-}
-.segmented.home-modes {
-  align-self: flex-start;
-}
-.home-modes button {
-  padding: 0 16px;
-}
-.home-actions {
+.home-hero-actions {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 14px;
+  margin-top: 18px;
 }
-.home-board {
-  display: none; /* phones: the words and the button come first */
-  margin: 0;
+.home-play {
+  min-width: 190px;
 }
-.home-board-frame {
-  pointer-events: none;
+.home-play .icon {
+  transition: transform 380ms var(--spring);
 }
-/* positions mode: two thumbnails, A and B */
-.home-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-content: center;
-  gap: 12px;
+.home-play:hover .icon {
+  transform: rotate(-14deg) scale(1.12);
 }
-.home-pair-board {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-  color: var(--chalk);
-}
-.home-pair-board .thumb-board {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-}
-.home-caption {
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--pencil);
-  text-wrap: balance;
-}
-.home-caption b {
-  color: var(--chalk-2);
-  font-weight: 700;
-}
-
-/* ---------------------------------------------------------------- run cards */
-.home-runs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.tile.home-run {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-}
-.home-run-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.home-run-text h3 {
-  margin: 0;
-}
-/* the three hearts on the /runs cards */
-.home-lives {
+.home-hero-meta {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  margin-top: 3px;
-  color: var(--pencil);
-  font-size: 12px;
+  gap: 5px;
+  font-size: 13.5px;
   font-weight: 600;
+  color: var(--brand-muted);
 }
-.home-lives > span {
-  margin-left: 6px;
+/* the art bleeds off the card's right and bottom edges */
+.home-hero-art {
+  position: relative;
+  pointer-events: none;
 }
-.home-run-best {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1px;
+.home-hero-art > .art-board {
+  position: absolute;
+  animation: art-in 600ms var(--spring) both 120ms;
 }
-.home-run-best b {
-  font-size: 28px;
-  line-height: 1;
+.hero-board {
+  right: -70px;
+  top: 6px;
+}
+.hero-pair.back {
+  right: -78px;
+  top: -6px;
+  opacity: 0.85;
+}
+.hero-pair.front {
+  right: 26px;
+  top: 64px;
+}
+.home-hero:hover .hero-board {
+  transform: rotate(4deg) translateY(-6px);
+}
+.home-hero:hover .hero-pair.back {
+  transform: rotate(18deg) translate(8px, -6px);
+}
+.home-hero:hover .hero-pair.front {
+  transform: rotate(-9deg) translate(-8px, -4px);
+}
+@keyframes art-in {
+  from {
+    opacity: 0;
+    translate: 30px 20px;
+  }
+}
+.pair-tag {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: var(--sheet);
+  font-family: var(--display);
   font-weight: 800;
-  color: var(--chalk);
+  font-size: 21px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
-/* ---------------------------------------------------------------- the /runs page */
+
+/* ------------------------------------------------------------------ widgets row */
+.home-main .widgets {
+  margin-top: 2px;
+}
+
+/* ------------------------------------------------------------------ top players */
+.home-ranks {
+  padding: 18px 18px 10px;
+}
+.home-ranks .fhead {
+  margin-bottom: 6px;
+}
+.home-ranks-list {
+  margin: 0;
+}
+.home-ranks-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 4px 12px;
+  color: var(--pencil);
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------------ tiles */
+.home-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+/* each tile shows a corner of its board, big squares, cut off by the card's edges */
+.tile-puzzle .art-board {
+  left: -10px;
+  bottom: -118px;
+}
+.tile-puzzle:hover .art-board {
+  transform: rotate(-4deg) translateY(-8px);
+}
+.tile-pair .art-board.back {
+  right: -58px;
+  bottom: -40px;
+  opacity: 0.8;
+}
+.tile-pair .art-board.front {
+  left: -8px;
+  bottom: -78px;
+}
+.tile-pair:hover .art-board.back {
+  transform: rotate(20deg) translate(10px, -4px);
+  opacity: 1;
+}
+.tile-pair:hover .art-board.front {
+  transform: rotate(-14deg) translate(-8px, -10px);
+}
+.tile-pair .pair-tag {
+  width: 28px;
+  height: 28px;
+  font-size: 15px;
+  border-radius: 8px;
+}
+.tile-learn .art-board {
+  right: -24px;
+  bottom: -142px;
+}
+.tile-learn:hover .art-board {
+  transform: rotate(4deg) translateY(-8px);
+}
+.tile-mascot {
+  right: 4px;
+  bottom: -14px;
+  transform: rotate(-6deg);
+}
+.tile-coach:hover .tile-mascot svg {
+  animation-duration: 1.4s;
+}
+
+/* ------------------------------------------------------------------ the friend card (cream) */
+.home-friend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 18px 18px 20px;
+}
+.home-friend-text {
+  flex: 1;
+  min-width: 0;
+}
+.home-friend-btn {
+  background: var(--ink);
+  color: var(--sheet);
+  flex-shrink: 0;
+}
+.home-friend-btn:hover:not(:disabled) {
+  background: #3a3733;
+}
+
+/* ------------------------------------------------------------------ narrower screens */
+@media (max-width: 1180px) {
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 20px;
+  }
+  .widgets {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .widget-big {
+    font-size: 26px;
+  }
+}
+@media (max-width: 1040px) {
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-side {
+    position: static;
+  }
+  .home-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ------------------------------------------------------------------ phones */
+@media (max-width: 900px) {
+  .page.home {
+    padding: 16px 14px 24px;
+    overflow-x: hidden;
+  }
+  /* one column, in this order: greeting, arena, numbers, tiles, friend, top players */
+  .home-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .home-main,
+  .home-side {
+    display: contents;
+  }
+  .greet {
+    order: 1;
+  }
+  .home-hero {
+    order: 2;
+  }
+  .home-main .widgets {
+    order: 3;
+  }
+  .home-tiles {
+    order: 4;
+  }
+  .home-friend {
+    order: 5;
+  }
+  .home-ranks {
+    order: 6;
+  }
+  .greet h1 {
+    font-size: 19px;
+  }
+  .greet p {
+    font-size: 13.5px;
+  }
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr) 104px;
+    min-height: 0;
+    padding: 20px 0 20px 18px;
+  }
+  .home-hero-art > .art-board {
+    width: 190px !important;
+    height: 190px !important;
+  }
+  .home-hero-title {
+    font-size: 27px;
+  }
+  .home-hero-lead {
+    font-size: 14px;
+    margin: 8px 0 14px;
+  }
+  .home-hero-actions {
+    margin-top: 14px;
+  }
+  .home-play {
+    min-width: 0;
+  }
+  .home-hero-meta {
+    display: none;
+  }
+  .hero-board {
+    right: -86px;
+    top: 74px;
+  }
+  .hero-pair.back {
+    right: -110px;
+    top: 30px;
+  }
+  .hero-pair.front {
+    right: -60px;
+    top: 130px;
+  }
+  /* numbers: a row you swipe */
+  .home-main .widgets {
+    display: flex;
+    gap: 10px;
+    margin: 0 -14px;
+    padding: 0 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .home-main .widgets::-webkit-scrollbar {
+    display: none;
+  }
+  .widget {
+    flex: 0 0 112px;
+    min-height: 120px;
+    scroll-snap-align: start;
+  }
+  .widget-big {
+    font-size: 26px;
+  }
+  .home-tiles {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .art-tile {
+    min-height: 172px;
+  }
+  .home-friend {
+    padding: 16px;
+  }
+}
+@media (max-width: 380px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr) 60px;
+  }
+  .home-friend {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* =====================================================================
+   the /runs page
+   ===================================================================== */
+.page.runs-page {
+  padding: 26px 28px 32px;
+}
 .runs-inner {
-  max-width: 900px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.hub-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.hub-head h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.hub-head p {
+  margin: 2px 0 0;
+  color: var(--chalk-2);
+  font-size: 15px;
 }
 .runs-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
 }
-.tile.runs-card {
-  gap: 12px;
-  padding: 16px;
-}
-/* a look at what you will solve: one board, or the A/B pair, on a Hall tray */
-.runs-preview {
-  --thumb: min(176px, calc(50% - 5px));
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  padding: 14px;
-  border-radius: var(--r-ctl);
-  background: var(--hall);
-}
-.runs-preview .thumb-board {
-  width: var(--thumb);
-  aspect-ratio: 1 / 1;
-}
-.runs-card-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.runs-card-head h3 {
-  margin: 0;
-}
-.runs-card-text {
-  margin: 0;
-  font-size: var(--fs-body);
-  line-height: 1.45;
-  color: var(--chalk-2);
-}
-.btn.runs-go {
-  align-self: flex-start;
-}
-@media (min-width: 901px) {
-  .page.runs-page {
-    display: flex;
-  }
-  .runs-inner {
-    width: 100%;
-    margin: auto; /* one centred group on tall screens */
-  }
-}
-@media (min-width: 901px) and (max-height: 720px) {
-  .runs-preview {
-    --thumb: min(156px, calc(50% - 5px));
-  }
-}
-
-/* ---------------------------------------------------------------- top players */
-.home-ranks {
+.run-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 14px 12px 12px;
-  min-height: 0;
+  align-items: flex-start;
+  min-height: 400px;
+  padding: 26px;
+  border-radius: 22px;
+  background: var(--table);
+  color: var(--chalk);
+  text-align: left;
+  overflow: hidden;
+  isolation: isolate;
 }
-.home-ranks-head {
+.run-card.brand {
+  background: radial-gradient(120% 140% at 0% 0%, #26451e 0%, var(--brand) 55%, #172b13 100%);
+  color: var(--brand-text);
+}
+.run-card.brand.press:hover {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px rgba(167, 199, 140, 0.25);
+}
+/* words on the left, the art on the right, cut off by the card's edges */
+.run-card > :not(.run-stage) {
+  position: relative;
+  z-index: 1;
+}
+.run-card h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.run-card p {
+  margin: 8px 0 0;
+  max-width: 24ch;
+  color: var(--pencil);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.run-card.brand p {
+  color: var(--brand-muted);
+}
+.run-best {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
   gap: 8px;
-  padding: 0 4px;
+  margin-top: 18px;
 }
-.home-ranks-head h2 {
-  margin: 0;
-  font-size: var(--fs-h3);
+.run-best b {
+  font-family: var(--display);
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
-.home-ranks-list .lb-row {
-  grid-template-columns: 28px minmax(0, 1fr) 56px;
-  min-height: 44px;
-  padding: 0 4px;
+.run-best > span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
 }
-.home-ranks-empty {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+.run-lives {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 20px 12px;
-  text-align: center;
-  font-size: var(--fs-body);
+  gap: 4px;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--pencil);
 }
-.home-ranks .lb-skeleton {
-  padding: 4px 0;
+.run-card.brand .run-lives {
+  color: var(--brand-muted);
 }
-
-
-/* ---------------------------------------------------------------- desktop */
-@media (min-width: 901px) {
-  .page.home {
-    display: flex;
+.run-lives .icon {
+  color: #ff5a6e;
+  fill: #ff5a6e;
+  animation: beat 1.6s ease-in-out infinite;
+}
+.run-lives .icon:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.run-lives .icon:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.run-lives span {
+  margin-left: 6px;
+}
+@keyframes beat {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
   }
-  .home-inner {
-    width: 100%;
-    height: 100%;
-    max-height: 620px; /* tall screens: the leftover goes above and below */
-    margin: auto;
-    grid-template-columns: minmax(0, 1fr) 320px;
-    grid-template-rows: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "hero ranks"
-      "runs ranks";
-  }
-  .home-hero {
-    grid-area: hero;
-    --pad-y: 24px;
-    --pad-x: 36px;
-    --gap: clamp(32px, 3.5vw, 56px);
-    --text: 27rem; /* 432px: the words' column */
-    --cap: 24px; /* caption line under the board */
-    container-type: size;
-    min-height: 300px;
-    grid-template-columns: minmax(0, var(--text)) auto;
-    justify-content: center; /* words + board are ONE centred group */
-    align-items: center;
-    column-gap: var(--gap);
-    padding: var(--pad-y) var(--pad-x);
-  }
-  /* cq units resolve against .home-hero, so the size is set on its children */
-  .home-hero > * {
-    --home-board: clamp(200px, min(100cqh - var(--cap) - 8px, 100cqw - var(--text) - var(--gap)), 440px);
-  }
-  .home-board {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 8px;
-    width: var(--home-board);
-    /* same height in both modes, so switching never moves the words */
-    height: calc(var(--home-board) + var(--cap) + 8px);
-  }
-  /* positions: the A/B pair is shorter than the board, so it and its caption sit centred together */
-  .home-board-frame.home-pair {
-    height: auto;
-  }
-  .home-board-frame {
-    width: var(--home-board);
-    height: var(--home-board);
-  }
-  .home-caption {
-    height: var(--cap);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    white-space: nowrap;
-  }
-  .home-title {
-    font-size: clamp(34px, 3vw, 44px);
-  }
-  .home-runs {
-    grid-area: runs;
-  }
-  .home-ranks {
-    grid-area: ranks;
-  }
-  /* the five rows share the card's height (up to 56px each) */
-  .home-ranks-list {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .home-ranks-list .lb-row {
-    flex: 1 1 0;
-    max-height: 56px;
+  30% {
+    transform: scale(1.18);
   }
 }
-/* big screens (1920x960 and up): let the page grow, so the hero board isn't a small island */
-@media (min-width: 1500px) and (min-height: 860px) {
-  .home-inner {
-    max-width: 1380px;
-    max-height: 760px;
-    grid-template-columns: minmax(0, 1fr) 360px;
-  }
+.run-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
 }
-/* short laptop windows (1280x650): a tighter hero */
-@media (min-width: 901px) and (max-height: 720px) {
-  .page.home {
-    padding-top: 12px;
-    padding-bottom: 12px;
-  }
-  .home-hero {
-    --pad-y: 16px;
-  }
-  .home-title {
-    margin-bottom: 8px;
-  }
-  .home-lead {
-    margin-bottom: 12px;
-  }
-  .home-mode {
-    margin-bottom: 14px;
-  }
+.run-stage > * {
+  position: absolute;
 }
-@media (min-width: 901px) and (max-width: 1100px) {
-  .home-inner {
-    grid-template-columns: minmax(0, 1fr) 280px;
-  }
-  .home-hero {
-    --pad-x: 24px;
-    --text: 22rem;
-  }
+.run-card .run-go {
+  margin-top: auto;
 }
-
-/* ---------------------------------------------------------------- phones */
+.run-card.puzzle .art-board {
+  right: -70px;
+  bottom: -60px;
+}
+.run-card.puzzle:hover .art-board {
+  transform: rotate(-3deg) translateY(-12px);
+}
+.run-card.position .art-board.back {
+  right: -70px;
+  top: 40px;
+  opacity: 0.85;
+}
+.run-card.position .art-board.front {
+  right: 40px;
+  bottom: -96px;
+}
+.run-card.position:hover .art-board.back {
+  transform: rotate(20deg) translate(12px, -10px);
+  opacity: 1;
+}
+.run-card.position:hover .art-board.front {
+  transform: rotate(-13deg) translate(-12px, -12px);
+}
+.run-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--pencil);
+  font-size: 13.5px;
+}
 @media (max-width: 900px) {
-  .page.home {
-    padding: 12px 12px 20px;
+  .page.runs-page {
+    padding: 16px 14px 24px;
   }
-  .home-actions {
-    width: 100%;
-    gap: 10px;
+  .hub-head h1 {
+    font-size: 25px;
   }
-  .home-actions .btn.big {
-    flex: 1 1 0;
-    min-width: 0;
-    max-width: 260px;
-    padding-inline: 10px;
+  .hub-head p {
+    font-size: 14px;
   }
   .runs-grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
-  .runs-preview {
-    --thumb: min(150px, calc(50% - 5px));
-    padding: 12px;
+  .run-card {
+    min-height: 320px;
+    padding: 20px;
+  }
+  .run-card h2 {
+    font-size: 24px;
+  }
+  .run-card p {
+    max-width: 19ch;
+    font-size: 14px;
+  }
+  .run-best b {
+    font-size: 38px;
+  }
+  .run-card.puzzle .art-board {
+    right: -150px;
+    bottom: -40px;
+  }
+  .run-card.position .art-board.back {
+    right: -130px;
+    top: 30px;
+  }
+  .run-card.position .art-board.front {
+    right: -40px;
+    bottom: -100px;
   }
 }
-/* phones: both run cards fit without scrolling (shorter previews, the long text is on the run page) */
-@media (max-width: 560px) {
-  .tile.runs-card {
-    gap: 10px;
-    padding: 12px;
-  }
-  .runs-preview {
-    --thumb: 116px;
-    padding: 10px;
-  }
-  .runs-card-text {
-    display: none;
-  }
-  .runs-card .icon-badge {
-    width: 36px !important;
-    height: 36px !important;
-  }
-  .btn.runs-go {
-    align-self: stretch;
+@media (prefers-reduced-motion: reduce) {
+  .run-lives .icon,
+  .home-hero-title,
+  .home-hero-art > .art-board {
+    animation: none;
   }
 }
-@media (max-width: 560px) {
-  .home-runs {
-    gap: 8px;
-  }
-  .tile.home-run {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: 12px;
-  }
-  .tile.home-run .icon-badge {
-    display: none;
-  }
-  .tile.home-run .home-run-text h3 {
-    font-size: var(--fs-strong);
-  }
-  .home-run .home-run-best b {
-    font-size: 22px;
+
+/* tile pictures fill the space under the title */
+.art-stage > .tile-pic {
+  left: 50%;
+  bottom: 4px;
+  width: min(100% + 16px, 190px);
+  height: auto;
+  translate: -50% 0;
+  transition: transform 450ms var(--spring);
+}
+.press:hover .art-stage > .tile-pic {
+  transform: translateY(-4px) scale(1.04);
+}
+.run-stage > .run-pic {
+  right: -10px;
+  bottom: 70px;
+  width: min(62%, 340px);
+  height: auto;
+}
+@media (max-width: 900px) {
+  .run-stage > .run-pic {
+    right: -20px;
+    bottom: 80px;
+    width: 58%;
   }
 }

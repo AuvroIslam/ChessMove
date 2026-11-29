@@ -1,0 +1,925 @@
+/* =====================================================================
+   PeakChess "fluid" layer (docs/DESIGN.md, "Fluid"):
+   - the desktop sidebar with its sliding highlight
+   - pages rise in, cards answer the pointer, things you can press give way under it
+   - the mascot, art boards (arrows draw themselves), rings, tiles with art, stat widgets
+   Components: src/components/Sidebar.tsx, src/components/Fluid.tsx
+   ===================================================================== */
+
+/* ------------------------------------------------------------------ sidebar (desktop) */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 18px 14px 14px;
+  background: var(--hall);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  /* visible: the account menu opens out of it */
+  position: relative;
+  overflow: visible;
+  z-index: 30;
+}
+.side-logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 6px 18px;
+  color: var(--chalk);
+  font-family: var(--display);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.side-logo-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--board-dark);
+  color: var(--sheet);
+  transition: transform 400ms var(--spring);
+}
+.side-logo:hover .side-logo-mark {
+  transform: rotate(-8deg) scale(1.06);
+}
+.side-nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* the highlight under the current page: it slides from item to item */
+.side-pill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-radius: 12px;
+  background: #2f3a27;
+  box-shadow: inset 0 0 0 1px rgba(129, 182, 76, 0.22);
+  transition:
+    transform 380ms var(--spring),
+    height 200ms var(--ease);
+  pointer-events: none;
+}
+.side-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  height: 46px;
+  padding: 0 13px;
+  border-radius: 12px;
+  color: var(--chalk-2);
+  font-size: 16px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    color var(--t-fast),
+    background-color var(--t-fast);
+}
+.side-link .icon {
+  transition: transform 300ms var(--spring);
+}
+.side-link:hover {
+  color: var(--chalk);
+  background: rgba(255, 255, 255, 0.04);
+}
+.side-link:hover .icon {
+  transform: scale(1.12) rotate(-6deg);
+}
+.side-link:active .icon {
+  transform: scale(0.9);
+}
+.side-link.active {
+  color: #fff;
+  background: transparent;
+}
+.side-link.active .icon {
+  color: var(--book-green);
+}
+.side-cta {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  height: 46px;
+  margin-top: 12px;
+  padding: 0 13px;
+  border-radius: 12px;
+  background: var(--book-green);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-fast),
+    box-shadow 220ms var(--ease),
+    transform 160ms var(--ease);
+}
+.side-cta:hover {
+  background: var(--green-hover);
+  box-shadow: 0 8px 24px -10px rgba(129, 182, 76, 0.8);
+}
+.side-cta:active {
+  transform: scale(0.96);
+}
+.side-cta .icon {
+  transition: transform 350ms var(--spring);
+}
+.side-cta:hover .icon {
+  transform: rotate(-12deg) scale(1.1);
+}
+.side-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 10px 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.side-plo {
+  display: flex;
+  border-radius: 10px;
+  padding: 4px 8px;
+  transition: background-color var(--t-fast);
+}
+.side-plo:hover {
+  background: var(--hover);
+}
+.side-foot .user-wrap {
+  margin-left: auto;
+}
+/* the account menu opens upwards from the sidebar's foot */
+.user-wrap.up .user-menu {
+  top: auto;
+  bottom: calc(100% + 8px);
+  right: auto;
+  left: -6px;
+  transform-origin: bottom left;
+}
+.user-menu {
+  border-radius: 14px;
+  box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.7);
+  animation: menu-in 200ms var(--ease) both;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+.user-wrap.up .user-btn-name {
+  display: none;
+}
+
+/* mid-size screens: an icon rail */
+@media (max-width: 1240px) {
+  .sidebar {
+    align-items: center;
+    padding: 16px 10px 12px;
+  }
+  .side-logo {
+    padding: 0 0 16px;
+  }
+  .side-logo-text,
+  .side-label,
+  .side-plo {
+    display: none;
+  }
+  .side-nav {
+    width: 100%;
+  }
+  .side-link,
+  .side-cta {
+    justify-content: center;
+    padding: 0;
+    width: 100%;
+  }
+  .side-foot {
+    justify-content: center;
+    padding: 10px 0 0;
+    width: 100%;
+  }
+  .side-foot .user-wrap {
+    margin-left: 0;
+  }
+  /* on the rail the menu opens beside it, level with the avatar's foot */
+  .user-wrap.up .user-menu {
+    left: calc(100% + 12px);
+    bottom: 0;
+    transform-origin: bottom left;
+  }
+}
+
+/* ------------------------------------------------------------------ phones: top bar and tabs */
+@media (max-width: 900px) {
+  .sidebar {
+    display: none;
+  }
+  .topbar {
+    background: var(--hall);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .logo {
+    font-family: var(--display);
+    letter-spacing: -0.03em;
+  }
+  .logo-mark {
+    border-radius: 10px;
+  }
+  .bottombar {
+    background: var(--hall);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .bottombar a {
+    position: relative;
+  }
+  .bottombar a .icon {
+    transition: transform 320ms var(--spring);
+  }
+  .bottombar a.active {
+    color: #fff;
+    box-shadow: none;
+  }
+  .bottombar a.active .icon {
+    color: var(--book-green);
+    transform: translateY(-2px) scale(1.1);
+  }
+  .bottombar a {
+    font-size: 11.5px;
+  }
+  .bottombar a.active::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    width: 44px;
+    height: 30px;
+    border-radius: 15px;
+    background: #2f3a27;
+    z-index: -1;
+    animation: tab-in 300ms var(--spring) both;
+  }
+  .bottombar a:active .icon {
+    transform: scale(0.88);
+  }
+}
+@keyframes tab-in {
+  from {
+    transform: scaleX(0.4);
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ pages rise in */
+.page {
+  background: var(--hall);
+}
+.rise > * {
+  animation: rise 520ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+.rise > :nth-child(1) {
+  --i: 0;
+}
+.rise > :nth-child(2) {
+  --i: 1;
+}
+.rise > :nth-child(3) {
+  --i: 2;
+}
+.rise > :nth-child(4) {
+  --i: 3;
+}
+.rise > :nth-child(5) {
+  --i: 4;
+}
+.rise > :nth-child(6) {
+  --i: 5;
+}
+.rise > :nth-child(n + 7) {
+  --i: 6;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ------------------------------------------------------------------ cards */
+.fcard {
+  position: relative;
+  background: var(--table);
+  border-radius: 20px;
+  padding: 20px;
+}
+/* the deep-green card: the one thing to play on the screen */
+.fcard.brand {
+  background: radial-gradient(120% 140% at 0% 0%, #26451e 0%, var(--brand) 55%, #172b13 100%);
+  color: var(--brand-text);
+  overflow: hidden;
+}
+/* the cream card: the board's light square, at most one per screen */
+.fcard.cream {
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 22px 44px -30px rgba(0, 0, 0, 0.8);
+}
+.fcard.cream .muted {
+  color: #5d6150;
+}
+.fcard-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.fcard-sub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--pencil);
+}
+.fcard.brand .fcard-sub {
+  color: var(--brand-muted);
+}
+.fcard.cream .fcard-sub {
+  color: #5d6150;
+}
+
+/* a card you can press: it answers with a lighter fill and gives way a little */
+.press {
+  transition:
+    background-color 160ms var(--ease),
+    transform 200ms var(--ease),
+    box-shadow 250ms var(--ease);
+  cursor: pointer;
+}
+.press:hover {
+  background-color: var(--tile-hover);
+}
+.press:active {
+  transform: scale(0.975);
+}
+.fcard.cream.press:hover {
+  background-color: #f3f4dc;
+}
+
+/* ------------------------------------------------------------------ art tiles */
+/* a small picture card: title and subtitle top left, art rising from the foot, cut off by the edge */
+.art-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 196px;
+  padding: 16px 16px 0;
+  border-radius: 20px;
+  background: var(--table);
+  color: var(--chalk);
+  overflow: hidden;
+  isolation: isolate;
+}
+.art-tile h3 {
+  margin: 0;
+  font-size: 17.5px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.art-tile .art-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--pencil);
+}
+.art-tile .art-sub b {
+  color: var(--chalk);
+  font-weight: 700;
+}
+.art-stage {
+  position: relative;
+  flex: 1;
+  min-height: 110px;
+  pointer-events: none;
+}
+.art-stage > * {
+  position: absolute;
+}
+
+/* art boards: real positions, tilted, with a soft shadow to lift them off the card */
+.art-board {
+  transform: rotate(var(--tilt, -8deg));
+  transition: transform 500ms var(--spring);
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+}
+.art-board .thumb-board {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: none;
+}
+.art-board .thumb-board > div,
+.art-board .thumb-board [style*="border-radius"] {
+  border-radius: 12px !important;
+}
+/* a window onto part of the board (ArtBoard view=...) */
+.art-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+}
+.art-inner .thumb-board,
+.art-inner .thumb-board > div,
+.art-inner .thumb-board [style*="border-radius"] {
+  border-radius: 0 !important;
+}
+.art-inner {
+  position: absolute;
+}
+.art-inner .thumb-board {
+  width: 100% !important;
+  height: 100% !important;
+}
+.art-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.art-mark {
+  fill: rgba(255, 90, 71, 0.55);
+}
+.art-spot {
+  fill: rgba(150, 200, 60, 0.5);
+}
+.art-arrow line {
+  stroke-width: 0.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 420ms var(--ease);
+  transition-delay: calc(var(--i) * 260ms);
+}
+.art-arrow polygon {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.3);
+  transition:
+    opacity 160ms,
+    transform 300ms var(--spring);
+  transition-delay: calc(var(--i) * 260ms + 300ms);
+}
+.art-arrow.best line {
+  stroke: rgba(150, 190, 70, 0.95);
+}
+.art-arrow.best polygon {
+  fill: rgba(150, 190, 70, 0.95);
+}
+.art-arrow.idea line {
+  stroke: rgba(255, 170, 0, 0.95);
+}
+.art-arrow.idea polygon {
+  fill: rgba(255, 170, 0, 0.95);
+}
+/* arrows draw themselves while their card is pointed at (or for good: .drawn) */
+.press:hover .art-arrow line,
+.art-board.drawn .art-arrow line,
+.art-host:hover .art-arrow line {
+  stroke-dashoffset: 0;
+}
+.press:hover .art-arrow polygon,
+.art-board.drawn .art-arrow polygon,
+.art-host:hover .art-arrow polygon {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ------------------------------------------------------------------ mascot */
+.mascot {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.mascot svg {
+  display: block;
+  overflow: visible;
+}
+.mascot .m-body {
+  fill: var(--sheet);
+}
+.mascot .m-shades {
+  fill: #141312;
+  stroke: var(--sheet);
+}
+.mascot .m-glints {
+  fill: var(--sheet);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mascot.floating svg {
+  animation: float 4.2s ease-in-out infinite;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-5%) rotate(2deg);
+  }
+}
+/* the lenses catch the light */
+.press:hover .mascot .m-glints,
+.mascot:hover .m-glints,
+.greet:hover .mascot .m-glints {
+  animation: glint 900ms var(--ease);
+}
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.2;
+    transform: translateX(-8%);
+  }
+  70% {
+    opacity: 1;
+    transform: translateX(6%) scale(1.15);
+  }
+}
+
+/* ------------------------------------------------------------------ rings and numbers */
+.ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+.ring-track {
+  fill: none;
+  stroke: rgba(129, 182, 76, 0.16);
+}
+.ring-fill {
+  fill: none;
+  stroke: var(--book-green);
+  stroke-linecap: round;
+  stroke-dashoffset: var(--off);
+  animation: ring-in 900ms var(--ease) both 150ms;
+}
+.ring-dot {
+  fill: var(--book-green);
+  animation: fade-in 300ms both 900ms;
+}
+.ring.gold .ring-track {
+  stroke: rgba(247, 198, 49, 0.16);
+}
+.ring.gold .ring-fill,
+.ring.gold .ring-dot {
+  stroke: var(--gold);
+}
+.ring.gold .ring-dot {
+  fill: var(--gold);
+}
+.ring-mid {
+  position: relative;
+  font-family: var(--display);
+  font-weight: 750;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+@keyframes ring-in {
+  from {
+    stroke-dashoffset: var(--c);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ stat widgets */
+.widgets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.widget {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 132px;
+  padding: 14px 8px 12px;
+  border-radius: 18px;
+  background: var(--table);
+  color: var(--chalk);
+  text-align: center;
+}
+.widget-art {
+  display: grid;
+  place-items: center;
+  height: 58px;
+  margin-bottom: 6px;
+  transition: transform 400ms var(--spring);
+}
+.widget:hover .widget-art {
+  transform: translateY(-3px) scale(1.06);
+}
+.widget-big {
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.widget-big.dim {
+  color: var(--pencil);
+}
+.widget-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.widget-cap {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--pencil);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.widget .icon.widget-ico {
+  color: var(--book-green);
+}
+
+/* ------------------------------------------------------------------ segmented choice (fluid) */
+.seg {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 4px;
+  border-radius: 13px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.seg-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: 10px;
+  background: var(--brand-2);
+  box-shadow: inset 0 0 0 1px rgba(167, 199, 140, 0.25);
+  transition: transform 380ms var(--spring);
+}
+.seg button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--brand-muted);
+  font-weight: 700;
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: color var(--t-fast);
+}
+.seg button[aria-checked="true"] {
+  color: #fff;
+}
+.seg button:hover {
+  color: #fff;
+}
+
+/* ------------------------------------------------------------------ section heads */
+.fhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.fhead h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.fmore {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pencil);
+  transition: color var(--t-fast);
+}
+.fmore:hover {
+  color: var(--chalk);
+}
+.fmore .icon {
+  transition: transform 300ms var(--spring);
+}
+.fmore:hover .icon {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise > *,
+  .mascot.floating svg,
+  .ring-fill,
+  .ring-dot,
+  .user-menu {
+    animation: none !important;
+  }
+  .art-board,
+  .seg-thumb,
+  .side-pill {
+    transition: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ tile pictures (TileArt.tsx) */
+.tile-art {
+  display: block;
+  overflow: visible;
+}
+.tile-art g,
+.tile-art path,
+.tile-art rect {
+  transform-box: view-box;
+}
+/* Puzzle Run: the missing piece floats over its hole; pointed at, it drops in */
+.pa-hole {
+  fill: #141312;
+}
+.pa-float {
+  transform: translate(var(--dx), var(--dy)) rotate(10deg);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 600ms var(--spring);
+  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.5));
+}
+.pa-piece {
+  animation: bob 3.2s ease-in-out infinite;
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.press:hover .pa-float {
+  transform: none;
+  filter: none;
+}
+.press:hover .pa-piece {
+  animation: none;
+}
+.pa-board {
+  transition: filter 300ms;
+}
+.press:hover .pa-board {
+  animation: solved 900ms var(--ease) 450ms;
+}
+@keyframes solved {
+  30% {
+    filter: brightness(1.15) saturate(1.3);
+  }
+}
+/* Position Run: the beam sways; pointed at, it tips to A (the better board) and stays */
+.sa-beam {
+  transform-origin: 90px 33px;
+  animation: sway 4s ease-in-out infinite;
+}
+.sa-pan {
+  animation: unsway 4s ease-in-out infinite;
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes unsway {
+  0%,
+  100% {
+    transform: rotate(5deg);
+  }
+  50% {
+    transform: rotate(-5deg);
+  }
+}
+.press:hover .sa-beam {
+  animation: tip 700ms var(--spring) both;
+}
+.press:hover .sa-pan {
+  animation: untip 700ms var(--spring) both;
+}
+@keyframes tip {
+  to {
+    transform: rotate(-14deg);
+  }
+}
+@keyframes untip {
+  to {
+    transform: rotate(14deg);
+  }
+}
+/* Learn: a page turns, the idea arrow draws, the lines fill in */
+.ba-page {
+  opacity: 0;
+  transform-origin: 90px 60px;
+}
+.press:hover .ba-page {
+  animation: page-turn 900ms var(--ease) both;
+}
+@keyframes page-turn {
+  0% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  85% {
+    opacity: 1;
+    transform: scaleX(-1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(-1);
+  }
+}
+.ba-arrow {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.press:hover .ba-arrow {
+  animation: draw 600ms var(--ease) both 250ms;
+}
+.press:hover .ba-head {
+  animation: pop 400ms var(--spring) both 700ms;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+  }
+}
+.ba-line {
+  transform-origin: 102px 0;
+}
+.press:hover .ba-line {
+  animation: line-in 500ms var(--ease) both;
+  animation-delay: calc(400ms + var(--i) * 70ms);
+}
+@keyframes line-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-piece,
+  .sa-beam,
+  .sa-pan {
+    animation: none !important;
+  }
+}

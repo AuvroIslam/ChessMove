@@ -5,8 +5,9 @@ import "../styles/pages/home.css";
 import { Link } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { getLocalRunBest, type RunType } from "../lib/profiles";
-import { Icon, IconBadge, type IconName } from "../components/Icon";
-import { MiniBoard } from "../components/MiniBoard";
+import { Icon, type IconName } from "../components/Icon";
+import { CountUp, Mascot } from "../components/Fluid";
+import { PuzzleArt, ScaleArt } from "../components/TileArt";
 
 export const RUN_INFO: Record<RunType, { to: string; title: string; icon: IconName; short: string; long: string }> = {
   puzzle: {
@@ -43,10 +44,10 @@ export function useRunBests(): Record<RunType, number> {
 /** Three hearts and "3 lives, not rated". */
 export function Lives() {
   return (
-    <span className="home-lives" aria-label="3 lives, not rated">
-      <Icon name="heart" size={14} />
-      <Icon name="heart" size={14} />
-      <Icon name="heart" size={14} />
+    <span className="run-lives" aria-label="3 lives, not rated">
+      <Icon name="heart" size={15} />
+      <Icon name="heart" size={15} />
+      <Icon name="heart" size={15} />
       <span>3 lives, not rated</span>
     </span>
   );
@@ -56,48 +57,55 @@ export function RunsPage() {
   const bests = useRunBests();
   return (
     <div className="page runs-page">
-      <div className="page-inner runs-inner">
-        <div className="page-head">
+      <div className="runs-inner rise">
+        <div className="hub-head">
+          <Mascot size={52} />
           <div>
             <h1>Runs</h1>
-            <p>Practice on your own. You have 3 lives and it gets harder as you go. Runs don't change your PLO.</p>
+            <p>Practice on your own. It gets harder as you go, and runs don't change your PLO.</p>
           </div>
         </div>
         <div className="runs-grid">
-          {(Object.keys(RUN_INFO) as RunType[]).map((t) => {
-            const r = RUN_INFO[t];
-            return (
-              <Link key={t} to={r.to} className="tile runs-card">
-                <div className={`runs-preview ${t}`} aria-hidden="true">
-                  {t === "puzzle" ? (
-                    <MiniBoard fen={HERO_PUZZLE} />
-                  ) : (
-                    <>
-                      <MiniBoard fen={HERO_PAIR.a} />
-                      <MiniBoard fen={HERO_PAIR.b} />
-                    </>
-                  )}
-                </div>
-                <div className="runs-card-head">
-                  <IconBadge name={r.icon} size={42} />
-                  <div className="grow">
-                    <h3>{r.title}</h3>
-                    <Lives />
-                  </div>
-                  <span className="home-run-best">
-                    <span className="home-kicker">Best</span>
-                    <b className="num">{bests[t]}</b>
-                  </span>
-                </div>
-                <p className="runs-card-text">{r.long}</p>
-                <span className="btn runs-go">
-                  <Icon name="start" size={16} />
-                  Start run
-                </span>
-              </Link>
-            );
-          })}
+          <Link to={RUN_INFO.puzzle.to} className="run-card brand puzzle press">
+            <h2>{RUN_INFO.puzzle.title}</h2>
+            <p>{RUN_INFO.puzzle.long}</p>
+            <Lives />
+            <span className="run-best">
+              <b>
+                <CountUp value={bests.puzzle} />
+              </b>
+              <span>Best</span>
+            </span>
+            <div className="run-stage">
+              <PuzzleArt className="run-pic" />
+            </div>
+            <span className="btn primary big run-go">
+              <Icon name="start" size={18} />
+              Start run
+            </span>
+          </Link>
+          <Link to={RUN_INFO.position.to} className="run-card position press">
+            <h2>{RUN_INFO.position.title}</h2>
+            <p>{RUN_INFO.position.long}</p>
+            <Lives />
+            <span className="run-best">
+              <b>
+                <CountUp value={bests.position} />
+              </b>
+              <span>Best</span>
+            </span>
+            <div className="run-stage">
+              <ScaleArt className="run-pic" />
+            </div>
+            <span className="btn big run-go">
+              <Icon name="start" size={18} />
+              Start run
+            </span>
+          </Link>
         </div>
+        <p className="run-note">
+          <Icon name="info" size={16} /> Your best score shows on your profile and on Home.
+        </p>
       </div>
     </div>
   );
