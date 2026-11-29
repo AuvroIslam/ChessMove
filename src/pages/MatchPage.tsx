@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useArena, type ArenaApi, type ArenaItem, type ArenaMode, type MatchInfo } from "../lib/arena";
 import { Note, Panel } from "../components/Workspace";
 import { Icon, IconBadge, type IconName } from "../components/Icon";
-import { PhoneStatus, PlayPhone, useIsPhone } from "../components/PlayPhone";
+import { PhoneStatus, PickLayoutToggle, PlayPhone, useIsPhone, usePickLayout } from "../components/PlayPhone";
 import { PuzzleBoard, solverSide, type PuzzlePhase } from "../components/PuzzleBoard";
 import { TurnChip } from "../components/TurnChip";
 import { PositionPick, type PickSide, type PickVerdict } from "../components/PositionPick";
@@ -82,6 +82,7 @@ function Playing({ arena, match }: { arena: ArenaApi; match: MatchInfo }) {
   const gone = backSince !== null && now - backSince > 5000;
   const locked = timeUp || arena.rejoining;
   const phone = useIsPhone();
+  const [stacked, toggleStacked] = usePickLayout();
 
   // Keep showing an item until its animation is over, then move to the newest one.
   const [shown, setShown] = useState<ArenaItem | null>(null);
@@ -221,7 +222,17 @@ function Playing({ arena, match }: { arena: ArenaApi; match: MatchInfo }) {
     ) : shown.kind === "puzzle" ? (
       <PuzzleBoard key={shownKey} fen={shown.fen} setup={shown.setup} onMove={onMove} onPhase={setPhase} onFinished={onFinished} disabled={locked} reviewStepMs={450} id="match-board" />
     ) : (
-      <PositionPick key={shownKey} left={shown.left} right={shown.right} forSide={shown.forSide} disabled={locked} verdict={posVerdict} onPick={onPick} />
+      <PositionPick
+        key={shownKey}
+        left={shown.left}
+        right={shown.right}
+        forSide={shown.forSide}
+        disabled={locked}
+        verdict={posVerdict}
+        onPick={onPick}
+        stacked={phone && stacked}
+        tool={phone && <PickLayoutToggle stacked={stacked} onToggle={toggleStacked} />}
+      />
     );
   const resign = (
     <button
@@ -256,6 +267,7 @@ function Playing({ arena, match }: { arena: ArenaApi; match: MatchInfo }) {
     return (
       <PlayPhone
         kind={kind === "position" ? "pick" : undefined}
+        stacked={stacked}
         bar={scoreboard}
         stage={stage}
         status={

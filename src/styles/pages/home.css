@@ -1,8 +1,7 @@
-/* Home: puzzle-first (docs/ARENA.md section 7).
+/* Home: puzzle-first (docs/ARENA.md section 7). Kept calm: one arena hero, the two runs, the top five.
    Desktop (fits 1280x650 without scrolling): a 2-column grid.
-     [ Arena hero: words + board as one centred group ] [ Top players ]
-     [ Puzzle Run                ] [ Position Run                      ]
-     [ Learn strip: six compact tiles                                  ]
+     [ Arena hero: words + board as one centred group ] [ Top     ]
+     [ Puzzle Run            ] [ Position Run         ] [ players ]
    The hero takes whatever height is left (a size container) and the board is sized from it.
    Phones: one column, the hero has no board, and the page scrolls.
    Overrides of core classes use two classes (e.g. `.tile.home-run`) so they win in any load order. */
@@ -75,9 +74,7 @@
 }
 .home-mode {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
   width: 100%;
 }
 .segmented.home-modes {
@@ -85,10 +82,6 @@
 }
 .home-modes button {
   padding: 0 16px;
-}
-.home-mode-hint {
-  font-size: var(--fs-meta);
-  color: var(--pencil);
 }
 .home-actions {
   display: flex;
@@ -142,8 +135,8 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
+  gap: 12px;
+  padding: 12px 16px;
 }
 .home-run-text {
   display: flex;
@@ -154,11 +147,7 @@
 .home-run-text h3 {
   margin: 0;
 }
-.home-run-sub {
-  font-size: var(--fs-meta);
-  line-height: 1.35;
-  color: var(--chalk-2);
-}
+/* the three hearts on the /runs cards */
 .home-lives {
   display: inline-flex;
   align-items: center;
@@ -219,9 +208,6 @@
 .runs-card-head h3 {
   margin: 0;
 }
-.runs-card .home-lives {
-  display: inline-flex;
-}
 .runs-card-text {
   margin: 0;
   font-size: var(--fs-body);
@@ -254,16 +240,14 @@
   padding: 14px 12px 12px;
   min-height: 0;
 }
-.home-ranks-head,
-.home-learn-head {
+.home-ranks-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
   padding: 0 4px;
 }
-.home-ranks-head h2,
-.home-learn-head h2 {
+.home-ranks-head h2 {
   margin: 0;
   font-size: var(--fs-h3);
 }
@@ -284,50 +268,10 @@
   font-size: var(--fs-body);
   color: var(--pencil);
 }
-.home-ranks-foot {
-  margin-top: auto;
-  padding: 10px 4px 0;
-  border-top: 1px solid var(--rule);
-}
 .home-ranks .lb-skeleton {
   padding: 4px 0;
 }
 
-/* ---------------------------------------------------------------- learn strip */
-.home-learn {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.home-learn-head {
-  padding: 0 2px;
-}
-.home-learn-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.tile.home-learn-tile {
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-}
-.home-learn-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.home-learn-text b {
-  font-size: var(--fs-strong);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.home-learn-text .meta {
-  font-weight: 500;
-  white-space: nowrap;
-}
 
 /* ---------------------------------------------------------------- desktop */
 @media (min-width: 901px) {
@@ -337,14 +281,13 @@
   .home-inner {
     width: 100%;
     height: 100%;
-    max-height: 700px; /* tall screens: the leftover goes above and below */
+    max-height: 620px; /* tall screens: the leftover goes above and below */
     margin: auto;
     grid-template-columns: minmax(0, 1fr) 320px;
-    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas:
       "hero ranks"
-      "runs runs"
-      "learn learn";
+      "runs ranks";
   }
   .home-hero {
     grid-area: hero;
@@ -410,22 +353,16 @@
     flex: 1 1 0;
     max-height: 56px;
   }
-  .home-learn {
-    grid-area: learn;
-  }
-  .home-learn-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
 }
 /* big screens (1920x960 and up): let the page grow, so the hero board isn't a small island */
 @media (min-width: 1500px) and (min-height: 860px) {
   .home-inner {
     max-width: 1380px;
-    max-height: 820px;
+    max-height: 760px;
     grid-template-columns: minmax(0, 1fr) 360px;
   }
 }
-/* short laptop windows (1280x650): tighter hero, the run cards drop their lives line */
+/* short laptop windows (1280x650): a tighter hero */
 @media (min-width: 901px) and (max-height: 720px) {
   .page.home {
     padding-top: 12px;
@@ -443,23 +380,10 @@
   .home-mode {
     margin-bottom: 14px;
   }
-  .tile.home-run {
-    padding: 12px 16px;
-  }
-  .home-lives {
-    display: none;
-  }
 }
 @media (min-width: 901px) and (max-width: 1100px) {
   .home-inner {
     grid-template-columns: minmax(0, 1fr) 280px;
-  }
-  .tile.home-learn-tile {
-    gap: 8px;
-    padding: 10px 8px;
-  }
-  .home-learn-text b {
-    font-size: var(--fs-body);
   }
   .home-hero {
     --pad-x: 24px;
@@ -472,9 +396,15 @@
   .page.home {
     padding: 12px 12px 20px;
   }
+  .home-actions {
+    width: 100%;
+    gap: 10px;
+  }
   .home-actions .btn.big {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
     max-width: 260px;
+    padding-inline: 10px;
   }
   .runs-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -509,37 +439,17 @@
   .home-runs {
     gap: 8px;
   }
-  /* two narrow cards side by side: icon on top, best under the title */
   .tile.home-run {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    gap: 8px;
     padding: 12px;
   }
   .tile.home-run .icon-badge {
-    width: 34px !important;
-    height: 34px !important;
-  }
-  .tile.home-run .home-run-text {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    display: none;
   }
   .tile.home-run .home-run-text h3 {
     font-size: var(--fs-strong);
   }
-  .home-run .home-run-sub {
-    display: none;
-  }
   .home-run .home-run-best b {
     font-size: 22px;
-  }
-  .home-run .home-lives > span {
-    display: none;
-  }
-  .home-learn-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .tile.home-learn-tile {
-    padding: 10px;
   }
 }

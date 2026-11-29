@@ -567,6 +567,36 @@
 .pm.is-pick .pp-q {
   font-size: 16px;
 }
+.pp-q > span {
+  display: inline-flex;
+  align-items: center;
+}
+.pp-q .pp-layout {
+  margin-left: auto;
+  color: var(--chalk-2);
+}
+/* stacked: each board as wide as the phone, one under the other; the page scrolls between them
+   and the verdict with its Next button stays pinned to the bottom of the screen */
+.pm.is-stacked {
+  --pb: min(calc(100vw - 2 * var(--pm-pad)), 460px);
+}
+.pm.is-stacked > * {
+  width: var(--pb);
+}
+.pp.is-stacked .pp-boards {
+  flex-direction: column;
+  gap: 12px;
+}
+.pm.is-stacked .pm-status-slot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  /* covers the page padding under it (.pm pads its bottom by pad + 20px) */
+  box-shadow: 0 calc(var(--pm-pad) + 20px) 0 var(--hall);
+}
+.pm.is-stacked .mt-count.is-pick {
+  height: var(--pb);
+}
 .pm .pp-label {
   font-size: 14px;
 }

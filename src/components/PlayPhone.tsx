@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Icon, type IconName } from "./Icon";
 
 /* Phone layout for the play screens (Runs and the Arena match). Most players are on a phone, so
@@ -20,9 +20,43 @@ export function useIsPhone(): boolean {
   );
 }
 
-export function PlayPhone({ kind, bar, stage, status, children }: { kind?: "pick" | "match"; bar: ReactNode; stage: ReactNode; status?: ReactNode; children?: ReactNode }) {
+/**
+ * "Which is better" on a phone: the two boards one under the other (big, the page scrolls) or side
+ * by side (small, both in view). Stacked by default; the choice is remembered on this device.
+ */
+const PICK_KEY = "chessmove.pick.layout";
+export function usePickLayout(): [boolean, () => void] {
+  const [stacked, setStacked] = useState(() => {
+    try {
+      return localStorage.getItem(PICK_KEY) !== "row";
+    } catch {
+      return true;
+    }
+  });
+  const toggle = () =>
+    setStacked((s) => {
+      try {
+        localStorage.setItem(PICK_KEY, s ? "row" : "stack");
+      } catch {
+        /* storage blocked: the choice lasts until reload */
+      }
+      return !s;
+    });
+  return [stacked, toggle];
+}
+
+export function PickLayoutToggle({ stacked, onToggle }: { stacked: boolean; onToggle: () => void }) {
+  const label = stacked ? "Show the boards side by side" : "Show the boards one under the other";
   return (
-    <div className={`pm ${kind === "pick" ? "is-pick" : ""}`}>
+    <button className="btn ghost icon-only small pp-layout" onClick={onToggle} aria-label={label} title={label}>
+      <Icon name={stacked ? "columns" : "rows"} size={18} />
+    </button>
+  );
+}
+
+export function PlayPhone({ kind, stacked, bar, stage, status, children }: { kind?: "pick" | "match"; stacked?: boolean; bar: ReactNode; stage: ReactNode; status?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className={`pm ${kind === "pick" ? "is-pick" : ""} ${kind === "pick" && stacked ? "is-stacked" : ""}`}>
       <div className={`pm-bar ${kind === "match" ? "is-match" : ""}`}>{bar}</div>
       <div className="pm-stage">{stage}</div>
       {status && <div className="pm-status-slot">{status}</div>}

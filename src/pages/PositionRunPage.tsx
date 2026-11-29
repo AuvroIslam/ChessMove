@@ -4,7 +4,7 @@ import { loadPracticePositions, type PositionItem } from "../lib/banks";
 import { Note, Panel, PanelHead } from "../components/Workspace";
 import { Icon } from "../components/Icon";
 import { PositionPick, type PickSide, type PickVerdict } from "../components/PositionPick";
-import { PhoneStatus, PlayPhone, RunBar, useIsPhone } from "../components/PlayPhone";
+import { PhoneStatus, PickLayoutToggle, PlayPhone, RunBar, useIsPhone, usePickLayout } from "../components/PlayPhone";
 import { Lives, RunIntro, RunOver, RunShell, RunStats, RunTrail, useRun } from "./PuzzleRunPage";
 import { recordHistory, type HistoryEntry } from "../lib/history";
 import { PositionReview } from "./HistoryPage";
@@ -31,6 +31,7 @@ export function PositionRunPage() {
   const [log, setLog] = useState<HistoryEntry[]>([]);
   const [reviewing, setReviewing] = useState<number | null>(null);
   const phone = useIsPhone();
+  const [stacked, toggleStacked] = usePickLayout();
   // a new run starts with an empty trail
   const startRun = () => {
     setLog([]);
@@ -98,7 +99,18 @@ export function PositionRunPage() {
     else run.advance();
   }
 
-  const stage = <PositionPick key={cur.id} left={left} right={right} forSide={cur.forSide} onPick={onPick} verdict={verdict} />;
+  const stage = (
+    <PositionPick
+      key={cur.id}
+      left={left}
+      right={right}
+      forSide={cur.forSide}
+      onPick={onPick}
+      verdict={verdict}
+      stacked={phone && stacked}
+      tool={phone && <PickLayoutToggle stacked={stacked} onToggle={toggleStacked} />}
+    />
+  );
   const solvedNow = run.solved + (right_ ? 1 : 0);
   const verdictTitle = right_ ? "Correct" : out ? "Out of lives" : "Not this one";
   const why = (cur.concept || explanation) && (
@@ -128,6 +140,7 @@ export function PositionRunPage() {
     return (
       <PlayPhone
         kind="pick"
+        stacked={stacked}
         bar={
           <RunBar
             title={`Position ${run.count}`}

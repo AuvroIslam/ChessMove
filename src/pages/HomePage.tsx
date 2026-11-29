@@ -2,31 +2,26 @@ import "../styles/pages/home.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Chessboard } from "react-chessboard";
-import { OPENINGS } from "../data/openings";
-import { MIDDLEGAME_LESSONS } from "../data/middlegame";
-import { ENDGAME_DRILLS } from "../data/endgames";
 import { useAuth } from "../lib/auth";
 import { useArena } from "../lib/arena";
 import type { RunType } from "../lib/profiles";
 import { Icon, IconBadge, type IconName } from "../components/Icon";
 import { MiniBoard } from "../components/MiniBoard";
 import { LeaderLine, LeaderSkeleton, useLeaderboard } from "./LeaderboardPage";
-import { HERO_PAIR, HERO_PUZZLE, Lives, RUN_INFO, useRunBests } from "./RunsPage";
+import { HERO_PAIR, HERO_PUZZLE, RUN_INFO, useRunBests } from "./RunsPage";
 
 type ArenaMode = "puzzle" | "position";
 
-const MODES: Record<ArenaMode, { label: string; icon: IconName; hint: string; lead: string }> = {
+const MODES: Record<ArenaMode, { label: string; icon: IconName; lead: string }> = {
   puzzle: {
     label: "Puzzles",
     icon: "target",
-    hint: "Find the best move, or the whole winning line.",
-    lead: "Three minutes. The same puzzles for you and a player near your level. Solve more than they do to win PLO.",
+    lead: "Three minutes, the same puzzles for you and a player near your level. Solve more to win PLO.",
   },
   position: {
     label: "Positions",
     icon: "scale",
-    hint: "See two positions. Pick the better one.",
-    lead: "Three minutes. The same pairs of positions for you and a player near your level. Pick right more often to win PLO.",
+    lead: "Three minutes, the same pairs of positions for you and a player near your level. Pick the better one more often to win PLO.",
   },
 };
 
@@ -47,17 +42,9 @@ function saveMode(m: ArenaMode) {
   }
 }
 
-const LEARN: { to: string; icon: IconName; title: string; meta: string }[] = [
-  { to: "/openings", icon: "openings", title: "Openings", meta: `${OPENINGS.length} openings` },
-  { to: "/middlegame", icon: "middlegame", title: "Middlegame", meta: `${MIDDLEGAME_LESSONS.length} lessons` },
-  { to: "/endgames", icon: "endgames", title: "Endgames", meta: `${ENDGAME_DRILLS.length} drills` },
-  { to: "/play", icon: "bot", title: "Play a bot", meta: "8 bots" },
-  { to: "/review", icon: "review", title: "Review", meta: "Your games" },
-  { to: "/analysis", icon: "analysis", title: "Analysis", meta: "Any position" },
-];
 
 export function HomePage() {
-  const { isGuest, user, available } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const arena = useArena();
   const [mode, setMode] = useState<ArenaMode>(loadMode);
@@ -83,9 +70,6 @@ export function HomePage() {
         {/* Arena first: one centred group of words and a board, like a puzzle book page */}
         <section className="home-hero" aria-label="Ranked arena">
           <div className="home-hero-text">
-            <span className="home-kicker">
-              <Icon name="swords" size={15} /> Ranked arena
-            </span>
             <h1 className="home-title">{mode === "puzzle" ? "Puzzle battles" : "Position battles"}, one on one.</h1>
             <p className="home-lead">{MODES[mode].lead}</p>
             <div className="home-mode">
@@ -97,7 +81,6 @@ export function HomePage() {
                   </button>
                 ))}
               </div>
-              <span className="home-mode-hint">{MODES[mode].hint}</span>
             </div>
             <div className="home-actions">
               <button className="btn primary big" onClick={playRanked}>
@@ -145,11 +128,11 @@ export function HomePage() {
             <figcaption className="home-caption">
               {mode === "puzzle" ? (
                 <>
-                  <b>White to play and mate in two.</b> Morphy, Paris 1858.
+                  <b>White to play and mate in two.</b>
                 </>
               ) : (
                 <>
-                  <b>Which is better for White?</b> From real club games.
+                  <b>Which is better for White?</b>
                 </>
               )}
             </figcaption>
@@ -194,47 +177,13 @@ export function HomePage() {
               ))}
             </ol>
           )}
-          {available && (
-            <div className="home-ranks-foot">
-              {isGuest ? (
-                <Link to="/signin" state={{ from: "/" }} className="home-more">
-                  <Icon name="signIn" size={16} /> Sign in to get on the leaderboard
-                </Link>
-              ) : (
-                <Link to="/profile" className="home-more">
-                  <Icon name="user" size={16} /> Your profile
-                </Link>
-              )}
-            </div>
-          )}
-        </section>
-
-        {/* learning: secondary, one compact strip */}
-        <section className="home-learn" aria-label="Learn">
-          <div className="home-learn-head">
-            <h2>Learn</h2>
-            <Link to="/learn" className="home-more">
-              All of Learn <Icon name="next" size={15} />
-            </Link>
-          </div>
-          <div className="home-learn-grid">
-            {LEARN.map((l) => (
-              <Link key={l.to} to={l.to} className="tile home-learn-tile">
-                <IconBadge name={l.icon} size={34} fill={0.6} />
-                <span className="home-learn-text">
-                  <b>{l.title}</b>
-                  <span className="meta">{l.meta}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
         </section>
       </div>
     </div>
   );
 }
 
-/** A run card on Home: what it is, the three lives, and your best. The whole card is the link. */
+/** A run card on Home: its name and your best. The whole card is the link. */
 function RunCard({ type, best }: { type: RunType; best: number }) {
   const r = RUN_INFO[type];
   return (
@@ -242,8 +191,6 @@ function RunCard({ type, best }: { type: RunType; best: number }) {
       <IconBadge name={r.icon} size={42} />
       <div className="home-run-text">
         <h3>{r.title}</h3>
-        <span className="home-run-sub">{r.short}</span>
-        <Lives />
       </div>
       <span className="home-run-best">
         <span className="home-kicker">Best</span>

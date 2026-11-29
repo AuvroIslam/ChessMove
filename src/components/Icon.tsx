@@ -19,6 +19,7 @@ import {
   CircleHelp,
   CircleX,
   Clipboard,
+  Columns2,
   CloudOff,
   Copy,
   Dices,
@@ -39,6 +40,7 @@ import {
   Pencil,
   Play,
   RotateCcw,
+  Rows2,
   Send,
   SlidersHorizontal,
   Sparkles,
@@ -81,6 +83,9 @@ import {
 export const ICONS = {
   // navigation / sections
   home: HomeIcon,
+  // layout switch for the "which is better" pair
+  columns: Columns2,
+  rows: Rows2,
   openings: OpeningsIcon,
   middlegame: MiddlegameIcon,
   endgames: EndgamesIcon,
