@@ -2031,8 +2031,13 @@ details.top-moves[open] > summary {
     --ws-gap: 10px;
     --evalbar-w: 12px;
     --ctl-h: 42px;
-    /* phone: the board gets at most ~45% of the height so the panel below stays usable */
-    --board: min(calc(100vw - 2 * var(--ws-pad) - var(--evalbar-w) - 8px), calc((100dvh - var(--header-h) - var(--bottombar-h) - var(--top-h)) * 0.45), 620px);
+    /* phone: the board is as wide as the screen, as long as about 150px stay free under it for the
+       panel's title and buttons (the rest of the panel scrolls, see .ws below) */
+    --board: min(
+      calc(100vw - 2 * var(--ws-pad) - var(--evalbar-w) - 8px),
+      calc(100dvh - var(--header-h) - var(--bottombar-h) - 2 * var(--ws-pad) - var(--ctl-h) - var(--top-h) - 150px),
+      620px
+    );
   }
   .nav {
     display: none;
@@ -2064,11 +2069,25 @@ details.top-moves[open] > summary {
   .bottombar a:focus-visible {
     outline-offset: -2px;
   }
+  /* Phones: one scrolling column. The board stays big; the panel sits under it at its full height
+     and the page scrolls, with the panel's buttons pinned to the bottom of the screen. */
   .ws {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: start;
     justify-items: center;
-    --board: min(calc(100vw - 2 * var(--ws-pad) - var(--evalbar-w) - 8px), calc((100dvh - var(--header-h) - var(--bottombar-h) - var(--top-h)) * 0.45), 620px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    --board: min(
+      calc(100vw - 2 * var(--ws-pad) - var(--evalbar-w) - 8px),
+      calc(100dvh - var(--header-h) - var(--bottombar-h) - 2 * var(--ws-pad) - var(--ctl-h) - var(--top-h) - 150px),
+      620px
+    );
+  }
+  .ws::-webkit-scrollbar {
+    display: none;
   }
   .ws-board,
   .ws-panel {
@@ -2077,6 +2096,23 @@ details.top-moves[open] > summary {
   }
   .ws-panel {
     min-height: 0;
+  }
+  /* the panel grows with its content instead of scrolling inside itself (sticky needs no clipping) */
+  .ws-panel > .panel {
+    overflow: visible;
+  }
+  .ws-panel > .panel > .panel-body {
+    flex: none;
+    overflow: visible;
+  }
+  .ws-panel > .panel > .panel-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background: var(--table);
+    border-radius: 0 0 var(--r-plate) var(--r-plate);
+    /* fills the page padding under the pinned buttons, so scrolled text doesn't peek out below */
+    box-shadow: 0 var(--ws-pad) 0 var(--hall);
   }
   .ws-board-row {
     justify-content: center;
@@ -2205,16 +2241,8 @@ details.top-moves[open] > summary {
     display: none;
   }
 }
-/* very short phones (e.g. iPhone SE): the page still never scrolls. The board gets what is
-   left after reserving room for the panel head, a few lines of body and the footer. */
+/* very short phones (e.g. iPhone SE): fewer extra lines in the panel head */
 @media (max-width: 900px) and (max-height: 740px) {
-  .ws {
-    --board: min(
-      calc(100vw - 2 * var(--ws-pad) - var(--evalbar-w) - 8px),
-      calc(100dvh - var(--header-h) - var(--bottombar-h) - 2 * var(--ws-pad) - var(--ctl-h) - var(--top-h) - 220px),
-      620px
-    );
-  }
   .mode-hint,
   .ph-sub {
     display: none;
