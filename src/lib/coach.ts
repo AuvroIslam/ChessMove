@@ -52,7 +52,7 @@ export function buildContextText(ctx: CoachContext, checks: MoveCheck[] = []): s
   }
   if (ctx.book?.length) {
     lines.push(
-      `Moves in ChessMove's club repertoire here: ${ctx.book
+      `Moves in PeakChess's club repertoire here: ${ctx.book
         .map((b) => `${b.san}${b.bad ? " (a known mistake/trap)" : ""}${b.kind === "main" ? " (main line)" : ""}`)
         .join(", ")}`,
     );
@@ -87,7 +87,7 @@ export async function streamCoach(
       signal,
     });
   } catch {
-    return { error: "Can't reach the ChessMove server. Check your connection and ask again.", offline: true };
+    return { error: "Can't reach the PeakChess server. Check your connection and ask again.", offline: true };
   }
   if (!res.ok || !res.body) return { error: `The coach couldn't answer (error ${res.status}). Ask again in a moment.`, offline: res.status >= 500 };
   const reader = res.body.getReader();
@@ -143,6 +143,6 @@ export function offlineAnswer(ctx: CoachContext, checks: MoveCheck[]): string {
   } catch {
     /* ignore */
   }
-  out.push("\n_(The AI coach is offline, so this answer comes from the engine and ChessMove's position checker. Add an ANTHROPIC_API_KEY to enable full explanations.)_");
+  out.push("\n_(The AI coach is offline, so this answer comes from the engine and PeakChess's position checker. Add an ANTHROPIC_API_KEY to enable full explanations.)_");
   return out.join("\n\n");
 }

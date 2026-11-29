@@ -10,8 +10,8 @@ import { Avatar } from "../components/UserMenu";
 export type LeaderRow = Pick<Profile, "uid" | "name" | "plo" | "provisional" | "games">;
 
 /** "1534" or "1534?" while the rating is still settling. */
-export function ploText(plo: number, provisional?: boolean) {
-  return `${Math.round(plo)}${provisional ? "?" : ""}`;
+export function ploText(plo: number) {
+  return `${Math.round(plo)}`;
 }
 
 type Load<T> = { state: "loading" } | { state: "ready"; data: T } | { state: "offline" };
@@ -64,7 +64,7 @@ export function LeaderboardPage() {
                 </>
               ) : (
                 <>
-                  Your PLO <b>{ploText(profile.plo, profile.provisional)}</b>
+                  Your PLO <b>{ploText(profile.plo)}</b>
                 </>
               )}
             </span>
@@ -137,8 +137,8 @@ export function LeaderLine({ row, rank, me, compact }: { row: LeaderRow; rank: n
         <span className="lb-name">{row.name}</span>
         {me && <span className="lb-you">You</span>}
       </Link>
-      <span className="lb-plo num" title={row.provisional ? "Still settling" : undefined}>
-        {ploText(row.plo, row.provisional)}
+      <span className="lb-plo num">
+        {ploText(row.plo)}
       </span>
       {!compact && <span className="lb-games num">{row.games}</span>}
     </li>

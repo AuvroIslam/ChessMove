@@ -408,7 +408,7 @@ function Setup({ initial, initialSide, initialError = "", onStart }: { initial: 
   );
 
   if (editing) {
-    return <Workspace board={<EditorBoard ed={ed} />} controls={<EditorPalette ed={ed} className="fp-desktop-only" />} panel={panel} />;
+    return <Workspace drawArrows={false} board={<EditorBoard ed={ed} />} controls={<EditorPalette ed={ed} className="fp-desktop-only" />} panel={panel} />;
   }
 
   return (
@@ -696,7 +696,7 @@ function Practice({ origin, side, onBack }: { origin: Origin; side: Side; onBack
   function pgn(): string {
     const g = new Chess(origin.startFen);
     [...origin.sans, ...game.sans].forEach((s) => g.move(s));
-    g.setHeader("Event", "ChessMove free practice");
+    g.setHeader("Event", "PeakChess free practice");
     g.setHeader("White", side === "white" ? "You" : "Opponent");
     g.setHeader("Black", side === "black" ? "You" : "Opponent");
     return g.pgn();

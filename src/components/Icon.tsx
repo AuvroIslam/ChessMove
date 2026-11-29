@@ -1,4 +1,4 @@
-// One icon set for the whole site. Illustrations (sections, pieces, concepts) are ChessMove's own
+// One icon set for the whole site. Illustrations (sections, pieces, concepts) are PeakChess's own
 // hand-drawn chess scenes in ./icons (style: docs/ICONS.md); plain UI controls stay Lucide (ISC licence).
 // Use <Icon name="..."/> everywhere; never emoji.
 import type { ComponentType } from "react";
@@ -20,6 +20,8 @@ import {
   CircleX,
   Clipboard,
   Columns2,
+  FoldVertical,
+  MoveUpRight,
   CloudOff,
   Copy,
   Dices,
@@ -85,6 +87,8 @@ export const ICONS = {
   home: HomeIcon,
   // layout switch for the "which is better" pair
   columns: Columns2,
+  fit: FoldVertical,
+  drawArrow: MoveUpRight,
   rows: Rows2,
   openings: OpeningsIcon,
   middlegame: MiddlegameIcon,

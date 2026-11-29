@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Chessboard, type Arrow } from "react-chessboard";
 import { Chess, type Square } from "chess.js";
 import { usePreviewBoard } from "../lib/linePreview";
+import { ARROW_START, useTapArrows } from "../lib/arrowMode";
 
 export type Movable = "white" | "black" | "both" | "none";
 
@@ -45,6 +46,9 @@ export function Board(props: BoardProps) {
       ? [{ startSquare: preview.nextMove[0], endSquare: preview.nextMove[1], color: ARROW.info }]
       : []
     : (props.arrows ?? []);
+  // phones: arrows drawn by tapping two squares while arrow mode is on (see lib/arrowMode)
+  const tapArrows = useTapArrows(fen, !preview);
+  const allArrows = tapArrows.drawn.length ? [...arrows, ...tapArrows.drawn] : arrows;
   const [selected, setSelected] = useState<Square | null>(null);
   const game = useMemo(() => {
     try {
@@ -54,7 +58,7 @@ export function Board(props: BoardProps) {
     }
   }, [fen]);
 
-  useEffect(() => setSelected(null), [fen]);
+  useEffect(() => setSelected(null), [fen, tapArrows.active]);
 
   const turnColor = game?.turn() === "w" ? "white" : "black";
   const canMoveColor = (c: "white" | "black") => movable === "both" || movable === c;
@@ -99,6 +103,7 @@ export function Board(props: BoardProps) {
       };
     }
     if (highlights) for (const [k, v] of Object.entries(highlights)) s[k] = { ...s[k], ...v };
+    if (tapArrows.start) s[tapArrows.start] = { ...s[tapArrows.start], ...ARROW_START };
     // React warns when `background` and `backgroundImage` meet on one square (a highlight under a
     // move dot), so split the shorthand into a colour and an image layer.
     for (const [k, v] of Object.entries(s)) {
@@ -110,7 +115,7 @@ export function Board(props: BoardProps) {
         : { ...rest, backgroundColor: background };
     }
     return s;
-  }, [lastMove, game, selected, targets, highlights]);
+  }, [lastMove, game, selected, targets, highlights, tapArrows.start]);
 
   return (
     <div className="board-wrap">
@@ -125,17 +130,18 @@ export function Board(props: BoardProps) {
           darkSquareNotationStyle: { color: LIGHT, fontWeight: 700 },
           boardStyle: { borderRadius: 6, boxShadow: "0 8px 30px rgba(0,0,0,0.45)", overflow: "hidden" },
           squareStyles,
-          arrows,
+          arrows: allArrows,
           animationDurationInMs: 180,
           allowDrawingArrows: true,
-          allowDragging: canMoveNow,
-          canDragPiece: ({ piece }) => canMoveNow && piece.pieceType[0] === (turnColor === "white" ? "w" : "b"),
+          allowDragging: canMoveNow && !tapArrows.active,
+          canDragPiece: ({ piece }) => canMoveNow && !tapArrows.active && piece.pieceType[0] === (turnColor === "white" ? "w" : "b"),
           onPieceDrop: ({ sourceSquare, targetSquare }) => {
             setSelected(null);
             if (!targetSquare || !canMoveNow) return false;
             return tryMove(sourceSquare as Square, targetSquare as Square);
           },
           onSquareClick: ({ square }) => {
+            if (tapArrows.active) return tapArrows.tap(square);
             if (!game || !canMoveNow) return;
             const sq = square as Square;
             if (selected && targets.some((m) => m.to === sq)) {

@@ -156,8 +156,7 @@ export function ProfilePage() {
                   </div>
                   <div className="prof-plo">
                     <span className="acct-kicker">PLO</span>
-                    <b className="num">{ploText(p.plo, p.provisional)}</b>
-                    {p.provisional && <span className="prof-plo-note">Still settling. Play a few more matches.</span>}
+                    <b className="num">{ploText(p.plo)}</b>
                   </div>
                 </section>
 

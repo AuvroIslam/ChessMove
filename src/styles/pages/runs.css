@@ -187,12 +187,9 @@
     outline-color var(--t-fast),
     opacity var(--t-fast);
 }
-.pp-board-btn:hover:not(:disabled),
+.pp-board-btn:hover:not([aria-disabled="true"]),
 .pp-board-btn:focus-visible {
   outline-color: var(--chalk);
-}
-.pp-board-btn:disabled {
-  cursor: default;
 }
 .pp-board {
   width: 100%;
@@ -238,10 +235,6 @@
 .plo-num {
   font-size: 15px;
   font-weight: 800;
-}
-.plo-q {
-  color: var(--pencil);
-  margin-left: 1px;
 }
 .plo-label {
   font-size: 12px;
@@ -432,7 +425,7 @@
     gap: calc(var(--ws-gap) + 8px);
   }
   .pp-board-btn,
-  .pp-board-btn:hover:not(:disabled),
+  .pp-board-btn:hover:not([aria-disabled="true"]),
   .pp-board-btn:focus-visible {
     outline-offset: 1px;
   }
@@ -516,10 +509,6 @@
 .pr-coach {
   align-self: flex-start;
 }
-.run-back-row {
-  display: flex;
-}
-
 /* ------------------------------------------------------------------ phones (PlayPhone)
    Built around the board: a slim bar on top, the board as wide as the screen, one status line
    right under it. Those three always fit on screen; everything else sits below and scrolls. */
@@ -571,9 +560,36 @@
   display: inline-flex;
   align-items: center;
 }
-.pp-q .pp-layout {
-  margin-left: auto;
-  color: var(--chalk-2);
+/* the three layout keys (side by side, stacked big, stacked to fit) as one small group */
+.pp-layouts {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--r-ctl);
+  background: var(--table);
+}
+.pp-layout {
+  width: 36px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: calc(var(--r-ctl) - 2px);
+  background: none;
+  color: var(--pencil);
+  cursor: pointer;
+}
+.pp-layout.active {
+  background: var(--hall);
+  color: var(--chalk);
+}
+/* arrow mode: the boards draw instead of being chosen */
+.pp.is-drawing .pp-board-btn {
+  cursor: crosshair;
+}
+.pp-board-btn[aria-disabled="true"] {
+  cursor: default;
 }
 /* stacked: each board as wide as the phone, one under the other; the page scrolls between them
    and the verdict with its Next button stays pinned to the bottom of the screen */
@@ -593,6 +609,28 @@
   z-index: 3;
   /* covers the page padding under it (.pm pads its bottom by pad + 20px) */
   box-shadow: 0 calc(var(--pm-pad) + 20px) 0 var(--hall);
+}
+/* stacked to fit: both boards, the question and the line under them all on one screen
+   (the 20px is the extra space .pm keeps under its content, which the pinned line sits above) */
+.pm.is-fit {
+  --pb: min(
+    calc(100vw - 2 * var(--pm-pad)),
+    calc(
+      (100dvh - var(--header-h) - var(--bottombar-h) - var(--pm-bar) - var(--pm-status) - var(--pp-q) - 2 * var(--pp-label) - 2 * var(--pp-foot) - 8px - 2 * var(--pm-pad) - 20px - 2 * var(--pm-gap)) / 2
+    ),
+    460px
+  );
+}
+.pm.is-fit > * {
+  width: min(calc(100vw - 2 * var(--pm-pad)), 460px);
+}
+.pm.is-fit .pp-boards {
+  gap: 8px;
+  align-items: center;
+}
+/* the tools line (layouts, arrows) floats over the boards when it is pinned */
+.pm.is-stacked .pm-status.plain {
+  background: var(--hall);
 }
 .pm.is-stacked .mt-count.is-pick {
   height: var(--pb);

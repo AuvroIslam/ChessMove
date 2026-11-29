@@ -1,4 +1,4 @@
-// Shared chess-piece silhouettes for ChessMove's hand-drawn icon set (see docs/ICONS.md).
+// Shared chess-piece silhouettes for PeakChess's hand-drawn icon set (see docs/ICONS.md).
 //
 // Every piece is drawn on its own 48×48 local grid:
 //   - centred on x = 24, standing on y = 44 (the bottom of the base slab);

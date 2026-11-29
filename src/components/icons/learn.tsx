@@ -1,4 +1,4 @@
-// Learning / concept icons for ChessMove's hand-drawn set (see docs/ICONS.md).
+// Learning / concept icons for PeakChess's hand-drawn set (see docs/ICONS.md).
 // Each icon is a tiny chess scene on the 48 grid, built from the shared piece shapes in ./pieces.
 import { makeIcon, STROKE_SCALE } from "./makeIcon";
 import { BishopShape, KingShape, KnightShape, PawnShape } from "./pieces";

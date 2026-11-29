@@ -1,8 +1,10 @@
 import "../styles/pages/runs.css";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { MiniBoard } from "./MiniBoard";
 import { Icon } from "./Icon";
 import { TurnChip } from "./TurnChip";
+import { useArrowMode } from "../lib/arrowMode";
+import type { PickLayout } from "./PlayPhone";
 
 export type PickSide = "left" | "right";
 
@@ -24,8 +26,7 @@ export function PositionPick({
   onPick,
   verdict,
   disabled = false,
-  stacked = false,
-  tool,
+  layout = "row",
 }: {
   left: string;
   right: string;
@@ -33,29 +34,29 @@ export function PositionPick({
   onPick: (side: PickSide) => void;
   verdict?: PickVerdict | null;
   disabled?: boolean;
-  /** phones: one board under the other instead of side by side */
-  stacked?: boolean;
-  /** a small control at the end of the question line (the layout switch on phones) */
-  tool?: ReactNode;
+  /** phones: side by side, or one board under the other (big, or both on screen) */
+  layout?: PickLayout;
 }) {
   const [pending, setPending] = useState<PickSide | null>(null);
   useEffect(() => setPending(null), [left, right]);
   const picked = verdict?.picked ?? pending;
   const sideName = forSide === "white" ? "White" : "Black";
+  // arrow mode: a tap draws on the board instead of choosing it
+  const [drawing] = useArrowMode();
+  const locked = Boolean(picked) || disabled;
 
   function choose(s: PickSide) {
-    if (picked || disabled) return;
+    if (locked || drawing) return;
     setPending(s);
     onPick(s);
   }
 
   return (
-    <div className={`pp ${stacked ? "is-stacked" : ""}`} data-left={left} data-right={right}>
+    <div className={`pp ${layout !== "row" ? "is-stacked" : ""} ${drawing ? "is-drawing" : ""}`} data-left={left} data-right={right}>
       <div className="pp-q">
         <span>
           Which is better for <TurnChip side={forSide} size="sm" text={sideName} />?
         </span>
-        {tool}
       </div>
       <div className="pp-boards">
         {(["left", "right"] as const).map((s) => {
@@ -78,9 +79,23 @@ export function PositionPick({
                   </span>
                 )}
               </div>
-              <button className="pp-board-btn" onClick={() => choose(s)} disabled={Boolean(picked) || disabled} aria-label={`Choose ${label}`}>
-                <MiniBoard fen={fen} orientation={forSide} className="pp-board" />
-              </button>
+              {/* a div, not a <button>: a disabled button swallows the taps that draw arrows */}
+              <div
+                className="pp-board-btn"
+                role="button"
+                tabIndex={locked || drawing ? -1 : 0}
+                aria-disabled={locked || drawing}
+                aria-label={`Choose ${label}`}
+                onClick={() => choose(s)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    choose(s);
+                  }
+                }}
+              >
+                <MiniBoard fen={fen} orientation={forSide} className="pp-board" drawable />
+              </div>
               <div className="pp-foot">
                 <span className={`side-dot ${toMove === "White" ? "white" : "black"}`} aria-hidden />
                 {toMove} to move

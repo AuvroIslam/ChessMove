@@ -1,4 +1,4 @@
-# Render blueprint for the ChessMove API server (matches over WebSocket, AI coach, Lichess explorer).
+# Render blueprint for the PeakChess API server (matches over WebSocket, AI coach, Lichess explorer).
 # The website itself is deployed on Vercel; see README "Deploy".
 services:
   - type: web

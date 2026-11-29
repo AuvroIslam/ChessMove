@@ -1,6 +1,6 @@
-# ChessMove visual system: "Scoresheet"
+# PeakChess visual system: "Scoresheet"
 
-This file is the single source of truth for how ChessMove **looks**. `docs/DESIGN.md` covers how it **behaves** (layout, fit-to-screen, ≤3 buttons, mobile). If the two disagree on a visual point, this file wins. If this file disagrees with DESIGN.md on a UX rule, DESIGN.md wins.
+This file is the single source of truth for how PeakChess **looks**. `docs/DESIGN.md` covers how it **behaves** (layout, fit-to-screen, ≤3 buttons, mobile). If the two disagree on a visual point, this file wins. If this file disagrees with DESIGN.md on a UX rule, DESIGN.md wins.
 
 Four people will implement this in parallel. Use the exact tokens and values below. Do not "improve" a value locally. If something is missing, add it here first and then implement it.
 
@@ -29,7 +29,7 @@ The sections further down describe the first "Scoresheet" pass. The app has sinc
 
 ## 1. Concept
 
-ChessMove should look like an over-the-board tournament, not an app kit. Picture the warm dark hall around the boards, the table you sit at, the **scoresheet** you write your moves on, the **clock** you press after you move, and the **annotation marks** (`!` `?` `!!` `Δ`) from chess books.
+PeakChess should look like an over-the-board tournament, not an app kit. Picture the warm dark hall around the boards, the table you sit at, the **scoresheet** you write your moves on, the **clock** you press after you move, and the **annotation marks** (`!` `?` `!!` `Δ`) from chess books.
 
 Most of the UI stays quiet. It uses warm dark fills, no drop shadows, small square-ish corners, and one condensed signage typeface with tabular numbers, so evals, ratings, percentages and move numbers line up like a crosstable.
 
@@ -176,7 +176,7 @@ These live in `CLASS_META` in `src/lib/chessUtils.ts` and **do not change**. The
 
 ## 3. Type system
 
-**One family: the system UI font, as on chess.com.** The user asked for chess.com's font. chess.com uses its own proprietary "Chess Sans" with the system stack as fallback; Chess Sans can't be used here, so ChessMove uses that same system stack (Segoe UI on Windows, San Francisco on macOS/iOS, Roboto on Android). Nothing is downloaded.
+**One family: the system UI font, as on chess.com.** The user asked for chess.com's font. chess.com uses its own proprietary "Chess Sans" with the system stack as fallback; Chess Sans can't be used here, so PeakChess uses that same system stack (Segoe UI on Windows, San Francisco on macOS/iOS, Roboto on Android). Nothing is downloaded.
 
 ```css
 --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -234,7 +234,7 @@ Set `font-family: var(--font)` on `html, body, #root`, and on `button, input, se
 
 - Background Table, `border-bottom: 1px solid var(--rule)`. Height stays `--header-h`.
 - **Logo mark** `.logo-mark`: a 30×30 square, background `--board-dark`, radius `--r-mark`, with the knight icon in Sheet. No shadow and no edge.
-- **Wordmark** `.logo`: "ChessMove" in one colour (Chalk), 22px, 800, 75%. Remove the green `.logo b` colour (`.logo b { color: inherit }`).
+- **Wordmark** `.logo`: "PeakChess" in one colour (Chalk), 22px, 800, 75%. Remove the green `.logo b` colour (`.logo b { color: inherit }`).
 - **Nav links** `.nav-link`: Pencil, 600, 14px, no background and no hover pill; radius 0. Hover: Chalk text. Active: Chalk text and icon, plus `box-shadow: inset 0 -2px 0 var(--chalk)`. The link must run the full bar height so the rule sits flush on the bar's bottom edge, like a section sign. The active icon is **not** green.
 - **XP** `.xp-pill` becomes a rating card: `border: 1px solid var(--rule-strong)`, radius `--r-ctl`, padding `3px 8px`, transparent.
   - `.xp-level`: "Lv 3", 14px, 800, 75%, tabular, Chalk, no fill.
@@ -517,7 +517,7 @@ There are no entrance animations, staggered reveals or fade-ins on pages, tiles,
 ```
 HOME, desktop 1280x720 (left-aligned text, board as the lead object, no gradient card)
 +--------------------------------------------------------------------------------------------------+
-| [#N] ChessMove   (o)Openings (o)Middlegame (o)Endgames (o)Practice (o)Play (o)Review   [Lv 3 ▬▬▬ ] |
+| [#N] PeakChess   (o)Openings (o)Middlegame (o)Endgames (o)Practice (o)Play (o)Review   [Lv 3 ▬▬▬ ] |
 |                  ‾‾‾‾‾‾‾‾‾‾‾ 2px Chalk rule under the current section                               |
 +--------------------------------------------------------------------------------------------------+
 |                                                                                                  |
@@ -605,7 +605,7 @@ OPENINGS LIST, desktop
 
 OPENING TRAINER, 390x844 phone (no page scroll; only the panel body scrolls)
 +--------------------------------------+
-| [#N] ChessMove         [Lv 3]  [···] |  52px, #211f1c
+| [#N] PeakChess         [Lv 3]  [···] |  52px, #211f1c
 +--------------------------------------+
 |e| +--------------------------------+ |
 |v| |                                | |

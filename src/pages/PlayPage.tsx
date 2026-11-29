@@ -216,7 +216,7 @@ export function PlayPage() {
     game.sans.forEach((s) => g.move(s));
     const white = userSide === "white" ? "You" : `${bot.name} (bot)`;
     const black = userSide === "black" ? "You" : `${bot.name} (bot)`;
-    g.setHeader("Event", "ChessMove bot game");
+    g.setHeader("Event", "PeakChess bot game");
     g.setHeader("White", white);
     g.setHeader("Black", black);
     g.setHeader("Date", new Date().toISOString().slice(0, 10).replace(/-/g, "."));

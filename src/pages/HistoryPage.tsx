@@ -28,6 +28,8 @@ interface ReviewExtras {
   onBack?: () => void;
   backLabel?: string;
   trail?: ReactNode;
+  /** open with the coach already showing (the run's "Coach" button right after an answer) */
+  coach?: boolean;
 }
 
 export function HistoryPage() {
@@ -77,8 +79,8 @@ function Head({ e, inRun }: { e: HistoryEntry; inRun?: boolean }) {
 
 /* ------------------------------------------------------------------ puzzles */
 
-export function PuzzleReview({ e, onBack, backLabel = "Back to the run", trail }: { e: HistoryEntry } & ReviewExtras) {
-  const [coachOpen, setCoachOpen] = useState(false);
+export function PuzzleReview({ e, onBack, backLabel = "Back to the run", trail, coach = false }: { e: HistoryEntry } & ReviewExtras) {
+  const [coachOpen, setCoachOpen] = useState(coach);
   const fen0 = e.fen ?? "";
   const setup = e.setup ?? "";
   const line = e.line ?? [];
@@ -240,8 +242,8 @@ function san(fen: string, uci?: string): string {
 
 /* ------------------------------------------------------------------ positions */
 
-export function PositionReview({ e, onBack, backLabel = "Back to the run", trail }: { e: HistoryEntry } & ReviewExtras) {
-  const [coachOpen, setCoachOpen] = useState(false);
+export function PositionReview({ e, onBack, backLabel = "Back to the run", trail, coach = false }: { e: HistoryEntry } & ReviewExtras) {
+  const [coachOpen, setCoachOpen] = useState(coach);
   const left = e.left ?? "";
   const right = e.right ?? "";
   const forSide = e.forSide ?? "white";

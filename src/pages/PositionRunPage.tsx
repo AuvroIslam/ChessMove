@@ -4,6 +4,7 @@ import { loadPracticePositions, type PositionItem } from "../lib/banks";
 import { Note, Panel, PanelHead } from "../components/Workspace";
 import { Icon } from "../components/Icon";
 import { PositionPick, type PickSide, type PickVerdict } from "../components/PositionPick";
+import { ArrowToggle } from "../components/ArrowToggle";
 import { PhoneStatus, PickLayoutToggle, PlayPhone, RunBar, useIsPhone, usePickLayout } from "../components/PlayPhone";
 import { Lives, RunIntro, RunOver, RunShell, RunStats, RunTrail, useRun } from "./PuzzleRunPage";
 import { recordHistory, type HistoryEntry } from "../lib/history";
@@ -29,9 +30,11 @@ export function PositionRunPage() {
   const run = useRun(bank, "position");
   const cur = run.current;
   const [log, setLog] = useState<HistoryEntry[]>([]);
-  const [reviewing, setReviewing] = useState<number | null>(null);
+  // looking back at an item of the trail; `coach` opens the coach with it
+  const [reviewing, setReviewingState] = useState<{ i: number; coach: boolean } | null>(null);
+  const setReviewing = (i: number | null, coach = false) => setReviewingState(i === null ? null : { i, coach });
   const phone = useIsPhone();
-  const [stacked, toggleStacked] = usePickLayout();
+  const [layout, setLayout] = usePickLayout();
   // a new run starts with an empty trail
   const startRun = () => {
     setLog([]);
@@ -59,19 +62,20 @@ export function PositionRunPage() {
         error={error}
       />
     );
-  if (reviewing !== null && log[reviewing])
+  if (reviewing !== null && log[reviewing.i])
     return (
       <PositionReview
-        e={log[reviewing]}
+        e={log[reviewing.i]}
+        coach={reviewing.coach}
         backLabel={run.stage === "over" ? "Back to the result" : "Back to the run"}
         onBack={() => setReviewing(null)}
-        trail={<RunTrail log={log} active={reviewing} onOpen={setReviewing} />}
+        trail={<RunTrail log={log} active={reviewing.i} onOpen={(i) => setReviewing(i)} />}
       />
     );
   if (run.stage === "over" || !cur)
     return (
       <RunOver type="position" solved={run.solved} bestBefore={run.bestBefore} onAgain={startRun} unit={run.solved === 1 ? "position right" : "positions right"}>
-        {log.length > 0 && <RunTrail log={log} onOpen={setReviewing} title="Look back at this run" />}
+        {log.length > 0 && <RunTrail log={log} onOpen={(i) => setReviewing(i)} title="Look back at this run" />}
       </RunOver>
     );
 
@@ -107,8 +111,7 @@ export function PositionRunPage() {
       forSide={cur.forSide}
       onPick={onPick}
       verdict={verdict}
-      stacked={phone && stacked}
-      tool={phone && <PickLayoutToggle stacked={stacked} onToggle={toggleStacked} />}
+      layout={phone ? layout : "row"}
     />
   );
   const solvedNow = run.solved + (right_ ? 1 : 0);
@@ -124,9 +127,16 @@ export function PositionRunPage() {
       {out && !right_ ? "See result" : "Next"} <Icon name="forward" />
     </button>
   );
-  // the coach is there for positions you already played: go back to one and ask
-  const lookBack = log.length > 0 && (
-    <button className="btn run-back" onClick={() => setReviewing(log.length - 1)} title="Look at the last position again and ask the coach about it">
+  // once you have picked (right or wrong), the coach can talk about this pair
+  const coachBtn = verdict && (
+    <button className="btn" onClick={() => setReviewing(log.length - 1, true)} title="Ask the coach about these two positions">
+      <Icon name="coach" /> Coach
+    </button>
+  );
+  // the pair before this one (once this one is answered it is in the log too, so skip it)
+  const prevIdx = log.length - (verdict ? 2 : 1);
+  const lookBack = prevIdx >= 0 && (
+    <button className="btn run-back" onClick={() => setReviewing(prevIdx)} title="Look at the positions before these again">
       <Icon name="back" /> Previous
     </button>
   );
@@ -140,7 +150,7 @@ export function PositionRunPage() {
     return (
       <PlayPhone
         kind="pick"
-        stacked={stacked}
+        layout={layout}
         bar={
           <RunBar
             title={`Position ${run.count}`}
@@ -153,7 +163,23 @@ export function PositionRunPage() {
           />
         }
         stage={stage}
-        status={verdict ? <PhoneStatus tone={right_ ? "good" : "bad"} icon={right_ ? "correct" : "wrong"} title={verdictTitle} action={nextBtn} /> : null}
+        status={
+          verdict ? (
+            <PhoneStatus
+              tone={right_ ? "good" : "bad"}
+              icon={right_ ? "correct" : "wrong"}
+              title={verdictTitle}
+              action={
+                <>
+                  {coachBtn}
+                  {nextBtn}
+                </>
+              }
+            />
+          ) : (
+            <PhoneStatus tone="plain" lead={<PickLayoutToggle layout={layout} onChange={setLayout} />} action={<ArrowToggle label />} />
+          )
+        }
       >
         {verdict && why && <p className="pm-why">{why}</p>}
         <div className="pm-actions">
@@ -163,7 +189,7 @@ export function PositionRunPage() {
             <Icon name="flag" size={16} /> End run
           </button>
         </div>
-        {log.length > 0 && <RunTrail log={log} onOpen={setReviewing} />}
+        {log.length > 0 && <RunTrail log={log} onOpen={(i) => setReviewing(i)} />}
         {gameLink}
       </PlayPhone>
     );
@@ -176,13 +202,17 @@ export function PositionRunPage() {
         <Panel
           head={<PanelHead kicker={{ to: "/runs", label: "Runs" }} icon="scale" title="Position Run" meta={<Lives left={run.lives} />} />}
           foot={
-            verdict ? (
-              nextBtn
-            ) : (
-              <button className="btn" onClick={run.finish}>
-                <Icon name="flag" /> End run
-              </button>
-            )
+            <>
+              {lookBack}
+              {coachBtn}
+              {verdict ? (
+                nextBtn
+              ) : (
+                <button className="btn" onClick={run.finish}>
+                  <Icon name="flag" /> End run
+                </button>
+              )}
+            </>
           }
         >
           {verdict && (
@@ -191,8 +221,7 @@ export function PositionRunPage() {
             </Note>
           )}
           <RunStats solved={solvedNow} rating={cur.rating} best={run.bestBefore} />
-          {lookBack && <div className="run-back-row">{lookBack}</div>}
-          {log.length > 0 && <RunTrail log={log} onOpen={setReviewing} title="Look back and ask the coach" />}
+          {log.length > 0 && <RunTrail log={log} onOpen={(i) => setReviewing(i)} title="Look back and ask the coach" />}
           {gameLink}
         </Panel>
       }

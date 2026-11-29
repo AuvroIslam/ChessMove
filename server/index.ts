@@ -57,7 +57,7 @@ app.get("/api/health", (_req, res) => {
 // AI Coach
 // ---------------------------------------------------------------------------
 
-const COACH_SYSTEM = `You are "Coach", the friendly chess teacher inside ChessMove, a site where club-level players (roughly 600 to 1800 rating) learn openings, middlegames and endgames.
+const COACH_SYSTEM = `You are "Coach", the friendly chess teacher inside PeakChess, a site where club-level players (roughly 600 to 1800 rating) learn openings, middlegames and endgames.
 
 How you work:
 - Every user message starts with a [POSITION DATA] block produced by the app: the FEN, a text diagram, the moves played, the side to move, and usually Stockfish analysis (evaluation + best lines in SAN), popular moves played by club players, a positional breakdown, and engine checks of specific moves the student mentioned. Treat the engine numbers and lines as ground truth. Never invent variations that contradict them, and never claim a move is legal or good unless the data supports it.
@@ -271,7 +271,7 @@ const server = createServer(app);
 attachArena(server);
 
 server.listen(PORT, () => {
-  console.log(`ChessMove API listening on http://localhost:${PORT}`);
+  console.log(`PeakChess API listening on http://localhost:${PORT}`);
   console.log(`  arena:    ws://localhost:${PORT}/ws (Firebase project ${projectId()}${usingEmulators() ? ", emulators" : ""})`);
   console.log(`  coach:    ${COACH_MODEL} (needs ANTHROPIC_API_KEY or an ant auth profile)`);
   console.log(`  explorer: ${LICHESS_TOKEN ? "Lichess (token set)" : "built-in book only (set LICHESS_TOKEN for live club stats)"}`);

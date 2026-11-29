@@ -1,4 +1,4 @@
-# ChessMove icon style
+# PeakChess icon style
 
 Reference: a bold black-outline "lineal" illustration — a hand flicking a pawn into a king, with little impact marks. Icons are **small chess scenes**, not generic UI symbols (no brain, robot head, chip, target, flask, mortarboard…).
 

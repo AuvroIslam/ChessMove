@@ -64,11 +64,11 @@ export function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <NavLink to="/" className="logo" aria-label="ChessMove home">
+        <NavLink to="/" className="logo" aria-label="PeakChess home">
           <span className="logo-mark">
             <Icon name="coach" size={27} />
           </span>
-          <span className="logo-text">ChessMove</span>
+          <span className="logo-text">PeakChess</span>
         </NavLink>
         <nav className="nav" aria-label="Main">
           {TOP_NAV.map((n) => (
@@ -79,7 +79,7 @@ export function App() {
           ))}
         </nav>
         <div className="topbar-right">
-          {profile && <PloChip plo={profile.plo} provisional={profile.provisional} />}
+          {profile && <PloChip plo={profile.plo} />}
           <UserMenu />
         </div>
       </header>

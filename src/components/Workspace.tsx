@@ -17,6 +17,8 @@ import { LinePreviewProvider, useLinePreview } from "../lib/linePreview";
 import { LinePreviewBar } from "./LinePreviewBar";
 import { Icon, type IconName } from "./Icon";
 import { CoachChat, type CoachChatProps } from "./CoachChat";
+import { ArrowToggle } from "./ArrowToggle";
+import { useIsPhone } from "./PlayPhone";
 
 type WorkspaceProps = {
   top?: ReactNode;
@@ -28,6 +30,8 @@ type WorkspaceProps = {
   /** Opens the coach. When given, "Ask the coach" sits at the right end of the row under the board,
    *  in the same place on every board page, tab and step. */
   onCoach?: () => void;
+  /** phones: the arrow-mode switch in the row under the board (off for boards that aren't <Board>) */
+  drawArrows?: boolean;
 };
 
 export function Workspace(props: WorkspaceProps) {
@@ -39,8 +43,9 @@ export function Workspace(props: WorkspaceProps) {
   );
 }
 
-function WorkspaceLayout({ top, evalBar, board, controls, panel, coach, onCoach }: WorkspaceProps) {
+function WorkspaceLayout({ top, evalBar, board, controls, panel, coach, onCoach, drawArrows = true }: WorkspaceProps) {
   const previewing = Boolean(useLinePreview()?.line);
+  const phone = useIsPhone();
   // A crowded row (e.g. Analysis on a phone) drops the coach label and keeps the icon, so nothing is cut off.
   const rowRef = useRef<HTMLDivElement>(null);
   const [coachCompact, setCoachCompact] = useState(false);
@@ -57,7 +62,7 @@ function WorkspaceLayout({ top, evalBar, board, controls, panel, coach, onCoach 
     const ro = new ResizeObserver(fit);
     ro.observe(row);
     return () => ro.disconnect();
-  }, [onCoach, controls, previewing]);
+  }, [onCoach, controls, previewing, phone]);
   return (
     <div className={`ws ${top ? "has-top" : ""} ${previewing ? "previewing" : ""}`}>
       <section className="ws-board">
@@ -73,6 +78,7 @@ function WorkspaceLayout({ top, evalBar, board, controls, panel, coach, onCoach 
           ) : (
             <>
               {controls}
+              {phone && drawArrows && <ArrowToggle className="ws-arrows" />}
               {onCoach && (
                 <button className="btn ws-coach" onClick={onCoach} title="Ask the coach about this position" aria-label="Ask the coach">
                   <Icon name="coach" size={24} />

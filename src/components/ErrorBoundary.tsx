@@ -10,7 +10,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
   }
 
   componentDidCatch(error: Error) {
-    console.error("[ChessMove] page crashed:", error);
+    console.error("[PeakChess] page crashed:", error);
   }
 
   render() {

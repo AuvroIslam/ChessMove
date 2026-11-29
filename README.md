@@ -1,4 +1,4 @@
-# ChessMove
+# PeakChess
 
 A chess puzzle site. Race other players in ranked 1v1 puzzle battles, climb the leaderboard, and practise on your own in solo runs. The learning sections (openings, middlegame, endgames, bots, game review, analysis) are still here, under **Learn**.
 

@@ -11,6 +11,7 @@ import { PuzzleBoard, makeLocalJudge, solverSide, type PuzzlePhase } from "../co
 import { TurnChip } from "../components/TurnChip";
 import { recordHistory, type HistoryEntry } from "../lib/history";
 import { curveTarget } from "../lib/curve";
+import { ArrowToggle } from "../components/ArrowToggle";
 import { PhoneStatus, PlayPhone, RunBar, useIsPhone } from "../components/PlayPhone";
 import { uciLineToSan } from "../lib/chessUtils";
 import { PuzzleReview } from "./HistoryPage";
@@ -237,8 +238,9 @@ export function PuzzleRunPage() {
   const [phase, setPhase] = useState<PuzzlePhase>("setup");
   // every finished puzzle of this run, so you can go back and look at it (and ask the coach)
   const [log, setLog] = useState<HistoryEntry[]>([]);
-  const [reviewing, setReviewing] = useState<number | null>(null);
-  const [retryKey, setRetryKey] = useState(0); // the current puzzle restarts after a look back
+  // looking back at an item of the trail; `coach` opens the coach with it
+  const [reviewing, setReviewingState] = useState<{ i: number; coach: boolean } | null>(null);
+  const setReviewing = (i: number | null, coach = false) => setReviewingState(i === null ? null : { i, coach });
   const phone = useIsPhone();
   // a new run starts with an empty trail
   const startRun = () => {
@@ -246,15 +248,16 @@ export function PuzzleRunPage() {
     setReviewing(null);
     run.start();
   };
-  const [waiting, setWaiting] = useState(false); // a mistake was shown; waiting for "Next puzzle"
+  // the current puzzle is over (true: solved): its result, Coach and Next stay up until "Next"
+  const [done, setDone] = useState<boolean | null>(null);
+  const waiting = done !== null;
   const cur = run.current;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const judge = useMemo(() => (cur ? makeLocalJudge(cur) : null), [cur, retryKey]);
+  const judge = useMemo(() => (cur ? makeLocalJudge(cur) : null), [cur]);
   const played = useRef<string[]>([]);
   useEffect(() => {
     played.current = [];
-  }, [cur, retryKey]);
-  useEffect(() => setWaiting(false), [cur]);
+    setDone(null);
+  }, [cur]);
 
   if (run.stage === "intro")
     return (
@@ -272,22 +275,20 @@ export function PuzzleRunPage() {
         error={error}
       />
     );
-  if (reviewing !== null && log[reviewing])
-    return (
+  const review =
+    reviewing !== null && log[reviewing.i] ? (
       <PuzzleReview
-        e={log[reviewing]}
+        e={log[reviewing.i]}
+        coach={reviewing.coach}
         backLabel={run.stage === "over" ? "Back to the result" : "Back to the run"}
-        onBack={() => {
-          setReviewing(null);
-          setRetryKey((k) => k + 1);
-        }}
-        trail={<RunTrail log={log} active={reviewing} onOpen={setReviewing} />}
+        onBack={() => setReviewing(null)}
+        trail={<RunTrail log={log} active={reviewing.i} onOpen={(i) => setReviewing(i)} />}
       />
-    );
+    ) : null;
   if (run.stage === "over" || !cur || !judge)
     return (
-      <RunOver type="puzzle" solved={run.solved} bestBefore={run.bestBefore} onAgain={startRun} unit={run.solved === 1 ? "puzzle solved" : "puzzles solved"}>
-        {log.length > 0 && <RunTrail log={log} onOpen={setReviewing} title="Look back at this run" />}
+      review ?? <RunOver type="puzzle" solved={run.solved} bestBefore={run.bestBefore} onAgain={startRun} unit={run.solved === 1 ? "puzzle solved" : "puzzles solved"}>
+        {log.length > 0 && <RunTrail log={log} onOpen={(i) => setReviewing(i)} title="Look back at this run" />}
       </RunOver>
     );
 
@@ -301,14 +302,22 @@ export function PuzzleRunPage() {
       : missed
         ? { tone: "bad", title: out ? "Out of lives" : "Not this one", sub: phase === "review" ? "Watch the right line on the board." : out ? "That was your last life." : "That costs one life." }
         : null;
+  const solvedNow = run.solved + (done ? 1 : 0);
   const nextBtn = (
-    <button className="btn primary" onClick={() => (out ? run.finish() : run.advance())}>
-      {out ? "See result" : "Next"} <Icon name="forward" />
+    <button className="btn primary" onClick={() => (done ? run.solve() : out ? run.finish() : run.advance())}>
+      {out && !done ? "See result" : "Next"} <Icon name="forward" />
     </button>
   );
-  // the coach is there for puzzles you already played: go back to one and ask
-  const lookBack = log.length > 0 && (
-    <button className="btn run-back" onClick={() => setReviewing(log.length - 1)} title="Look at the last puzzle again and ask the coach about it">
+  // once this puzzle is over (right or wrong), the coach can talk about it
+  const coachBtn = waiting && (
+    <button className="btn" onClick={() => setReviewing(log.length - 1, true)} title="Ask the coach about this puzzle">
+      <Icon name="coach" /> Coach
+    </button>
+  );
+  // the puzzle before this one (once this one is over it is in the log too, so skip it)
+  const prevIdx = log.length - (waiting ? 2 : 1);
+  const lookBack = prevIdx >= 0 && (
+    <button className="btn run-back" onClick={() => setReviewing(prevIdx)} title="Look at the puzzle before this one again">
       <Icon name="back" /> Previous
     </button>
   );
@@ -320,7 +329,7 @@ export function PuzzleRunPage() {
 
   const board = (
     <PuzzleBoard
-      key={`${cur.id}:${retryKey}`}
+      key={cur.id}
       fen={cur.fen}
       setup={cur.setup}
       onMove={(uci) => {
@@ -333,25 +342,21 @@ export function PuzzleRunPage() {
         const entry: HistoryEntry = { kind: "puzzle", source: "run", at: Date.now(), correct: ok, rating: cur.rating, puzzleId: cur.id, fen: cur.fen, setup: cur.setup, line: cur.solution, played: [...played.current] };
         recordHistory(entry);
         setLog((l) => [...l, { ...entry, id: `run-${l.length}` }]);
-        if (ok) run.solve();
-        else {
-          run.miss();
-          setWaiting(true);
-        }
+        if (!ok) run.miss();
+        setDone(ok);
       }}
     />
   );
 
-  if (phone)
-    return (
+  const live = phone ? (
       <PlayPhone
         bar={
           <RunBar
             title={`Puzzle ${run.count}`}
             sub={`Rated ${cur.rating}`}
             stats={[
-              { label: "Solved", value: run.solved, good: true },
-              { label: "Best", value: Math.max(run.bestBefore, run.solved) },
+              { label: "Solved", value: solvedNow, good: true },
+              { label: "Best", value: Math.max(run.bestBefore, solvedNow) },
             ]}
             lives={<Lives left={run.lives} />}
           />
@@ -359,9 +364,18 @@ export function PuzzleRunPage() {
         stage={board}
         status={
           verdict ? (
-            <PhoneStatus tone={verdict.tone} icon={verdict.tone === "good" ? "correct" : "wrong"} title={verdict.title} sub={verdict.sub} action={waiting && nextBtn} />
+            <PhoneStatus tone={verdict.tone} icon={verdict.tone === "good" ? "correct" : "wrong"} title={verdict.title} sub={verdict.sub}
+              action={
+                waiting && (
+                  <>
+                    {coachBtn}
+                    {nextBtn}
+                  </>
+                )
+              }
+            />
           ) : (
-            <PhoneStatus tone="plain" lead={<TurnChip side={solver} />} />
+            <PhoneStatus tone="plain" lead={<TurnChip side={solver} />} action={<ArrowToggle label />} />
           )
         }
       >
@@ -372,12 +386,10 @@ export function PuzzleRunPage() {
             <Icon name="flag" size={16} /> End run
           </button>
         </div>
-        {log.length > 0 && <RunTrail log={log} onOpen={setReviewing} />}
+        {log.length > 0 && <RunTrail log={log} onOpen={(i) => setReviewing(i)} />}
         {gameLink}
       </PlayPhone>
-    );
-
-  return (
+    ) : (
     <RunShell
       stage={
         <>
@@ -386,8 +398,6 @@ export function PuzzleRunPage() {
             <TurnChip side={solver} />
             <span className="meta">Puzzle {run.count}</span>
             <span className="meta">Rated {cur.rating}</span>
-            <span className="grow" />
-            {lookBack}
           </div>
         </>
       }
@@ -395,13 +405,17 @@ export function PuzzleRunPage() {
         <Panel
           head={<PanelHead kicker={{ to: "/runs", label: "Runs" }} icon="target" title="Puzzle Run" meta={<Lives left={run.lives} />} />}
           foot={
-            waiting ? (
-              nextBtn
-            ) : (
-              <button className="btn" onClick={run.finish}>
-                <Icon name="flag" /> End run
-              </button>
-            )
+            <>
+              {lookBack}
+              {coachBtn}
+              {waiting ? (
+                nextBtn
+              ) : (
+                <button className="btn" onClick={run.finish}>
+                  <Icon name="flag" /> End run
+                </button>
+              )}
+            </>
           }
         >
           {verdict && (
@@ -409,12 +423,21 @@ export function PuzzleRunPage() {
               {verdict.sub && <div className="small">{verdict.sub}</div>}
             </Note>
           )}
-          <RunStats solved={run.solved} best={run.bestBefore} />
-          {log.length > 0 && <RunTrail log={log} onOpen={setReviewing} title="Look back and ask the coach" />}
+          <RunStats solved={solvedNow} best={run.bestBefore} />
+          {log.length > 0 && <RunTrail log={log} onOpen={(i) => setReviewing(i)} title="Look back and ask the coach" />}
           {gameLink}
         </Panel>
       }
     />
+  );
+
+  // Looking back keeps the live puzzle mounted (hidden), so "Back to the run" returns to exactly
+  // where you were: mid-puzzle, or on the result with Coach and Next.
+  return (
+    <>
+      {review}
+      <div style={{ display: review ? "none" : "contents" }}>{live}</div>
+    </>
   );
 }
 

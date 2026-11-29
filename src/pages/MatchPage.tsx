@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useArena, type ArenaApi, type ArenaItem, type ArenaMode, type MatchInfo } from "../lib/arena";
 import { Note, Panel } from "../components/Workspace";
 import { Icon, IconBadge, type IconName } from "../components/Icon";
+import { ArrowToggle } from "../components/ArrowToggle";
 import { PhoneStatus, PickLayoutToggle, PlayPhone, useIsPhone, usePickLayout } from "../components/PlayPhone";
 import { PuzzleBoard, solverSide, type PuzzlePhase } from "../components/PuzzleBoard";
 import { TurnChip } from "../components/TurnChip";
@@ -82,7 +83,7 @@ function Playing({ arena, match }: { arena: ArenaApi; match: MatchInfo }) {
   const gone = backSince !== null && now - backSince > 5000;
   const locked = timeUp || arena.rejoining;
   const phone = useIsPhone();
-  const [stacked, toggleStacked] = usePickLayout();
+  const [layout, setLayout] = usePickLayout();
 
   // Keep showing an item until its animation is over, then move to the newest one.
   const [shown, setShown] = useState<ArenaItem | null>(null);
@@ -230,8 +231,7 @@ function Playing({ arena, match }: { arena: ArenaApi; match: MatchInfo }) {
         disabled={locked}
         verdict={posVerdict}
         onPick={onPick}
-        stacked={phone && stacked}
-        tool={phone && <PickLayoutToggle stacked={stacked} onToggle={toggleStacked} />}
+        layout={phone ? layout : "row"}
       />
     );
   const resign = (
@@ -267,16 +267,34 @@ function Playing({ arena, match }: { arena: ArenaApi; match: MatchInfo }) {
     return (
       <PlayPhone
         kind={kind === "position" ? "pick" : undefined}
-        stacked={stacked}
+        layout={layout}
         bar={scoreboard}
         stage={stage}
         status={
           st ? (
             <PhoneStatus tone={st.tone} icon={st.icon} title={st.title} sub={st.sub} />
           ) : shown?.kind === "puzzle" ? (
-            <PhoneStatus tone="plain" lead={<TurnChip side={solverName === "Black" ? "black" : "white"} />} action={<MistakeCount n={me.mistakes} />} />
+            <PhoneStatus
+              tone="plain"
+              lead={<TurnChip side={solverName === "Black" ? "black" : "white"} />}
+              action={
+                <>
+                  <MistakeCount n={me.mistakes} />
+                  <ArrowToggle label />
+                </>
+              }
+            />
           ) : (
-            <PhoneStatus tone="plain" action={<MistakeCount n={me.mistakes} />} />
+            <PhoneStatus
+              tone="plain"
+              lead={shown?.kind === "position" && <PickLayoutToggle layout={layout} onChange={setLayout} />}
+              action={
+                <>
+                  <MistakeCount n={me.mistakes} />
+                  {shown && <ArrowToggle label />}
+                </>
+              }
+            />
           )
         }
       >
@@ -366,7 +384,7 @@ function Scoreboard({
       <div className="vs-side">
         <span className="vs-name">You</span>
         <b className={`vs-score ${me.solved > opp.solved ? "ahead" : ""}`}>{me.solved}</b>
-        <PloChip plo={match.me.plo} provisional={match.me.provisional} size="small" />
+        <PloChip plo={match.me.plo} size="small" />
       </div>
       <div className="vs-mid">
         <div className={`vs-clock ${low ? "low" : ""} ${counting ? "idle" : ""}`} role="timer" aria-label={`Time left ${formatClock(clock)}`}>
@@ -379,7 +397,7 @@ function Scoreboard({
           {match.opponent.name}
         </span>
         <b className={`vs-score ${opp.solved > me.solved ? "ahead" : ""}`}>{opp.solved}</b>
-        <PloChip plo={match.opponent.plo} provisional={match.opponent.provisional} size="small" />
+        <PloChip plo={match.opponent.plo} size="small" />
       </div>
     </div>
   );

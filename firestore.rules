@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// ChessMove (docs/ARENA.md sections 3 and 10).
+// PeakChess (docs/ARENA.md sections 3 and 10).
 // The API server writes ratings, results and matches with the Admin SDK, which skips these
 // rules. Clients may only create their own profile with the default values, change their
 // own name, raise (never lower) their own best run scores up to a cap, and mark their own

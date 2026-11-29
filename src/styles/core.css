@@ -1,5 +1,5 @@
 /* =====================================================================
-   ChessMove core design system: "Scoresheet" (see docs/VISUAL.md)
+   PeakChess core design system: "Scoresheet" (see docs/VISUAL.md)
    - Tokens, base type, focus, buttons, inputs, chips, tags, app shell
    - Workspace layout: board + side panel that always fits the screen
    - Shared components: panel, mode strip, notes, scoresheet, top-3,
@@ -1106,12 +1106,16 @@ label {
 .ws-controls.coach-compact .ws-coach-short {
   display: none;
 }
-/* …and the keys close up a little, so a row of eight still fits a 358px phone column */
+/* …and the keys share the width (30-38px each), so a row of nine still fits a 358px phone column */
 .ws-controls.coach-compact {
   gap: 4px;
 }
 .ws-controls.coach-compact > .btn.icon-only:not(.ws-coach) {
-  width: 38px;
+  width: auto;
+  flex: 1 1 0;
+  min-width: 30px;
+  max-width: 38px;
+  padding: 0;
 }
 .ws-panel {
   position: relative;
@@ -2030,7 +2034,8 @@ details.top-moves[open] > summary {
     --ws-pad: 10px;
     --ws-gap: 10px;
     --evalbar-w: 12px;
-    --ctl-h: 42px;
+    /* 40px buttons at the bottom of a 50px row: a 10px gap between the board and its buttons */
+    --ctl-h: 50px;
     /* phone: the board is as wide as the screen, as long as about 150px stay free under it for the
        panel's title and buttons (the rest of the panel scrolls, see .ws below) */
     --board: min(
@@ -2255,6 +2260,21 @@ details.top-moves[open] > summary {
   .ws-panel {
     max-width: none;
   }
+}
+
+/* ------------------------------------------------------------------ arrow mode (phones, lib/arrowMode) */
+.btn.arrow-toggle.on,
+.btn.arrow-toggle.on:hover:not(:disabled) {
+  color: #ffb627;
+  background: rgba(255, 170, 0, 0.16);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 170, 0, 0.75);
+}
+/* in the row under the board: with the board utilities on the right, just before the coach */
+.ws-controls > .ws-arrows {
+  margin-left: auto;
+}
+.ws-controls > .ws-arrows + .ws-coach {
+  margin-left: 0;
 }
 
 /* ------------------------------------------------------------------ reduced motion */

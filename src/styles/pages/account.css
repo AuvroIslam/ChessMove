@@ -215,12 +215,6 @@ a.lb-player:hover .lb-name {
   font-weight: 800;
   color: var(--chalk);
 }
-.prof-plo-note {
-  max-width: 18ch;
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--pencil);
-}
 .prof-stats {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -545,9 +539,6 @@ a.lb-player:hover .lb-name {
   }
   .prof-plo b {
     font-size: 26px;
-  }
-  .prof-plo-note {
-    max-width: none;
   }
   .prof-name {
     font-size: 22px;

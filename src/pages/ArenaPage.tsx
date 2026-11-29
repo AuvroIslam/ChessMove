@@ -247,7 +247,7 @@ function InviteCard({ arena, now }: { arena: ReturnType<typeof useArena>; now: n
   }
   async function share() {
     try {
-      await navigator.share({ title: "ChessMove", text: `Play me on ChessMove. Code ${inv?.code}`, url: link });
+      await navigator.share({ title: "PeakChess", text: `Play me on PeakChess. Code ${inv?.code}`, url: link });
     } catch {
       /* cancelled */
     }

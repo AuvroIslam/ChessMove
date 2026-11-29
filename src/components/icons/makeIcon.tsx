@@ -1,4 +1,4 @@
-// Factory for ChessMove's hand-drawn icon set.
+// Factory for PeakChess's hand-drawn icon set.
 //
 // Style spec (keep every icon consistent — see docs/ICONS.md):
 // - 48×48 grid, 3px safe margin, drawn as OUTLINES: stroke="currentColor", fill="none".

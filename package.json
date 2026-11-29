@@ -1,7 +1,7 @@
 {
-  "name": "chessmove",
+  "name": "peakchess",
   "version": "1.0.0",
-  "description": "ChessMove - learn chess with club-level opening lines, middlegame lessons, endgame drills, game review and an AI coach",
+  "description": "PeakChess - learn chess with club-level opening lines, middlegame lessons, endgame drills, game review and an AI coach",
   "scripts": {
     "postinstall": "node scripts/copy-engine.mjs",
     "dev": "concurrently -n fb,web,api -c yellow,green,cyan \"npm:emulators\" \"vite\" \"tsx watch server/index.ts\"",

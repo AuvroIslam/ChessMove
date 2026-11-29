@@ -1,6 +1,6 @@
-# ChessMove Arena: spec (puzzle-first redesign)
+# PeakChess Arena: spec (puzzle-first redesign)
 
-ChessMove's main focus is now **puzzles**: ranked 1v1 puzzle battles with a rating (PLO), solo practice runs,
+PeakChess's main focus is now **puzzles**: ranked 1v1 puzzle battles with a rating (PLO), solo practice runs,
 a leaderboard and player profiles. The learning sections (openings, middlegame, endgames, bots, review,
 analysis) stay but become secondary under **Learn**.
 

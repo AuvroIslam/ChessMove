@@ -1,4 +1,4 @@
-// Where the ChessMove API server lives. Empty (same origin) in development and when one server
+// Where the PeakChess API server lives. Empty (same origin) in development and when one server
 // hosts everything; set VITE_API_URL when the site is on Vercel and the API runs elsewhere,
 // e.g. VITE_API_URL=https://chessmove-api.onrender.com
 const RAW = (import.meta.env.VITE_API_URL as string | undefined)?.trim() ?? "";

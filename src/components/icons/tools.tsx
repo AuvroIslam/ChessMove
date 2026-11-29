@@ -1,4 +1,4 @@
-// Tool / concept icons for ChessMove's hand-drawn set (see docs/ICONS.md).
+// Tool / concept icons for PeakChess's hand-drawn set (see docs/ICONS.md).
 // Each icon is a tiny chess scene drawn on the 48×48 grid with the factory's bold outline.
 // Chess pieces come from ./pieces so they match the rest of the set.
 import { makeIcon } from "./makeIcon";

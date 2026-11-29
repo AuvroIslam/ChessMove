@@ -1,8 +1,8 @@
-# ChessMove UI guide
+# PeakChess UI guide
 
 Goal: **simple, friendly, fits on one screen, works on phones.** A beginner should always know what they can do next.
 
-ChessMove is **puzzle first**: ranked 1v1 puzzle and position matches (the Arena), solo Runs, a leaderboard and profiles. The learning sections sit one level down, under Learn. The contract for the Arena, accounts and routes is [ARENA.md](ARENA.md).
+PeakChess is **puzzle first**: ranked 1v1 puzzle and position matches (the Arena), solo Runs, a leaderboard and profiles. The learning sections sit one level down, under Learn. The contract for the Arena, accounts and routes is [ARENA.md](ARENA.md).
 
 This file covers **UX and layout rules**. For everything visual (palette, fonts, type scale, radius, component looks, motion, focus, the "never do" list) see **[VISUAL.md](VISUAL.md)**, the "Scoresheet" visual system. It is the source of truth for looks; this file wins on behaviour.
 

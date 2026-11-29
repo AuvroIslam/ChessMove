@@ -21,42 +21,57 @@ export function useIsPhone(): boolean {
 }
 
 /**
- * "Which is better" on a phone: the two boards one under the other (big, the page scrolls) or side
- * by side (small, both in view). Stacked by default; the choice is remembered on this device.
+ * "Which is better" on a phone, three layouts:
+ *   row:   side by side (small, both in view)
+ *   stack: one under the other, each as wide as the phone (the page scrolls between them)
+ *   fit:   one under the other, sized so both fit on the screen
+ * Stacked by default; the choice is remembered on this device.
  */
+export type PickLayout = "row" | "stack" | "fit";
 const PICK_KEY = "chessmove.pick.layout";
-export function usePickLayout(): [boolean, () => void] {
-  const [stacked, setStacked] = useState(() => {
+const LAYOUTS: { id: PickLayout; icon: IconName; label: string }[] = [
+  { id: "row", icon: "columns", label: "Side by side" },
+  { id: "stack", icon: "rows", label: "One under the other, big" },
+  { id: "fit", icon: "fit", label: "One under the other, both on screen" },
+];
+export function usePickLayout(): [PickLayout, (l: PickLayout) => void] {
+  const [layout, setLayoutState] = useState<PickLayout>(() => {
     try {
-      return localStorage.getItem(PICK_KEY) !== "row";
+      const v = localStorage.getItem(PICK_KEY);
+      return v === "row" || v === "fit" ? v : "stack";
     } catch {
-      return true;
+      return "stack";
     }
   });
-  const toggle = () =>
-    setStacked((s) => {
-      try {
-        localStorage.setItem(PICK_KEY, s ? "row" : "stack");
-      } catch {
-        /* storage blocked: the choice lasts until reload */
-      }
-      return !s;
-    });
-  return [stacked, toggle];
+  const setLayout = (l: PickLayout) => {
+    setLayoutState(l);
+    try {
+      localStorage.setItem(PICK_KEY, l);
+    } catch {
+      /* storage blocked: the choice lasts until reload */
+    }
+  };
+  return [layout, setLayout];
 }
 
-export function PickLayoutToggle({ stacked, onToggle }: { stacked: boolean; onToggle: () => void }) {
-  const label = stacked ? "Show the boards side by side" : "Show the boards one under the other";
+/** Three small toggle buttons, one per layout (no menu). */
+export function PickLayoutToggle({ layout, onChange }: { layout: PickLayout; onChange: (l: PickLayout) => void }) {
   return (
-    <button className="btn ghost icon-only small pp-layout" onClick={onToggle} aria-label={label} title={label}>
-      <Icon name={stacked ? "columns" : "rows"} size={18} />
-    </button>
+    <div className="pp-layouts" role="group" aria-label="Board layout">
+      {LAYOUTS.map((l) => (
+        <button key={l.id} className={`pp-layout ${layout === l.id ? "active" : ""}`} aria-pressed={layout === l.id} aria-label={l.label} title={l.label} onClick={() => onChange(l.id)}>
+          <Icon name={l.icon} size={18} />
+        </button>
+      ))}
+    </div>
   );
 }
 
-export function PlayPhone({ kind, stacked, bar, stage, status, children }: { kind?: "pick" | "match"; stacked?: boolean; bar: ReactNode; stage: ReactNode; status?: ReactNode; children?: ReactNode }) {
+export function PlayPhone({ kind, layout, bar, stage, status, children }: { kind?: "pick" | "match"; layout?: PickLayout; bar: ReactNode; stage: ReactNode; status?: ReactNode; children?: ReactNode }) {
+  const pick = kind === "pick";
+  const cls = pick && layout === "stack" ? "is-stacked" : pick && layout === "fit" ? "is-stacked is-fit" : "";
   return (
-    <div className={`pm ${kind === "pick" ? "is-pick" : ""} ${kind === "pick" && stacked ? "is-stacked" : ""}`}>
+    <div className={`pm ${pick ? "is-pick" : ""} ${cls}`}>
       <div className={`pm-bar ${kind === "match" ? "is-match" : ""}`}>{bar}</div>
       <div className="pm-stage">{stage}</div>
       {status && <div className="pm-status-slot">{status}</div>}
