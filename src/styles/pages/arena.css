@@ -465,6 +465,20 @@
 .arena-invite h2 {
   margin: 0;
 }
+.invite-join {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(100%, 320px);
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+}
+.invite-join .arena-join {
+  width: 100%;
+  flex: none;
+}
 .arena-invite p {
   margin: 0;
 }

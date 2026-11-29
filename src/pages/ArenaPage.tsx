@@ -213,6 +213,19 @@ export function ArenaPage() {
 
 /** "Play a friend" + join with a code, under the ranked Play button. */
 function FriendRow({ mode, disabled, onInvite, onJoin }: { mode: ArenaMode; disabled: boolean; onInvite: () => void; onJoin: (code: string) => void }) {
+  return (
+    <div className="arena-friend">
+      <button className="btn" disabled={disabled} onClick={onInvite}>
+        <Icon name="people" /> Play a friend
+      </button>
+      <JoinForm disabled={disabled} onJoin={onJoin} />
+      <p className="arena-note tiny muted">Friend matches use the same {mode === "puzzle" ? "puzzles" : "positions"} and clock, but don't change your PLO.</p>
+    </div>
+  );
+}
+
+/** The friend's-code box: type or paste the 6 characters, then Join. */
+function JoinForm({ disabled = false, onJoin }: { disabled?: boolean; onJoin: (code: string) => void }) {
   const [code, setCode] = useState("");
   const clean = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
   function submit(e: FormEvent) {
@@ -220,27 +233,23 @@ function FriendRow({ mode, disabled, onInvite, onJoin }: { mode: ArenaMode; disa
     if (clean.length === 6) onJoin(clean);
   }
   return (
-    <div className="arena-friend">
-      <button className="btn" disabled={disabled} onClick={onInvite}>
-        <Icon name="people" /> Play a friend
+    <form className="arena-join" onSubmit={submit}>
+      <input
+        className="input"
+        value={code}
+        // a pasted invite link works too: keep only the code after join=
+        onChange={(e) => setCode(e.target.value.replace(/^.*join=/i, ""))}
+        placeholder="Friend's code"
+        aria-label="Friend's invite code"
+        maxLength={80}
+        autoCapitalize="characters"
+        autoComplete="off"
+        spellCheck={false}
+      />
+      <button className="btn" disabled={disabled || clean.length !== 6}>
+        Join
       </button>
-      <form className="arena-join" onSubmit={submit}>
-        <input
-          className="input"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder="Friend's code"
-          aria-label="Friend's invite code"
-          maxLength={8}
-          autoCapitalize="characters"
-          spellCheck={false}
-        />
-        <button className="btn" disabled={disabled || clean.length !== 6}>
-          Join
-        </button>
-      </form>
-      <p className="arena-note tiny muted">Friend matches use the same {mode === "puzzle" ? "puzzles" : "positions"} and clock, but don't change your PLO.</p>
-    </div>
+    </form>
   );
 }
 
@@ -298,6 +307,16 @@ function InviteCard({ arena, now }: { arena: ReturnType<typeof useArena>; now: n
       ) : (
         <p className="muted">One moment.</p>
       )}
+      <div className="invite-join">
+        <span className="small muted">Got a code from a friend instead?</span>
+        <JoinForm
+          onJoin={(code) => {
+            // drop our own invite first, then join theirs
+            arena.cancelInvite();
+            arena.joinInvite(code);
+          }}
+        />
+      </div>
       <button className="btn ghost" onClick={() => arena.cancelInvite()}>
         <Icon name="close" /> Cancel invite
       </button>
