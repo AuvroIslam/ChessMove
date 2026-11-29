@@ -68,8 +68,9 @@ function Head({ e, inRun }: { e: HistoryEntry; inRun?: boolean }) {
       kicker={inRun ? undefined : { to: "/profile", label: "Profile" }}
       icon={e.kind === "puzzle" ? "target" : "scale"}
       title={e.kind === "puzzle" ? "Puzzle review" : "Position review"}
-      meta={<span className="meta">{e.rating > 0 ? `Rated ${Math.round(e.rating)} · ` : ""}{when(e.at)}</span>}
-      sub={e.source === "match" ? "From a ranked match." : e.kind === "puzzle" ? "From a Puzzle Run." : "From a Position Run."}
+      // inside a run you know where it's from and that it was just now
+      meta={<span className="meta">{e.rating > 0 ? `Rated ${Math.round(e.rating)}` : ""}{inRun ? "" : `${e.rating > 0 ? " · " : ""}${when(e.at)}`}</span>}
+      sub={inRun ? undefined : e.source === "match" ? "From a ranked match." : e.kind === "puzzle" ? "From a Puzzle Run." : "From a Position Run."}
     />
   );
 }
@@ -192,9 +193,7 @@ export function PuzzleReview({ e, onBack, backLabel = "Back to the run", trail }
           }
         >
           {e.correct ? (
-            <Note tone="good" icon="correct" title="You solved it">
-              <div className="small">Step through the line to see it again.</div>
-            </Note>
+            <Note tone="good" icon="correct" title="You solved it" />
           ) : (
             <Note tone="bad" icon="wrong" title="You missed this one">
               <div className="small">

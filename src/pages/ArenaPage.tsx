@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ModeSwitch, Note, type ModeOption } from "../components/Workspace";
 import { Icon } from "../components/Icon";
-import { PloChip } from "../components/PloChip";
 import type { ArenaMode } from "../lib/arena";
 import { useArena } from "../lib/arena";
 import { useAuth } from "../lib/auth";
@@ -80,7 +79,6 @@ export function ArenaPage() {
 
   const profile = auth.profile;
   const plo = profile?.plo ?? arena.match?.me.plo ?? null;
-  const provisional = profile?.provisional ?? true;
   const ready = !auth.loading && Boolean(auth.user);
   const searching = !arena.invite && !arena.inviting && (status === "queued" || (status === "connecting" && !offline));
   const invite = arena.invite;
@@ -94,13 +92,8 @@ export function ArenaPage() {
   return (
     <div className="page arena-page">
       <div className="arena">
-        <div className="page-head">
-          <div>
-            <h1>Arena</h1>
-            <p>Ranked 1 vs 1. Three minutes, the same {mode === "puzzle" ? "puzzles" : "positions"} for both, most {mode === "puzzle" ? "solved" : "right"} wins.</p>
-          </div>
-          {plo !== null && <PloChip plo={plo} provisional={provisional} size="big" />}
-        </div>
+        {/* the nav already says Arena and the header shows your PLO */}
+        <h1 className="sr-only">Arena</h1>
 
         <section className="card arena-card" aria-live="polite">
           {invite || creating ? (
@@ -190,22 +183,6 @@ export function ArenaPage() {
             </>
           )}
         </section>
-
-        <aside className="arena-side">
-          <h3 className="section-label">Practice, not rated</h3>
-          <RunTile to="/runs/puzzle" icon="target" title="Puzzle Run" text="3 lives. How far can you go?" best={profile?.bestRun?.puzzle} />
-          <RunTile to="/runs/position" icon="scale" title="Position Run" text="3 lives. Spot the better side." best={profile?.bestRun?.position} />
-          <h3 className="section-label arena-ranks">Rankings</h3>
-          <Link to="/leaderboard" className="tile arena-tile arena-ranks">
-            <span className="icon-badge" style={{ width: 36, height: 36 }}>
-              <Icon name="crown" size={20} />
-            </span>
-            <span className="grow">
-              <h3>Leaderboard</h3>
-              <p>The top players by PLO</p>
-            </span>
-          </Link>
-        </aside>
       </div>
     </div>
   );
@@ -324,20 +301,3 @@ function InviteCard({ arena, now }: { arena: ReturnType<typeof useArena>; now: n
   );
 }
 
-function RunTile({ to, icon, title, text, best }: { to: string; icon: "target" | "scale"; title: string; text: string; best?: number }) {
-  return (
-    <Link to={to} className="tile arena-tile">
-      <span className="icon-badge" style={{ width: 36, height: 36 }}>
-        <Icon name={icon} size={20} />
-      </span>
-      <span className="grow">
-        <h3>{title}</h3>
-        <p>{text}</p>
-      </span>
-      <span className="arena-tile-best">
-        Best
-        <b>{best ?? 0}</b>
-      </span>
-    </Link>
-  );
-}

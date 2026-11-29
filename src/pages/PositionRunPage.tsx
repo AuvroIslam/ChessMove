@@ -1,12 +1,13 @@
 import "../styles/pages/runs.css";
 import { useEffect, useMemo, useState } from "react";
 import { loadPracticePositions, type PositionItem } from "../lib/banks";
-import { CoachSheet, Note, Panel, PanelHead } from "../components/Workspace";
+import { Note, Panel, PanelHead } from "../components/Workspace";
 import { Icon } from "../components/Icon";
 import { PositionPick, type PickSide, type PickVerdict } from "../components/PositionPick";
+import { PhoneStatus, PlayPhone, RunBar, useIsPhone } from "../components/PlayPhone";
 import { Lives, RunIntro, RunOver, RunShell, RunStats, RunTrail, useRun } from "./PuzzleRunPage";
 import { recordHistory, type HistoryEntry } from "../lib/history";
-import { PositionReview, positionCoachContext } from "./HistoryPage";
+import { PositionReview } from "./HistoryPage";
 
 export function PositionRunPage() {
   const [bank, setBank] = useState<PositionItem[] | null>(null);
@@ -29,12 +30,11 @@ export function PositionRunPage() {
   const cur = run.current;
   const [log, setLog] = useState<HistoryEntry[]>([]);
   const [reviewing, setReviewing] = useState<number | null>(null);
-  const [coachOpen, setCoachOpen] = useState(false);
+  const phone = useIsPhone();
   // a new run starts with an empty trail
   const startRun = () => {
     setLog([]);
     setReviewing(null);
-    setCoachOpen(false);
     run.start();
   };
   // show A and B on random sides, so the answer isn't always on the left
@@ -77,7 +77,6 @@ export function PositionRunPage() {
   const left = swapped ? cur.b : cur.a;
   const right = swapped ? cur.a : cur.b;
   const answer: PickSide = (cur.answer === "a") !== swapped ? "left" : "right";
-  const sideName = cur.forSide === "white" ? "White" : "Black";
   const label = { A: swapped ? "Position 2" : "Position 1", B: swapped ? "Position 1" : "Position 2" };
   const explanation = (cur.explanation ?? "").replace(/\b([AB])\b/g, (m) => label[m as "A" | "B"]);
   const right_ = verdict && verdict.picked === verdict.answer;
@@ -99,67 +98,90 @@ export function PositionRunPage() {
     else run.advance();
   }
 
+  const stage = <PositionPick key={cur.id} left={left} right={right} forSide={cur.forSide} onPick={onPick} verdict={verdict} />;
+  const solvedNow = run.solved + (right_ ? 1 : 0);
+  const verdictTitle = right_ ? "Correct" : out ? "Out of lives" : "Not this one";
+  const why = (cur.concept || explanation) && (
+    <>
+      {cur.concept && <b>{cur.concept.replace(/\.$/, "")}. </b>}
+      {explanation}
+    </>
+  );
+  const nextBtn = (
+    <button className="btn primary" onClick={next}>
+      {out && !right_ ? "See result" : "Next"} <Icon name="forward" />
+    </button>
+  );
+  // the coach is there for positions you already played: go back to one and ask
+  const lookBack = log.length > 0 && (
+    <button className="btn run-back" onClick={() => setReviewing(log.length - 1)} title="Look at the last position again and ask the coach about it">
+      <Icon name="back" /> Previous
+    </button>
+  );
+  const gameLink = verdict && cur.gameUrl && (
+    <a className="small muted run-link" href={cur.gameUrl} target="_blank" rel="noreferrer">
+      See the game this came from
+    </a>
+  );
+
+  if (phone)
+    return (
+      <PlayPhone
+        kind="pick"
+        bar={
+          <RunBar
+            title={`Position ${run.count}`}
+            sub={cur.rating ? `Rated ${cur.rating}` : undefined}
+            stats={[
+              { label: "Right", value: solvedNow, good: true },
+              { label: "Best", value: Math.max(run.bestBefore, solvedNow) },
+            ]}
+            lives={<Lives left={run.lives} />}
+          />
+        }
+        stage={stage}
+        status={verdict ? <PhoneStatus tone={right_ ? "good" : "bad"} icon={right_ ? "correct" : "wrong"} title={verdictTitle} action={nextBtn} /> : null}
+      >
+        {verdict && why && <p className="pm-why">{why}</p>}
+        <div className="pm-actions">
+          {lookBack}
+          <span className="grow" />
+          <button className="btn ghost small" onClick={run.finish}>
+            <Icon name="flag" size={16} /> End run
+          </button>
+        </div>
+        {log.length > 0 && <RunTrail log={log} onOpen={setReviewing} />}
+        {gameLink}
+      </PlayPhone>
+    );
+
   return (
     <RunShell
       pick
-      stage={<PositionPick key={cur.id} left={left} right={right} forSide={cur.forSide} onPick={onPick} verdict={verdict} />}
+      stage={stage}
       panel={
-        <>
         <Panel
-          head={<PanelHead kicker={{ to: "/runs", label: "Runs" }} icon="scale" title="Position Run" meta={<Lives left={run.lives} />} sub="Practice only. Get as many right as you can." />}
+          head={<PanelHead kicker={{ to: "/runs", label: "Runs" }} icon="scale" title="Position Run" meta={<Lives left={run.lives} />} />}
           foot={
             verdict ? (
-              <button className="btn primary" onClick={next}>
-                {out && !right_ ? "See result" : "Next position"} <Icon name="forward" />
-              </button>
+              nextBtn
             ) : (
               <button className="btn" onClick={run.finish}>
                 <Icon name="flag" /> End run
               </button>
             )
           }
-
         >
-          {!verdict ? (
-            <Note tone="good" icon="hand" title="Your pick">
-              <div className="small">Which position is better for {sideName}? Tap that board.</div>
-            </Note>
-          ) : (
-            <Note tone={right_ ? "good" : "bad"} icon={right_ ? "correct" : "wrong"} title={right_ ? "Correct" : out ? "Out of lives" : "Not this one"}>
-              {(cur.concept || explanation) && (
-                <div className="small">
-                  {cur.concept && <b>{cur.concept.replace(/\.$/, "")}. </b>}
-                  {explanation}
-                </div>
-              )}
+          {verdict && (
+            <Note tone={right_ ? "good" : "bad"} icon={right_ ? "correct" : "wrong"} title={verdictTitle}>
+              {why && <div className="small">{why}</div>}
             </Note>
           )}
-          <RunStats solved={run.solved + (right_ ? 1 : 0)} rating={cur.rating} best={run.bestBefore} />
-          <button className="btn pr-coach" onClick={() => setCoachOpen(true)}>
-            <Icon name="coach" size={22} /> Ask the coach
-          </button>
-          {log.length > 0 && <RunTrail log={log} onOpen={setReviewing} />}
-          {verdict && cur.gameUrl && (
-            <a className="small muted run-link" href={cur.gameUrl} target="_blank" rel="noreferrer">
-              See the game this came from
-            </a>
-          )}
+          <RunStats solved={solvedNow} rating={cur.rating} best={run.bestBefore} />
+          {lookBack && <div className="run-back-row">{lookBack}</div>}
+          {log.length > 0 && <RunTrail log={log} onOpen={setReviewing} title="Look back and ask the coach" />}
+          {gameLink}
         </Panel>
-        <CoachSheet
-          open={coachOpen}
-          onClose={() => setCoachOpen(false)}
-          resetKey={cur.id}
-          greeting={verdict ? "Ask me why one position is better than the other." : "Not sure? Ask me what to compare. I'll help you look without giving the answer away, unless you ask for it."}
-          suggestions={verdict ? ["Why is that one better?", "What should I have noticed?"] : ["What should I compare first?", "Give me a hint", "Just tell me the answer"]}
-          getContext={() =>
-            positionCoachContext(
-              { left, right, forSide: cur.forSide, answer, picked: verdict?.picked, correct: verdict ? verdict.picked === verdict.answer : undefined, explanation },
-              undefined,
-              !verdict,
-            )
-          }
-        />
-        </>
       }
     />
   );

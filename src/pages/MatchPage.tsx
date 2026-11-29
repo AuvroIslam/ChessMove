@@ -1,10 +1,11 @@
 import "../styles/pages/runs.css";
 import "../styles/pages/arena.css";
-import { useCallback, useEffect, useState, type ReactNode, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useArena, type ArenaApi, type ArenaItem, type ArenaMode, type MatchInfo } from "../lib/arena";
 import { Note, Panel } from "../components/Workspace";
-import { Icon, IconBadge } from "../components/Icon";
+import { Icon, IconBadge, type IconName } from "../components/Icon";
+import { PhoneStatus, PlayPhone, useIsPhone } from "../components/PlayPhone";
 import { PuzzleBoard, solverSide, type PuzzlePhase } from "../components/PuzzleBoard";
 import { TurnChip } from "../components/TurnChip";
 import { PositionPick, type PickSide, type PickVerdict } from "../components/PositionPick";
@@ -80,6 +81,7 @@ function Playing({ arena, match }: { arena: ArenaApi; match: MatchInfo }) {
   useEffect(() => setBackSince(back ? Date.now() : null), [back]);
   const gone = backSince !== null && now - backSince > 5000;
   const locked = timeUp || arena.rejoining;
+  const phone = useIsPhone();
 
   // Keep showing an item until its animation is over, then move to the newest one.
   const [shown, setShown] = useState<ArenaItem | null>(null);
@@ -188,103 +190,117 @@ function Playing({ arena, match }: { arena: ArenaApi; match: MatchInfo }) {
   const allDone = Boolean(shownKey) && finished === shownKey && keyOf(item) === shownKey;
   const solverName = shown?.kind === "puzzle" && solverSide(shown.fen, shown.setup) === "black" ? "Black" : "White";
 
-  let note: ReactNode;
-  if (counting) {
-    note = (
-      <Note tone="neutral" icon="swords" title="Get ready">
-        <div className="small">{match.mode === "puzzle" ? "Find the best move in each puzzle. They start easy and get harder." : "Pick the better position each time. They start easy and get harder."}</div>
-      </Note>
-    );
-  } else if (timeUp) {
-    note = (
-      <Note tone="neutral" icon="flag" title="Time is up">
-        <div className="small">Counting the score…</div>
-      </Note>
-    );
-  } else if (gone) {
-    note = (
-      <Note tone="bad" icon="warning" title="This match can't go on">
-        <div className="small">The match server restarted and lost it. It won't count for your PLO.</div>
-      </Note>
-    );
-  } else if (arena.rejoining) {
-    note = (
-      <Note tone="bad" icon="warning" title="Connection lost">
-        <div className="small">Getting you back into the match. Your score is safe.</div>
-      </Note>
-    );
-  } else if (allDone) {
-    note = (
-      <Note tone="neutral" icon="flag" title="You did them all">
-        <div className="small">That was the last one. Now the clock decides, so hold on.</div>
-      </Note>
-    );
-  } else if (kind === "puzzle") {
-    note =
-      phase === "solved" ? (
-        <Note tone="good" icon="correct" title="Solved" />
-      ) : phase === "review" || phase === "failed" ? (
-        <Note tone="bad" icon="wrong" title="Not this one">
-          <div className="small">Here is the right move. The next puzzle comes right after.</div>
-        </Note>
-      ) : phase === "checking" ? (
-        <Note tone="neutral" icon="hint" title="Checking your move…" />
-      ) : (
-        <TurnNote title="Your move" sub={`Find the best move for ${solverName}.`} side={solverName === "Black" ? "black" : "white"} />
-      );
-  } else {
-    note = posVerdict ? (
-      posVerdict.picked === posVerdict.answer ? (
-        <Note tone="good" icon="correct" title="Correct" />
-      ) : (
-        <Note tone="bad" icon="wrong" title="Not this one">
-          <div className="small">The other position was better.</div>
-        </Note>
-      )
-    ) : (
-      <TurnNote
-        title="Your pick"
-        sub={`Tap the position that is better for ${shown?.kind === "position" && shown.forSide === "black" ? "Black" : "White"}.`}
-        side={shown?.kind === "position" && shown.forSide === "black" ? "black" : "white"}
-        noChip
-      />
-    );
+  // What the status line says. Nothing while you're simply solving: "White to move" already shows by
+  // the board (or in the question above the two boards), so it isn't repeated here.
+  let st: { tone: "good" | "bad" | "neutral"; icon: IconName; title: string; sub?: string } | null = null;
+  if (counting) st = { tone: "neutral", icon: "swords", title: "Get ready", sub: match.mode === "puzzle" ? "Find the best move in each puzzle. They start easy and get harder." : "Pick the better position each time. They start easy and get harder." };
+  else if (timeUp) st = { tone: "neutral", icon: "flag", title: "Time is up", sub: "Counting the score…" };
+  else if (gone) st = { tone: "bad", icon: "warning", title: "This match can't go on", sub: "The match server restarted and lost it. It won't count for your PLO." };
+  else if (arena.rejoining) st = { tone: "bad", icon: "warning", title: "Connection lost", sub: "Getting you back into the match. Your score is safe." };
+  else if (allDone) st = { tone: "neutral", icon: "flag", title: "You did them all", sub: "That was the last one. Now the clock decides." };
+  else if (kind === "puzzle") {
+    if (phase === "solved") st = { tone: "good", icon: "correct", title: "Solved" };
+    else if (phase === "review" || phase === "failed") st = { tone: "bad", icon: "wrong", title: "Not this one", sub: "Here is the right move. The next one comes right after." };
+    else if (phase === "checking") st = { tone: "neutral", icon: "hint", title: "Checking your move…" };
+  } else if (posVerdict) {
+    st = posVerdict.picked === posVerdict.answer ? { tone: "good", icon: "correct", title: "Correct" } : { tone: "bad", icon: "wrong", title: "Not this one", sub: "The other position was better." };
   }
+
+  const stage =
+    counting || !shown ? (
+      <div className={`mt-count ${kind === "position" ? "is-pick" : ""}`}>
+        {counting ? (
+          <>
+            <span className="mt-count-num">{countdown}</span>
+            <span className="mt-count-text">Starting in</span>
+          </>
+        ) : (
+          <span className="mt-count-text">{timeUp ? "Time is up" : "Loading the first one…"}</span>
+        )}
+      </div>
+    ) : shown.kind === "puzzle" ? (
+      <PuzzleBoard key={shownKey} fen={shown.fen} setup={shown.setup} onMove={onMove} onPhase={setPhase} onFinished={onFinished} disabled={locked} reviewStepMs={450} id="match-board" />
+    ) : (
+      <PositionPick key={shownKey} left={shown.left} right={shown.right} forSide={shown.forSide} disabled={locked} verdict={posVerdict} onPick={onPick} />
+    );
+  const resign = (
+    <button
+      className={`btn small ${confirm ? "danger" : "ghost"} mt-resign`}
+      disabled={counting || timeUp}
+      onClick={() => {
+        if (confirm) arena.resign();
+        else setConfirm(true);
+      }}
+    >
+      <Icon name="flag" size={16} /> {confirm ? "Tap again to resign" : "Resign"}
+    </button>
+  );
+  const answers =
+    log.length > 0 ? (
+      <div className="mt-log" aria-label={`Your answers: ${log.filter(Boolean).length} right, ${log.filter((x) => !x).length} wrong`}>
+        <span className="section-label">Your answers</span>
+        <div className="mt-log-dots">
+          {log.slice(-30).map((ok, i) => (
+            <span key={i} className={`mt-dot ${ok ? "ok" : "bad"}`} />
+          ))}
+        </div>
+      </div>
+    ) : (
+      <p className="small muted mt-rule">
+        {match.mode === "puzzle" ? "You both get the same puzzles." : "You both get the same positions."} Solve more than {match.opponent.name} before the clock runs out.
+      </p>
+    );
+  const scoreboard = <Scoreboard match={match} me={me} opp={opp} clock={clock} low={!counting && clock < 20000} counting={counting} />;
+
+  if (phone)
+    return (
+      <PlayPhone
+        kind={kind === "position" ? "pick" : undefined}
+        bar={scoreboard}
+        stage={stage}
+        status={
+          st ? (
+            <PhoneStatus tone={st.tone} icon={st.icon} title={st.title} sub={st.sub} />
+          ) : shown?.kind === "puzzle" ? (
+            <PhoneStatus tone="plain" lead={<TurnChip side={solverName === "Black" ? "black" : "white"} />} action={<MistakeCount n={me.mistakes} />} />
+          ) : (
+            <PhoneStatus tone="plain" action={<MistakeCount n={me.mistakes} />} />
+          )
+        }
+      >
+        <div className="pm-actions">
+          {shown && !counting && (
+            <span className="meta">
+              {shown.kind === "puzzle" ? "Puzzle" : "Position"} {shown.idx + 1}
+              {shown.kind === "puzzle" ? ` · Rated ${shown.rating}` : ""}
+            </span>
+          )}
+          <span className="grow" />
+          {resign}
+        </div>
+        {answers}
+      </PlayPhone>
+    );
 
   return (
     <div className={`play ${kind === "position" ? "is-pick" : ""}`}>
       <section className="play-stage">
-        {counting || !shown ? (
-          <div className={`mt-count ${kind === "position" ? "is-pick" : ""}`}>
-            {counting ? (
-              <>
-                <span className="mt-count-num">{countdown}</span>
-                <span className="mt-count-text">Starting in</span>
-              </>
-            ) : (
-              <span className="mt-count-text">{timeUp ? "Time is up" : "Loading the first one…"}</span>
-            )}
+        {stage}
+        {shown?.kind === "puzzle" && !counting && (
+          <div className="ws-controls play-ctl">
+            <TurnChip side={solverName === "Black" ? "black" : "white"} />
+            <span className="meta">Puzzle {shown.idx + 1}</span>
+            <span className="meta">Rated {shown.rating}</span>
+            <span className="grow" />
+            <MistakeCount n={me.mistakes} />
           </div>
-        ) : shown.kind === "puzzle" ? (
-          <>
-            <PuzzleBoard key={shownKey} fen={shown.fen} setup={shown.setup} onMove={onMove} onPhase={setPhase} onFinished={onFinished} disabled={locked} reviewStepMs={450} id="match-board" />
-            <div className="ws-controls play-ctl">
-              <TurnChip side={solverName === "Black" ? "black" : "white"} />
-              <span className="meta">Puzzle {shown.idx + 1}</span>
-              <span className="meta">Rated {shown.rating}</span>
-              <span className="grow" />
-              <MistakeCount n={me.mistakes} />
-            </div>
-          </>
-        ) : (
-          <PositionPick key={shownKey} left={shown.left} right={shown.right} forSide={shown.forSide} disabled={locked} verdict={posVerdict} onPick={onPick} />
         )}
       </section>
 
       <aside className="play-side">
         <Panel
           className="mt-panel"
-          head={<Scoreboard match={match} me={me} opp={opp} clock={clock} low={!counting && clock < 20000} counting={counting} />}
+          head={scoreboard}
           foot={
             <>
               {kind === "position" && shown && !counting && (
@@ -293,55 +309,19 @@ function Playing({ arena, match }: { arena: ArenaApi; match: MatchInfo }) {
                   <MistakeCount n={me.mistakes} />
                 </span>
               )}
-              <button
-                className={`btn small ${confirm ? "danger" : "ghost"} mt-resign`}
-                disabled={counting || timeUp}
-                onClick={() => {
-                  if (confirm) arena.resign();
-                  else setConfirm(true);
-                }}
-              >
-                <Icon name="flag" size={16} /> {confirm ? "Tap again to resign" : "Resign"}
-              </button>
+              {resign}
             </>
           }
         >
-          {note}
-          {log.length > 0 && (
-            <div className="mt-log" aria-label={`Your answers: ${log.filter(Boolean).length} right, ${log.filter((x) => !x).length} wrong`}>
-              <span className="section-label">Your answers</span>
-              <div className="mt-log-dots">
-                {log.slice(-30).map((ok, i) => (
-                  <span key={i} className={`mt-dot ${ok ? "ok" : "bad"}`} />
-                ))}
-              </div>
-            </div>
+          {st && (
+            <Note tone={st.tone} icon={st.icon} title={st.title}>
+              {st.sub && <div className="small">{st.sub}</div>}
+            </Note>
           )}
-          {log.length === 0 && (
-            <p className="small muted mt-rule">
-              {match.mode === "puzzle" ? "You both get the same puzzles." : "You both get the same positions."} Solve more than {match.opponent.name} before the clock runs out.
-            </p>
-          )}
+          {answers}
         </Panel>
       </aside>
     </div>
-  );
-}
-
-// noChip: position items already show the side as a chip in the question above the boards
-function TurnNote({ title, sub, side, chipText, noChip }: { title: string; sub: string; side: "white" | "black"; chipText?: string; noChip?: boolean }) {
-  return (
-    <Note
-      tone="good"
-      icon="hand"
-      title={
-        <>
-          {title} {!noChip && <TurnChip side={side} size="sm" text={chipText ?? `You are ${side === "white" ? "White" : "Black"}`} />}
-        </>
-      }
-    >
-      <div className="small">{sub}</div>
-    </Note>
   );
 }
 
