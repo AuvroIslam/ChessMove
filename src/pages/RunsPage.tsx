@@ -41,18 +41,6 @@ export function useRunBests(): Record<RunType, number> {
   return { puzzle: getLocalRunBest("puzzle"), position: getLocalRunBest("position") };
 }
 
-/** Three hearts and "3 lives, not rated". */
-export function Lives() {
-  return (
-    <span className="run-lives" aria-label="3 lives, not rated">
-      <Icon name="heart" size={15} />
-      <Icon name="heart" size={15} />
-      <Icon name="heart" size={15} />
-      <span>3 lives, not rated</span>
-    </span>
-  );
-}
-
 export function RunsPage() {
   const bests = useRunBests();
   return (
@@ -69,7 +57,6 @@ export function RunsPage() {
           <Link to={RUN_INFO.puzzle.to} className="run-card brand puzzle press">
             <h2>{RUN_INFO.puzzle.title}</h2>
             <p>{RUN_INFO.puzzle.long}</p>
-            <Lives />
             <span className="run-best">
               <b>
                 <CountUp value={bests.puzzle} />
@@ -87,7 +74,6 @@ export function RunsPage() {
           <Link to={RUN_INFO.position.to} className="run-card position press">
             <h2>{RUN_INFO.position.title}</h2>
             <p>{RUN_INFO.position.long}</p>
-            <Lives />
             <span className="run-best">
               <b>
                 <CountUp value={bests.position} />
