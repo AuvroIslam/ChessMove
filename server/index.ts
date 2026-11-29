@@ -29,11 +29,16 @@ const app = express();
 app.use(express.json({ limit: "200kb" }));
 
 // When the site is hosted elsewhere (e.g. Vercel), allow it to call /api from the browser.
-// ALLOWED_ORIGINS is a comma-separated list, e.g. https://chessmove.vercel.app
-const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? "")
-  .split(",")
-  .map((s) => s.trim().replace(/\/+$/, ""))
-  .filter(Boolean);
+// The site's own domains are always allowed; ALLOWED_ORIGINS (comma-separated) adds more,
+// e.g. https://chessmove-iota.vercel.app
+const SITE_ORIGINS = ["https://peakchess.tech", "https://www.peakchess.tech"];
+const allowedOrigins = [
+  ...SITE_ORIGINS,
+  ...(process.env.ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((s) => s.trim().replace(/\/+$/, ""))
+    .filter(Boolean),
+];
 app.use((req, res, next) => {
   const origin = req.headers.origin;
   if (origin && allowedOrigins.includes(origin)) {

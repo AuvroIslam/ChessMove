@@ -4,11 +4,71 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#211f1c" />
-    <title>PeakChess</title>
+    <!-- The home page's tags. src/lib/seo.ts swaps them for each page once the app runs. -->
+    <title>PeakChess: Ranked Chess Puzzles, Battles and Lessons</title>
+    <meta name="description" content="PeakChess is a free chess puzzle arena. Solve rated puzzles, battle players one on one, climb the leaderboard, and learn openings, middlegames and endgames with an AI coach." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://peakchess.tech/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- link previews (WhatsApp, Discord, X, Facebook, ...) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PeakChess" />
+    <meta property="og:title" content="PeakChess: Ranked Chess Puzzles, Battles and Lessons" />
+    <meta property="og:description" content="Puzzle. Rank. Learn. Reach your peak. Ranked chess puzzles, one-on-one battles and lessons with an AI coach. Free." />
+    <meta property="og:url" content="https://peakchess.tech/" />
+    <meta property="og:image" content="https://peakchess.tech/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PeakChess. Puzzle. Rank. Learn. Reach your peak." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PeakChess: Ranked Chess Puzzles, Battles and Lessons" />
+    <meta name="twitter:description" content="Puzzle. Rank. Learn. Reach your peak. Ranked chess puzzles, one-on-one battles and lessons with an AI coach. Free." />
+    <meta name="twitter:image" content="https://peakchess.tech/og.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://peakchess.tech/#website",
+            "name": "PeakChess",
+            "alternateName": ["Peak Chess", "peakchess.tech"],
+            "url": "https://peakchess.tech/",
+            "description": "Puzzle. Rank. Learn. Reach your peak."
+          },
+          {
+            "@type": "WebApplication",
+            "name": "PeakChess",
+            "url": "https://peakchess.tech/",
+            "applicationCategory": "GameApplication",
+            "genre": "Chess",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "image": "https://peakchess.tech/og.png",
+            "description": "Ranked chess puzzles, one-on-one puzzle and position battles, puzzle runs, a leaderboard, and chess lessons (openings, middlegames, endgames) with an AI coach.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>PeakChess: Puzzle. Rank. Learn. Reach your peak.</h1>
+      <p>Ranked chess puzzles, one-on-one puzzle and position battles, puzzle runs, a leaderboard, and chess lessons with an AI coach. Free. Turn on JavaScript to play.</p>
+      <ul>
+        <li><a href="/arena">Ranked puzzle battles</a></li>
+        <li><a href="/runs">Puzzle runs</a></li>
+        <li><a href="/leaderboard">Leaderboard</a></li>
+        <li><a href="/learn">Learn chess: openings, middlegames and endgames</a></li>
+      </ul>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

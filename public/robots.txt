@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /profile/
+Disallow: /history/
+Disallow: /arena/match
+
+Sitemap: https://peakchess.tech/sitemap.xml

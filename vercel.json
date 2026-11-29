@@ -4,5 +4,8 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/(.*)", "has": [{ "type": "host", "value": "www.peakchess.tech" }], "destination": "https://peakchess.tech/$1", "permanent": true }
+  ],
   "rewrites": [{ "source": "/((?!data/|engine/|assets/).*)", "destination": "/index.html" }]
 }

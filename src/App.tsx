@@ -26,6 +26,7 @@ import { ReviewPage } from "./pages/ReviewPage";
 import { AnalysisPage } from "./pages/AnalysisPage";
 import { FreePracticePage } from "./pages/FreePracticePage";
 import { HistoryPage } from "./pages/HistoryPage";
+import { RouteMeta } from "./lib/seo";
 
 interface NavItem {
   to: string;
@@ -63,6 +64,7 @@ export function App() {
 
   return (
     <div className="app">
+      <RouteMeta />
       <header className="topbar">
         <NavLink to="/" className="logo" aria-label="PeakChess home">
           <span className="logo-mark">
