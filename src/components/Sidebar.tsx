@@ -52,7 +52,7 @@ export function Sidebar({ items }: { items: NavItem[] }) {
       </Link>
 
       <nav className="side-nav" ref={listRef}>
-        {pill && <span className="side-pill" style={{ transform: `translateY(${pill.top}px)`, height: pill.height }} aria-hidden />}
+        {pill && <span className="side-glide" style={{ transform: `translateY(${pill.top}px)`, height: pill.height }} aria-hidden />}
         {items.map((n) => (
           <NavLink key={n.to} to={n.to} className={`side-link ${isActive(n, pathname) ? "active" : ""}`} title={n.label} end={n.to === "/"}>
             <Icon name={n.icon} size={21} />

@@ -369,17 +369,18 @@
   .home-hero-meta {
     display: none;
   }
+  /* the art peeks in from the right edge, clear of the words and the mode switch */
   .hero-board {
-    right: -86px;
-    top: 74px;
+    right: -118px;
+    top: 64px;
   }
   .hero-pair.back {
-    right: -110px;
-    top: 30px;
+    right: -136px;
+    top: 24px;
   }
   .hero-pair.front {
-    right: -60px;
-    top: 130px;
+    right: -104px;
+    top: 128px;
   }
   /* numbers: a row you swipe */
   .home-main .widgets {

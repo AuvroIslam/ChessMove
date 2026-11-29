@@ -53,7 +53,7 @@
   gap: 4px;
 }
 /* the highlight under the current page: it slides from item to item */
-.side-pill {
+.side-glide {
   position: absolute;
   left: 0;
   right: 0;
@@ -764,7 +764,7 @@
   }
   .art-board,
   .seg-thumb,
-  .side-pill {
+  .side-glide {
     transition: none !important;
   }
 }
