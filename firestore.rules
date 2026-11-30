@@ -35,6 +35,30 @@ service cloud.firestore {
         && validRunScore(b.puzzle) && validRunScore(b.position);
     }
 
+    // A Chess.com or Lichess username: what both sites allow.
+    function validSiteName(v) {
+      return v is string && v.matches('^[A-Za-z0-9_-]{2,30}$');
+    }
+
+    function validLinked(l) {
+      return l is map && l.keys().hasOnly(['chesscom', 'lichess'])
+        && (!('chesscom' in l) || validSiteName(l.chesscom))
+        && (!('lichess' in l) || validSiteName(l.lichess));
+    }
+
+    // The /settings choices (src/lib/settings.ts), each one checked when present.
+    function validSettings(s) {
+      return s is map
+        && s.keys().hasOnly(['board', 'coordinates', 'moveDots', 'lastMove', 'animation', 'volume', 'motion'])
+        && s.get('board', 'green') in ['green', 'brown', 'blue', 'slate', 'purple']
+        && s.get('coordinates', true) is bool
+        && s.get('moveDots', true) is bool
+        && s.get('lastMove', true) is bool
+        && s.get('animation', 'normal') in ['normal', 'fast', 'off']
+        && s.get('volume', 0.8) is number && s.get('volume', 0.8) >= 0 && s.get('volume', 0.8) <= 1
+        && s.get('motion', 'full') in ['full', 'reduced'];
+    }
+
     // updatedAt is either left alone or set to the server time (serverTimestamp()).
     function validUpdatedAt() {
       return request.resource.data.updatedAt == resource.data.updatedAt
@@ -116,6 +140,18 @@ service cloud.firestore {
         && (!('left' in request.resource.data) || request.resource.data.left.size() <= 100)
         && (!('right' in request.resource.data) || request.resource.data.right.size() <= 100);
       allow update: if false;
+    }
+
+    // Your preferences (src/lib/cloudPrefs.ts), so they follow your account to any device: the
+    // Chess.com / Lichess usernames you linked and the board, sound and motion settings from
+    // /settings. Private: only you can read it, and only a real (not guest) account can save it.
+    match /users/{uid}/private/prefs {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && !isAnonymous()
+        && request.resource.data.keys().hasOnly(['linked', 'settings', 'updatedAt'])
+        && validLinked(request.resource.data.linked)
+        && validSettings(request.resource.data.settings)
+        && request.resource.data.updatedAt == request.time;
     }
 
     // Everything else, including matchMeta/* (server-only: bot flag, anti-farming and timing

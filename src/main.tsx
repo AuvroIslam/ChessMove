@@ -7,6 +7,10 @@ import "./styles/fluid.css";
 import { AuthProvider } from "./lib/auth";
 import { ArenaProvider } from "./lib/arena";
 import { App } from "./App";
+import { startCloudPrefs } from "./lib/cloudPrefs";
+
+// linked accounts and /settings follow a signed-in player to every device
+startCloudPrefs();
 
 // Auth first (everyone gets a uid, guests too), then the arena connection, which needs the ID token.
 createRoot(document.getElementById("root")!).render(

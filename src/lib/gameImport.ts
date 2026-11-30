@@ -176,7 +176,8 @@ async function fromLichess(name: string): Promise<ImportedGame[]> {
 /* ------------------------------------------------------------------ linked accounts
    The player's own usernames (Settings > Linked accounts, or "Get my games" on /review). Their
    games show up on /review straight away. Only public games are read: no password, no sign-in.
-   Kept on this device ("chessmove.linked"). */
+   Kept on this device ("chessmove.linked") and, for signed-in players, on the account too
+   (lib/cloudPrefs.ts). */
 
 export type Linked = Partial<Record<GameSite, string>>;
 const LINKED_KEY = "chessmove.linked";
@@ -210,6 +211,25 @@ export function setLinked(site: GameSite, username: string | null) {
     /* storage off: kept for this visit */
   }
   subs.forEach((cb) => cb());
+}
+
+/** Replaces every link at once (the account's links, from lib/cloudPrefs.ts). */
+export function replaceLinked(l: Linked) {
+  const ok = (v?: string) => (v && /^[A-Za-z0-9_-]{2,30}$/.test(v) ? v : undefined);
+  linked = { chesscom: ok(l.chesscom), lichess: ok(l.lichess) };
+  try {
+    localStorage.setItem(LINKED_KEY, JSON.stringify(linked));
+  } catch {
+    /* storage off */
+  }
+  subs.forEach((cb) => cb());
+}
+
+export function subscribeLinked(cb: () => void) {
+  subs.add(cb);
+  return () => {
+    subs.delete(cb);
+  };
 }
 
 export function useLinked(): Linked {

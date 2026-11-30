@@ -14,7 +14,8 @@
     "verify-content": "tsx scripts/verify-content.ts",
     "test:glicko": "tsx scripts/test-glicko.ts",
     "test:arena": "firebase emulators:exec --only auth,firestore --project demo-chessmove \"tsx scripts/test-arena.ts\"",
-    "test:arena:live": "tsx scripts/test-arena.ts --live"
+    "test:arena:live": "tsx scripts/test-arena.ts --live",
+    "test:prefs": "firebase emulators:exec --only auth,firestore --project demo-chessmove \"tsx scripts/test-prefs-rules.ts\""
   },
   "type": "module",
   "devDependencies": {

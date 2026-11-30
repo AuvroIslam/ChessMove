@@ -1,5 +1,6 @@
 // Player preferences from /settings: board look, sound and motion. Kept on this device
-// (localStorage "chessmove.settings"); every board and the sound effects read them live.
+// (localStorage "chessmove.settings") and, for signed-in players, on the account too
+// (lib/cloudPrefs.ts). Every board and the sound effects read them live.
 // Linked Chess.com / Lichess usernames live in lib/gameImport.ts.
 import { useSyncExternalStore } from "react";
 
@@ -40,13 +41,20 @@ const DEFAULTS: Settings = {
 
 const KEY = "chessmove.settings";
 
+/** Settings from storage or the account, with anything unknown or out of range put back to the default. */
+export function cleanSettings(raw: Partial<Settings> | null | undefined): Settings {
+  const s = { ...DEFAULTS, ...(raw ?? {}) };
+  if (!(s.board in BOARD_THEMES)) s.board = DEFAULTS.board;
+  if (!["normal", "fast", "off"].includes(s.animation)) s.animation = DEFAULTS.animation;
+  if (!["full", "reduced"].includes(s.motion)) s.motion = DEFAULTS.motion;
+  for (const k of ["coordinates", "moveDots", "lastMove"] as const) if (typeof s[k] !== "boolean") s[k] = DEFAULTS[k];
+  s.volume = Math.min(1, Math.max(0, Number(s.volume) || 0));
+  return { board: s.board, coordinates: s.coordinates, moveDots: s.moveDots, lastMove: s.lastMove, animation: s.animation, volume: s.volume, motion: s.motion };
+}
+
 function load(): Settings {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Settings>;
-    const s = { ...DEFAULTS, ...raw };
-    if (!(s.board in BOARD_THEMES)) s.board = DEFAULTS.board;
-    s.volume = Math.min(1, Math.max(0, Number(s.volume) || 0));
-    return s;
+    return cleanSettings(JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Settings>);
   } catch {
     return { ...DEFAULTS };
   }
@@ -80,12 +88,18 @@ export function resetSettings() {
   updateSettings({ ...DEFAULTS });
 }
 
-function subscribe(cb: () => void) {
+/** Takes the settings saved on the account (lib/cloudPrefs.ts). */
+export function replaceSettings(raw: Partial<Settings>) {
+  updateSettings(cleanSettings(raw));
+}
+
+export function subscribeSettings(cb: () => void) {
   subs.add(cb);
   return () => {
     subs.delete(cb);
   };
 }
+const subscribe = subscribeSettings;
 
 export function useSettings(): Settings {
   return useSyncExternalStore(subscribe, getSettings, () => DEFAULTS);
