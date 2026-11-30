@@ -32,6 +32,24 @@ png(icon, 180, "apple-touch-icon.png");
 png(icon, 192, "icon-192.png");
 png(icon, 512, "icon-512.png");
 
+// /favicon.ico: search engines and old browsers ask for it by name. Google wants a multiple of
+// 48px, so it is one 48px PNG in an ICO wrapper (the format allows PNG data inside).
+{
+  const data = new Resvg(icon, { fitTo: { mode: "width", value: 48 } }).render().asPng();
+  const head = Buffer.alloc(22);
+  head.writeUInt16LE(0, 0); // reserved
+  head.writeUInt16LE(1, 2); // type: icon
+  head.writeUInt16LE(1, 4); // one image
+  head.writeUInt8(48, 6); // width
+  head.writeUInt8(48, 7); // height
+  head.writeUInt16LE(1, 10); // colour planes
+  head.writeUInt16LE(32, 12); // bits per pixel
+  head.writeUInt32LE(data.length, 14);
+  head.writeUInt32LE(22, 18); // the image starts right after this header
+  writeFileSync(pub("favicon.ico"), Buffer.concat([head, data]));
+  console.log("favicon.ico: 48px");
+}
+
 // link preview card, 1200 x 630
 const squares: string[] = [];
 for (let r = 0; r < 8; r++)
