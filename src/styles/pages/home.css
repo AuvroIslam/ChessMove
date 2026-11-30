@@ -314,6 +314,7 @@
   .home-grid {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 14px;
   }
   .home-main,
@@ -344,16 +345,29 @@
   .greet p {
     font-size: 13.5px;
   }
+  /* the art sits whole in the top-right corner, beside the title */
   .home-hero {
-    grid-template-columns: minmax(0, 1fr) 104px;
+    display: block;
+    position: relative;
     min-height: 0;
-    padding: 20px 0 20px 18px;
+    padding: 20px 18px;
+  }
+  .home-hero-art {
+    position: absolute;
+    top: 18px;
+    right: 16px;
+    width: 112px;
+    height: 112px;
   }
   .home-hero-art > .art-board {
-    width: 190px !important;
-    height: 190px !important;
+    width: 104px !important;
+    height: 104px !important;
   }
   .home-hero-title {
+    display: flex;
+    align-items: center;
+    max-width: calc(100% - 124px);
+    min-height: 112px;
     font-size: 27px;
   }
   .home-hero-lead {
@@ -369,18 +383,29 @@
   .home-hero-meta {
     display: none;
   }
-  /* the art peeks in from the right edge, clear of the words and the mode switch */
   .hero-board {
-    right: -118px;
-    top: 64px;
+    right: 4px;
+    top: 4px;
+  }
+  .home-hero-art > .hero-pair {
+    width: 80px !important;
+    height: 80px !important;
   }
   .hero-pair.back {
-    right: -136px;
-    top: 24px;
+    right: 0;
+    top: 0;
   }
   .hero-pair.front {
-    right: -104px;
-    top: 128px;
+    right: 30px;
+    top: 30px;
+  }
+  .home-hero-art .pair-tag {
+    left: 5px;
+    top: 5px;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    font-size: 14px;
   }
   /* numbers: a row you swipe */
   .home-main .widgets {
@@ -390,6 +415,7 @@
     padding: 0 14px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: 14px;
     scrollbar-width: none;
   }
   .home-main .widgets::-webkit-scrollbar {
@@ -456,7 +482,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
-.run-card {
+.runhub-card {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -470,33 +496,33 @@
   overflow: hidden;
   isolation: isolate;
 }
-.run-card.brand {
+.runhub-card.brand {
   background: radial-gradient(120% 140% at 0% 0%, #26451e 0%, var(--brand) 55%, #172b13 100%);
   color: var(--brand-text);
 }
-.run-card.brand.press:hover {
+.runhub-card.brand.press:hover {
   background-color: transparent;
   box-shadow: inset 0 0 0 1px rgba(167, 199, 140, 0.25);
 }
 /* words on the left, the art on the right, cut off by the card's edges */
-.run-card > :not(.run-stage) {
+.runhub-card > :not(.run-stage) {
   position: relative;
   z-index: 1;
 }
-.run-card h2 {
+.runhub-card h2 {
   margin: 0;
   font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
-.run-card p {
+.runhub-card p {
   margin: 8px 0 0;
   max-width: 24ch;
   color: var(--pencil);
   font-size: 14.5px;
   line-height: 1.45;
 }
-.run-card.brand p {
+.runhub-card.brand p {
   color: var(--brand-muted);
 }
 .run-best {
@@ -528,30 +554,30 @@
 .run-stage > * {
   position: absolute;
 }
-.run-card .run-go {
+.runhub-card .run-go {
   margin-top: auto;
 }
-.run-card.puzzle .art-board {
+.runhub-card.puzzle .art-board {
   right: -70px;
   bottom: -60px;
 }
-.run-card.puzzle:hover .art-board {
+.runhub-card.puzzle:hover .art-board {
   transform: rotate(-3deg) translateY(-12px);
 }
-.run-card.position .art-board.back {
+.runhub-card.position .art-board.back {
   right: -70px;
   top: 40px;
   opacity: 0.85;
 }
-.run-card.position .art-board.front {
+.runhub-card.position .art-board.front {
   right: 40px;
   bottom: -96px;
 }
-.run-card.position:hover .art-board.back {
+.runhub-card.position:hover .art-board.back {
   transform: rotate(20deg) translate(12px, -10px);
   opacity: 1;
 }
-.run-card.position:hover .art-board.front {
+.runhub-card.position:hover .art-board.front {
   transform: rotate(-13deg) translate(-12px, -12px);
 }
 .run-note {
@@ -576,29 +602,29 @@
     grid-template-columns: 1fr;
     gap: 12px;
   }
-  .run-card {
+  .runhub-card {
     min-height: 320px;
     padding: 20px;
   }
-  .run-card h2 {
+  .runhub-card h2 {
     font-size: 24px;
   }
-  .run-card p {
+  .runhub-card p {
     max-width: 19ch;
     font-size: 14px;
   }
   .run-best b {
     font-size: 38px;
   }
-  .run-card.puzzle .art-board {
+  .runhub-card.puzzle .art-board {
     right: -150px;
     bottom: -40px;
   }
-  .run-card.position .art-board.back {
+  .runhub-card.position .art-board.back {
     right: -130px;
     top: 30px;
   }
-  .run-card.position .art-board.front {
+  .runhub-card.position .art-board.front {
     right: -40px;
     bottom: -100px;
   }
@@ -630,8 +656,8 @@
 }
 @media (max-width: 900px) {
   .run-stage > .run-pic {
-    right: -20px;
+    right: 8px;
     bottom: 80px;
-    width: 58%;
+    width: 52%;
   }
 }

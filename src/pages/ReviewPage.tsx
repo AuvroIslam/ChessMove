@@ -1,6 +1,7 @@
+import "../styles/pages/home.css";
 import "../styles/pages/play-review.css";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Chess, type Square } from "chess.js";
 import type { Arrow } from "react-chessboard";
 import { ARROW, Board } from "../components/Board";
@@ -9,6 +10,9 @@ import { ClassBadge, MoveList, NavButtons } from "../components/MoveList";
 import { Markdown } from "../components/Panels";
 import { CoachSheet, Note, Panel, PanelHead, Workspace } from "../components/Workspace";
 import { Icon } from "../components/Icon";
+import { ArtBoard, Mascot, Seg } from "../components/Fluid";
+import { GameRows, reviewLabel } from "../components/ImportedGames";
+import { checkPlayer, fetchLinkedGames, getLinked, ImportError, linkedSites, setLinked, SITE_LABEL, useLinked, type GameSite, type ImportedGame, type Linked } from "../lib/gameImport";
 import type { CoachAsk } from "../components/CoachChat";
 import type { CoachContext } from "../lib/coach";
 import { useArrowKeys, useEngine } from "../lib/hooks";
@@ -28,6 +32,7 @@ import {
 import { bookMoves } from "../lib/explorer";
 import { complete } from "../lib/progress";
 import { playMoveSound, sounds } from "../lib/sound";
+import { AuthButtons } from "../components/AuthButtons";
 
 const SAMPLE_PGN = `[Event "Paris Opera (sample game)"]
 [White "Paul Morphy"]
@@ -59,28 +64,105 @@ interface Review {
   moves: ReviewedMove[];
   scores: Score[]; // per position, index 0 = start
   accuracy: { w: number; b: number };
+  /** the side of the player whose game this is, when known (imported games, games played here) */
+  mySide?: "w" | "b";
 }
 
 const IS_ERROR = (c: MoveClass) => c === "inaccuracy" || c === "mistake" || c === "blunder";
 
+// the hero's picture: Morphy's Opera game one move before the queen sacrifice
+const HERO_FEN = "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16";
+
+interface Pending {
+  pgn: string;
+  side?: "w" | "b";
+  /** what's being reviewed, for the progress line: "your game vs Magnus" */
+  label: string;
+}
+
 export function ReviewPage() {
   const location = useLocation();
-  const incoming = (location.state as { pgn?: string } | null)?.pgn;
+  // a game sent here from elsewhere (a finished game on /play, a linked game on the profile)
+  const sent = location.state as { pgn?: string; side?: "w" | "b"; label?: string } | null;
+  const incoming = sent?.pgn;
+  const linked = useLinked();
+  const sites = linkedSites(linked);
+  // start on a linked site (Chess.com first), with its username filled in
+  const [site, setSite] = useState<GameSite>(() => (getLinked().lichess && !getLinked().chesscom ? "lichess" : "chesscom"));
+  const [user, setUser] = useState(() => getLinked()[getLinked().lichess && !getLinked().chesscom ? "lichess" : "chesscom"] ?? "");
+  const [games, setGames] = useState<ImportedGame[] | null>(null);
+  const [fetching, setFetching] = useState(false);
+  const [fetchError, setFetchError] = useState("");
+  const [showPaste, setShowPaste] = useState(!!incoming);
   const [pgn, setPgn] = useState(incoming ?? "");
   const [depth, setDepth] = useState(12);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [review, setReview] = useState<Review | null>(null);
   const [checkProgress, setCheckProgress] = useState("");
+  const [pending, setPending] = useState<Pending | null>(incoming ? { pgn: incoming, side: sent?.side, label: sent?.label ?? "your game" } : null);
+  const [reviewing, setReviewing] = useState("");
   const engine = useEngine();
   const runId = useRef(0);
+  const fetchId = useRef(0);
+  const pageRef = useRef<HTMLDivElement>(null);
 
+  // a game picked before the engine had loaded starts as soon as it has
   useEffect(() => {
-    if (incoming && engine && !review && progress === null) void analyze(incoming);
+    if (!engine || !pending || progress !== null || review) return;
+    setPending(null);
+    void analyze(pending.pgn, pending.side, pending.label);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [engine]);
+  }, [engine, pending]);
 
-  async function analyze(text = pgn) {
+  // linked accounts: their games come in as soon as the page opens
+  useEffect(() => {
+    if (linkedSites(getLinked()).length && !incoming) void loadLinked(getLinked());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function loadLinked(l: Linked) {
+    const id = ++fetchId.current;
+    setFetching(true);
+    setFetchError("");
+    const { games: list, errors } = await fetchLinkedGames(l);
+    if (id !== fetchId.current) return;
+    setGames(list);
+    setFetchError(errors.length ? errors.join(" ") : list.length ? "" : "No finished games found on your linked accounts yet.");
+    setFetching(false);
+  }
+
+  /** "Get my games": check the name, link it (this device), then load every linked account */
+  async function getMyGames() {
+    const id = ++fetchId.current;
+    setFetching(true);
+    setFetchError("");
+    try {
+      const name = await checkPlayer(site, user);
+      if (id !== fetchId.current) return;
+      setLinked(site, name);
+      setUser(name);
+      await loadLinked(getLinked());
+    } catch (e) {
+      if (id !== fetchId.current) return;
+      setFetchError(e instanceof ImportError ? e.message : `Something went wrong getting the games (${String(e)}). Try again.`);
+      setFetching(false);
+    }
+  }
+
+  function start(p: Pending) {
+    setError("");
+    // the progress shows in the card at the top
+    pageRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    if (engine) void analyze(p.pgn, p.side, p.label);
+    else setPending(p);
+  }
+
+  function pickGame(g: ImportedGame) {
+    start({ pgn: g.pgn, side: g.mySide, label: reviewLabel(g) });
+  }
+
+  async function analyze(text: string, side?: "w" | "b", label = "your game") {
     if (!engine) return;
     setError("");
     const g = new Chess();
@@ -100,6 +182,7 @@ export function ReviewPage() {
     const fens = [startFen, ...verbose.map((m) => m.after)];
     const my = ++runId.current;
     setReview(null);
+    setReviewing(label);
     setCheckProgress("");
     setProgress(0);
     const results: Analysis[] = [];
@@ -128,7 +211,7 @@ export function ReviewPage() {
         setCheckProgress(`Double-checking the critical moments… ${++done}/${flagged.size}`);
       }
     } catch (e) {
-      if (!(e instanceof CancelledError)) setError(`The engine stopped before it finished (${String(e)}). Press Analyze game to try again.`);
+      if (!(e instanceof CancelledError)) setError(`The engine stopped before it finished (${String(e)}). Try again.`);
       if (my === runId.current) {
         setProgress(null);
         setCheckProgress("");
@@ -163,7 +246,8 @@ export function ReviewPage() {
       const own = moves.filter((m) => m.color === c);
       return own.length ? own.reduce((s, m) => s + moveAccuracy(m.loss), 0) / own.length : 0;
     };
-    setReview({ headers, startFen, moves, scores, accuracy: { w: acc("w"), b: acc("b") } });
+    const mySide = side ?? (headers.Black === "You" ? "b" : headers.White === "You" ? "w" : undefined);
+    setReview({ headers, startFen, moves, scores, accuracy: { w: acc("w"), b: acc("b") }, mySide });
     setProgress(null);
     complete("review:first", 25);
     sounds.success();
@@ -171,60 +255,158 @@ export function ReviewPage() {
 
   if (review) return <ReviewView review={review} onBack={() => setReview(null)} />;
 
-  const busy = progress !== null;
+  const busy = progress !== null || pending !== null;
   const pct = Math.round((progress ?? 0) * 100);
+  const list = games ?? [];
+  const isLinked = !!linked[site] && linked[site]!.toLowerCase() === user.trim().toLowerCase();
 
   return (
-    <div className="page rv-input-page">
-      <div className="page-inner">
-      <header className="page-head">
-        <div>
-          <h1>Game review</h1>
-          <p>Paste a finished game (PGN from chess.com, Lichess or any app). The engine finds the mistakes and lets you retry them.</p>
+    <div className="page rv-input-page" ref={pageRef}>
+      <div className="rv-hub rise">
+        <div className="hub-head">
+          <Mascot size={52} />
+          <div>
+            <h1>Game review</h1>
+            <p>Bring in your games and the engine goes through every move with you.</p>
+          </div>
+          <AuthButtons />
         </div>
-      </header>
-      <div className="card rv-input">
-        <textarea
-          className="rv-pgn"
-          value={pgn}
-          onChange={(e) => setPgn(e.target.value)}
-          placeholder={'Paste PGN here, e.g.\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 ...'}
-          spellCheck={false}
-          disabled={busy}
-          aria-label="Game in PGN format"
-        />
-        {error && (
-          <Note tone="bad" icon="warning" title="Couldn't analyze this game">
+
+        <section className="fcard brand rv-hero">
+          <div className="rv-hero-text">
+            <h2 className="rv-hero-title">Review your games, free</h2>
+            <p className="rv-hero-lead">Stockfish marks every move from best to blunder, then lets you retry your mistakes. No limits.</p>
+            {busy ? (
+              <div className="rv-busy" role="status">
+                <b>{progress === null ? "Loading the engine…" : `Reviewing ${reviewing}`}</b>
+                <div className="rv-progress-bar">
+                  <span style={{ width: `${pct}%` }} />
+                </div>
+                <span>{checkProgress || `Checking every move… ${pct}%`}</span>
+              </div>
+            ) : (
+              <>
+                <Seg
+                  value={site}
+                  label="Where you play"
+                  className="rv-sites"
+                  options={[
+                    { value: "chesscom", label: "Chess.com" },
+                    { value: "lichess", label: "Lichess" },
+                  ]}
+                  onPick={(s) => {
+                    setSite(s);
+                    setUser(linked[s] ?? "");
+                    setFetchError("");
+                  }}
+                />
+                <form
+                  className="rv-find"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (isLinked) void loadLinked(linked);
+                    else void getMyGames();
+                  }}
+                >
+                  <input
+                    className="input rv-user"
+                    value={user}
+                    onChange={(e) => setUser(e.target.value)}
+                    placeholder={`Your ${SITE_LABEL[site]} username`}
+                    aria-label={`Your ${SITE_LABEL[site]} username`}
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    maxLength={30}
+                  />
+                  <button className="btn primary big rv-get" disabled={!user.trim() || fetching}>
+                    {fetching ? "Finding games…" : isLinked ? "Refresh" : "Get my games"}
+                  </button>
+                </form>
+                <div className="rv-hero-foot">
+                  <button type="button" className="rv-paste-link" onClick={() => setShowPaste((v) => !v)} aria-expanded={showPaste}>
+                    Or paste a PGN
+                  </button>
+                  <label className="rv-depth" title="Deeper is more accurate but slower">
+                    <Icon name="settings" size={15} />
+                    <select className="select" value={depth} onChange={(e) => setDepth(Number(e.target.value))} aria-label="Analysis depth">
+                      <option value={10}>Fast</option>
+                      <option value={12}>Normal</option>
+                      <option value={15}>Deep</option>
+                    </select>
+                  </label>
+                </div>
+              </>
+            )}
+          </div>
+          <div className="rv-hero-art" aria-hidden="true">
+            <ArtBoard fen={HERO_FEN} size={270} tilt={7} arrows={[{ from: "b3", to: "b8" }]} marks={["e8"]} drawn className="rv-hero-board">
+              <span className="rv-hero-tag">!!</span>
+            </ArtBoard>
+          </div>
+        </section>
+
+        {fetchError && (
+          <Note tone="bad" icon="warning" title="Couldn't get the games">
+            <span className="small">{fetchError}</span>
+          </Note>
+        )}
+        {error && !showPaste && (
+          <Note tone="bad" icon="warning" title="Couldn't review this game">
             <span className="small">{error}</span>
           </Note>
         )}
-        {busy ? (
-          <div className="rv-progress" role="status">
-            <div className="rv-progress-bar">
-              <span style={{ width: `${pct}%` }} />
+
+        {showPaste && (
+          <section className="fcard rv-paste">
+            <div className="fhead">
+              <h2 className="fcard-title">Paste a game</h2>
+              <span className="muted small">PGN from any app</span>
             </div>
-            <span className="muted small">{checkProgress || `Checking every move… ${pct}%`}</span>
-          </div>
-        ) : (
-          <div className="rv-input-actions">
-            <button className="btn primary big" onClick={() => analyze()} disabled={!pgn.trim() || !engine}>
-              <Icon name="review" /> {engine ? "Analyze game" : "Loading engine…"}
-            </button>
-            <button className="btn ghost" onClick={() => setPgn(SAMPLE_PGN)}>
-              <Icon name="openings" size={16} /> Load a sample game
-            </button>
-            <span className="grow" />
-            <label className="rv-depth muted small" title="Deeper is more accurate but slower">
-              <Icon name="settings" size={15} />
-              <select className="select" value={depth} onChange={(e) => setDepth(Number(e.target.value))} aria-label="Analysis depth">
-                <option value={10}>Fast</option>
-                <option value={12}>Normal</option>
-                <option value={15}>Deep</option>
-              </select>
-            </label>
-          </div>
+            <textarea
+              className="rv-pgn"
+              value={pgn}
+              onChange={(e) => setPgn(e.target.value)}
+              placeholder={"Paste PGN here, e.g.\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 ..."}
+              spellCheck={false}
+              disabled={busy}
+              aria-label="Game in PGN format"
+            />
+            {error && (
+              <Note tone="bad" icon="warning" title="Couldn't analyze this game">
+                <span className="small">{error}</span>
+              </Note>
+            )}
+            <div className="rv-input-actions">
+              <button className="btn primary" onClick={() => start({ pgn, label: "your game" })} disabled={!pgn.trim() || busy}>
+                <Icon name="review" /> Analyze game
+              </button>
+              <button className="btn ghost" onClick={() => setPgn(SAMPLE_PGN)} disabled={busy}>
+                <Icon name="openings" size={16} /> Load a sample game
+              </button>
+            </div>
+          </section>
         )}
-      </div>
+
+        {(fetching || list.length > 0) && (
+          <section className="rv-games-wrap">
+            <div className="fhead">
+              <h2 className="fcard-title">Your recent games</h2>
+              <span className="rv-linked">
+                {sites.map((s) => (
+                  <span key={s} className="rv-linked-chip" title={`Linked ${SITE_LABEL[s]} account`}>
+                    <span className={`rv-site-dot ${s}`} />
+                    {linked[s]}
+                  </span>
+                ))}
+                <Link to="/settings/accounts" className="rv-manage">
+                  Manage
+                </Link>
+              </span>
+            </div>
+            <GameRows games={list} loading={fetching} onPick={pickGame} disabled={busy} showSite={sites.length > 1} />
+          </section>
+        )}
       </div>
     </div>
   );
@@ -268,7 +450,7 @@ function EvalGraph({ scores, current, onSelect, moves }: { scores: Score[]; curr
 
 function ReviewView({ review, onBack }: { review: Review; onBack: () => void }) {
   const [ply, setPlyRaw] = useState(0);
-  const [orientation, setOrientation] = useState<"white" | "black">(review.headers.Black === "You" ? "black" : "white");
+  const [orientation, setOrientation] = useState<"white" | "black">(review.mySide === "b" ? "black" : "white");
   const [retry, setRetryRaw] = useState<{ fen: string; result?: string; ok?: boolean; from?: string; to?: string } | null>(null);
   const [showBest, setShowBest] = useState(true);
   const [coachOpen, setCoachOpen] = useState(false);
@@ -398,6 +580,7 @@ function ReviewView({ review, onBack }: { review: Review; onBack: () => void }) 
           <div className="rv-player" key={c}>
             <span className="rv-player-name" title={name(c)}>
               <span className={`side-dot ${c === "w" ? "white" : "black"}`} /> {name(c)}
+              {review.mySide === c && <span className="rv-you">You</span>}
             </span>
             <span className="rv-accuracy" title="How close to the engine's moves this player played (100 = perfect)">
               Accuracy <b>{review.accuracy[c].toFixed(1)}</b>

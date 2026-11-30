@@ -1,4 +1,4 @@
-import { NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Sidebar, isActive, type NavItem } from "./components/Sidebar";
 import { useAuth } from "./lib/auth";
 import { Icon } from "./components/Icon";
@@ -13,6 +13,7 @@ import { PuzzleRunPage } from "./pages/PuzzleRunPage";
 import { PositionRunPage } from "./pages/PositionRunPage";
 import { LeaderboardPage } from "./pages/LeaderboardPage";
 import { ProfilePage } from "./pages/ProfilePage";
+import { SettingsPage } from "./pages/SettingsPage";
 import { SignInPage } from "./pages/SignInPage";
 import { LearnPage } from "./pages/LearnPage";
 import { ToolsPage } from "./pages/ToolsPage";
@@ -45,7 +46,8 @@ const NAV: NavItem[] = [HOME, ARENA, RUNS, RANKS, LEARN, TOOLS];
 
 export function App() {
   const location = useLocation();
-  const { profile } = useAuth();
+  const { profile, user, isGuest, loading } = useAuth();
+  const guest = !loading && (isGuest || !user);
   const path = location.pathname;
 
   return (
@@ -61,8 +63,13 @@ export function App() {
           </span>
           <span className="logo-text">PeakChess</span>
         </NavLink>
-        <div className="topbar-right">
+        <div className={`topbar-right ${guest ? "guest" : ""}`}>
           {profile && <PloChip plo={profile.plo} />}
+          {guest && (
+            <Link to="/signin" state={{ from: path }} className="btn primary small topbar-signin">
+              Sign in
+            </Link>
+          )}
           <UserMenu />
         </div>
       </header>
@@ -80,6 +87,7 @@ export function App() {
             <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/profile/:uid" element={<ProfilePage />} />
+            <Route path="/settings/:tab?" element={<SettingsPage />} />
             <Route path="/signin" element={<SignInPage />} />
             <Route path="/history/:id" element={<HistoryPage />} />
             {/* learning (secondary, under Learn); the old URLs keep working */}

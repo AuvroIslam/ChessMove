@@ -280,14 +280,14 @@ export function PlayPage() {
   );
 
   // During play the board stays on your side (Flip is offered after the game). Text actions
-  // (Hint, Take back) live in the panel footer; only the eval toggle and Resign stay here.
+  // (Hint, Take back) live in the panel footer; only the eval toggle and Resign stay here, on the
+  // left, with Ask the coach on the right.
   const controls =
     phase === "playing" ? (
       <>
-        <span className="grow" />
         {evalToggle}
         <button
-          className={`btn small play-ctl play-resign ${confirmResign ? "danger" : "ghost"}`}
+          className={`btn small play-key play-resign ${confirmResign ? "danger" : "ghost"}`}
           onClick={resign}
           title={confirmResign ? "Tap again to resign" : "Give up this game"}
         >

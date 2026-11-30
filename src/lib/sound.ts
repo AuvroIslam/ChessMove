@@ -1,4 +1,5 @@
-// Tiny synthesized sound effects (no audio files needed).
+// Tiny synthesized sound effects (no audio files needed). Volume from /settings (lib/settings).
+import { getSettings } from "./settings";
 let ctx: AudioContext | null = null;
 let muted = (() => {
   try {
@@ -33,6 +34,8 @@ function audio(): AudioContext | null {
 }
 
 function knock(freq: number, dur: number, gain: number, delay = 0) {
+  gain *= getSettings().volume;
+  if (gain <= 0) return;
   const a = audio();
   if (!a) return;
   const t = a.currentTime + delay;
@@ -52,6 +55,8 @@ function knock(freq: number, dur: number, gain: number, delay = 0) {
 }
 
 function tone(freq: number, dur: number, delay = 0, type: OscillatorType = "sine", gain = 0.15) {
+  gain *= getSettings().volume;
+  if (gain <= 0) return;
   const a = audio();
   if (!a) return;
   const t = a.currentTime + delay;

@@ -220,6 +220,12 @@
   .sidebar {
     display: none;
   }
+  .topbar-signin {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
   .topbar {
     background: var(--hall);
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -921,5 +927,127 @@
   .sa-beam,
   .sa-pan {
     animation: none !important;
+  }
+}
+
+/* small phones: the guest's Sign in button needs the PLO chip's room */
+@media (max-width: 380px) {
+  .topbar-right.guest .plo-chip {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ "save your progress" (SaveNudge.tsx) */
+.save-nudge {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: radial-gradient(120% 140% at 0% 0%, #26451e 0%, var(--brand) 70%);
+  color: var(--brand-text);
+  text-align: left;
+  animation: nudge-in 420ms var(--spring) both 350ms;
+}
+@keyframes nudge-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+.save-nudge-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--book-green);
+}
+.save-nudge-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--brand-muted);
+}
+.save-nudge-text b {
+  font-family: var(--display);
+  font-size: 16px;
+  color: #fff;
+}
+.save-nudge-actions {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.save-nudge-actions .btn {
+  min-width: 110px;
+}
+.save-nudge-login {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brand-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(228, 241, 213, 0.4);
+}
+.save-nudge-login:hover {
+  text-decoration-color: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .save-nudge {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ Sign up / Log in (AuthButtons.tsx)
+   top right of every main page's header row; phones use the top bar's Sign in instead */
+.head-auth {
+  display: inline-flex;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: auto;
+  align-self: center;
+}
+.head-auth .btn {
+  height: 42px;
+  min-width: 96px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 750;
+}
+.head-login {
+  background: var(--table);
+}
+.head-login:hover {
+  background: var(--tile-hover);
+}
+/* Arena: its lobby is a narrow centred column, so the buttons sit at the page's top right, level
+   with where they are on the other main pages (whose content is 1040px wide) */
+.arena-page {
+  position: relative;
+}
+.arena-page > .head-auth {
+  position: absolute;
+  top: 31px;
+  right: max(28px, calc((100% - 1040px) / 2));
+  z-index: 2;
+}
+/* narrower screens: the column would reach them, so they get a row of their own above it */
+@media (max-width: 1100px) {
+  .arena-page > .head-auth {
+    position: static;
+    justify-self: end;
+    margin-bottom: 10px;
+  }
+}
+@media (max-width: 900px) {
+  .head-auth {
+    display: none;
   }
 }

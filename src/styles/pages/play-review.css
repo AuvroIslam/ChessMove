@@ -156,8 +156,11 @@
 .play-dots i:nth-child(3) {
   animation-delay: 0.3s;
 }
-.play-resign {
-  margin-left: auto;
+/* as tall as the eye and the coach next to it, so all three share one centre line */
+.ws-controls > .play-resign {
+  height: 40px;
+  min-height: 40px;
+  padding-inline: 12px 14px;
 }
 .btn.ghost.play-on {
   color: var(--green-hover);
@@ -166,15 +169,174 @@
   color: var(--gold);
 }
 
-/* ------------------------------------------------------------------ review: input (a hub page like the others) */
-.rv-input {
-  max-width: 760px;
+/* ------------------------------------------------------------------ review: start page (a hub like /learn)
+   A brand card to bring games in from Chess.com or Lichess, an optional PGN box, the recent games. */
+.page.rv-input-page {
+  padding: 26px 28px 32px;
+}
+.rv-hub {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rv-hub .hub-head {
+  margin-bottom: 6px;
+}
+.rv-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  min-height: 300px;
+  padding: 28px 0 28px 28px;
+}
+.rv-hero-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.rv-hero-title {
+  margin: 0;
+  font-size: clamp(28px, 3.1vw, 36px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: #fff;
+}
+.rv-hero-lead {
+  margin: 10px 0 18px;
+  max-width: 46ch;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--brand-muted);
+}
+.rv-find {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+  margin-top: 14px;
+}
+.rv-user {
+  flex: 1;
+  height: 50px;
+  padding: 0 16px;
+  border: 1px solid rgba(167, 199, 140, 0.25);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-size: 16px;
+}
+.rv-user::placeholder {
+  color: var(--brand-muted);
+  opacity: 0.8;
+}
+.rv-user:focus {
+  border-color: var(--book-green);
+  outline: none;
+}
+.rv-get {
+  height: 50px;
+  min-width: 160px;
+  border-radius: 14px;
+}
+.rv-hero-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+.rv-paste-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-text);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(228, 241, 213, 0.4);
+  cursor: pointer;
+}
+.rv-paste-link:hover {
+  text-decoration-color: currentColor;
+}
+.rv-depth {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand-muted);
+}
+.rv-depth .select {
+  padding: 5px 32px 5px 12px;
+  border-color: rgba(167, 199, 140, 0.25);
+  background-color: rgba(0, 0, 0, 0.28);
+  background-position: right 11px center;
+  color: var(--brand-text);
+  font-size: 13px;
+}
+.rv-busy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 520px;
+  margin-top: 6px;
+  color: var(--brand-muted);
+  font-size: 14px;
+}
+.rv-busy b {
+  color: #fff;
+  font-size: 16px;
+}
+.rv-busy .rv-progress-bar {
+  background: rgba(0, 0, 0, 0.3);
+}
+/* the picture: a board peeking in from the right, the winning move drawn on it */
+.rv-hero-art {
+  position: relative;
+  pointer-events: none;
+}
+.rv-hero-art > .art-board {
+  position: absolute;
+  right: -64px;
+  top: 4px;
+  animation: art-in 600ms var(--spring) both 120ms;
+}
+.rv-hero:hover .rv-hero-board {
+  transform: rotate(2deg) translateY(-6px);
+}
+.rv-hero-tag {
+  position: absolute;
+  left: 17%;
+  top: -6px;
+  display: grid;
+  place-items: center;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: #26c2a3;
+  color: #fff;
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 800;
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.7);
+}
+
+/* the PGN box */
+.rv-paste {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
+.rv-paste .fhead {
+  margin: 0;
+}
 .rv-pgn {
-  height: clamp(120px, 34dvh, 260px);
+  height: clamp(120px, 30dvh, 240px);
   resize: none;
 }
 .rv-input-actions {
@@ -183,21 +345,318 @@
   gap: 8px;
   flex-wrap: wrap;
 }
-.rv-depth {
+
+/* recent games: two columns of rows */
+.rv-games-wrap .fhead {
+  margin-top: 8px;
+}
+.rv-games {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.rv-game {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 86px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--table);
+  color: var(--chalk);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.rv-game:hover:not(:disabled) {
+  background: var(--tile-hover);
+}
+.rv-game:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.rv-game.skeleton {
+  cursor: default;
+  animation: rv-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes rv-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+.rv-result {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 800;
+}
+.rv-result.win {
+  background: rgba(129, 182, 76, 0.16);
+  color: var(--book-green);
+}
+.rv-result.loss {
+  background: rgba(224, 87, 72, 0.15);
+  color: #ec7a6c;
+}
+.rv-result.draw {
+  background: var(--raised);
+  color: var(--chalk-2);
+}
+.rv-game-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.rv-game-opp {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  font-size: 15.5px;
+}
+.rv-opp-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rv-elo {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pencil);
+}
+.rv-game-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--chalk-2);
+  white-space: nowrap;
+}
+.rv-speed {
+  text-transform: capitalize;
+}
+.rv-game-open {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  color: var(--pencil);
+}
+.rv-game-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--pencil);
+  transition: color var(--t-fast);
+}
+.rv-game-go .icon {
+  transition: transform 300ms var(--spring);
+}
+.rv-game:hover:not(:disabled) .rv-game-go {
+  color: var(--book-green);
+}
+.rv-game:hover:not(:disabled) .rv-game-go .icon {
+  transform: translateX(3px);
+}
+/* the linked accounts above the list, and which site a game came from */
+.rv-linked {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.rv-linked-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-.rv-depth .select {
-  padding: 6px 8px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--table);
   font-size: 13px;
+  font-weight: 700;
 }
-.rv-progress {
+.rv-site-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.rv-site-dot.chesscom,
+.rv-site.chesscom {
+  --site: #81b64c;
+}
+.rv-site-dot.lichess,
+.rv-site.lichess {
+  --site: #e8913a;
+}
+.rv-site-dot {
+  background: var(--site);
+}
+.rv-site {
+  color: var(--site);
+  font-weight: 700;
+}
+.rv-manage {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pencil);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rv-manage:hover {
+  color: var(--chalk);
+}
+/* the profile's narrower column: one game per row */
+.rv-games.one-col {
+  grid-template-columns: minmax(0, 1fr);
+}
+.linked-games {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-height: 50px;
-  justify-content: center;
+  gap: 10px;
+}
+.linked-games .rv-linked {
+  justify-content: flex-start;
+}
+/* no linked account yet: one invitation */
+.linked-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 16px;
+  text-align: center;
+}
+.linked-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--green-wash);
+  color: var(--book-green);
+}
+.linked-empty p {
+  max-width: 40ch;
+  margin: 0 0 6px;
+}
+.linked-empty-icon .rv-site-dot {
+  width: 16px;
+  height: 16px;
+}
+.linked-connect {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 380px;
+}
+.linked-connect .input {
+  flex: 1;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.linked-connect .btn {
+  height: 44px;
+  border-radius: 12px;
+}
+@media (max-width: 420px) {
+  .linked-connect {
+    flex-direction: column;
+  }
+  .linked-connect .input {
+    flex: none;
+  }
+}
+/* ✕ on a linked name: unlink it */
+.rv-unlink {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--pencil);
+  cursor: pointer;
+}
+.rv-unlink:hover {
+  background: var(--hover);
+  color: var(--chalk);
+}
+/* "You" next to your name in the finished review */
+.rv-you {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--green-wash);
+  color: var(--book-green);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+@media (max-width: 1100px) {
+  .rv-games {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .page.rv-input-page {
+    padding: 16px 14px 24px;
+  }
+  .rv-hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding: 22px 18px;
+  }
+  .rv-hero-art {
+    display: none;
+  }
+  .rv-hero-title {
+    font-size: 27px;
+  }
+  .rv-sites {
+    width: 100%;
+  }
+  .rv-find {
+    flex-direction: column;
+  }
+  .rv-user {
+    flex: none;
+  }
+  .rv-get {
+    width: 100%;
+  }
+  .rv-game {
+    min-height: 0;
+    padding: 12px;
+    gap: 12px;
+  }
+  .rv-result {
+    width: 46px;
+    height: 46px;
+    font-size: 13px;
+  }
+  .rv-game-go span {
+    display: none;
+  }
 }
 .rv-progress-bar {
   height: 10px;
@@ -393,15 +852,12 @@
     font-size: 14px;
   }
   /* tap targets >= 38px on touch screens */
-  .btn.small.play-ctl,
+  .btn.small.play-key,
   .rv-panel .btn.small {
     min-height: 38px;
   }
   .rv-panel .btn.icon-only.small {
     width: 38px;
-  }
-  .rv-input-actions .btn.big {
-    flex: 1 1 100%;
   }
   .rv-graph {
     height: 52px;

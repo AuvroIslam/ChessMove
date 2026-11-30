@@ -5,6 +5,7 @@ import "../styles/pages/learn.css";
 import { Link } from "react-router-dom";
 import { Icon, type IconName } from "../components/Icon";
 import { Mascot } from "../components/Fluid";
+import { AuthButtons } from "../components/AuthButtons";
 
 const TOOLS: { to: string; icon: IconName; title: string; meta: string; text: string }[] = [
   { to: "/play", icon: "bot", title: "Play a bot", meta: "8 bots, 400 to 3000", text: "Play a full game at your level, then review it move by move." },
@@ -23,6 +24,7 @@ export function ToolsPage() {
             <h1>Tools</h1>
             <p>Play, practise and look at any position with Stockfish.</p>
           </div>
+          <AuthButtons />
         </div>
         <div className="tools-grid">
           {TOOLS.map((t) => (

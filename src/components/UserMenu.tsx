@@ -91,6 +91,9 @@ export function UserMenu({ placement = "down" }: { placement?: "down" | "up" } =
           <Link to="/profile" className="user-menu-item" role="menuitem">
             <Icon name="user" /> Profile
           </Link>
+          <Link to="/settings" className="user-menu-item" role="menuitem">
+            <Icon name="settings" /> Settings
+          </Link>
           {guest ? (
             <Link to="/signin" state={{ from: location.pathname }} className="user-menu-item" role="menuitem">
               <Icon name="signIn" /> Sign in

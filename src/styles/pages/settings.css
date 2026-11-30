@@ -1,0 +1,445 @@
+/* /settings (src/pages/SettingsPage.tsx): a list of sections on the left, the open one on the right.
+   Phones: the sections become a row of chips above the panel. */
+.page.settings-page {
+  padding: 26px 28px 32px;
+}
+.set-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.set-title {
+  margin: 0 0 18px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.set-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* the sections */
+.set-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--table);
+}
+.set-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: var(--chalk-2);
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.set-nav-link:hover {
+  background: var(--hover);
+  color: var(--chalk);
+}
+.set-nav-link.active {
+  background: var(--raised);
+  color: var(--chalk);
+}
+.set-nav-link.active .icon {
+  color: var(--book-green);
+}
+
+/* the open section */
+.set-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px 28px 28px;
+  border-radius: 22px;
+  background: var(--table);
+  animation: set-in 260ms var(--ease) both;
+}
+@keyframes set-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.set-head {
+  margin-bottom: 6px;
+}
+.set-head h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.set-head p {
+  margin: 6px 0 0;
+  max-width: 62ch;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--chalk-2);
+}
+.set-card {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+}
+.set-sub {
+  display: block;
+  font-size: 13.5px;
+  color: var(--pencil);
+}
+.set-sub strong {
+  color: var(--chalk);
+}
+.set-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* one setting per row */
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 10px 0;
+}
+.set-row + .set-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.set-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.set-row-text b {
+  font-size: 15px;
+}
+.set-row-text span {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--pencil);
+}
+.set-row-control {
+  flex-shrink: 0;
+}
+
+/* on/off switch */
+.set-switch {
+  position: relative;
+  width: 50px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 15px;
+  background: var(--raised);
+  cursor: pointer;
+  transition: background-color 200ms var(--ease);
+}
+.set-switch::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--chalk-2);
+  transition:
+    transform 320ms var(--spring),
+    background-color 200ms;
+}
+.set-switch.on {
+  background: var(--book-green);
+}
+.set-switch.on::after {
+  transform: translateX(20px);
+  background: #fff;
+}
+.set-switch:focus-visible {
+  outline: 2px solid var(--chalk);
+  outline-offset: 2px;
+}
+
+/* choices of two or three on a plain card */
+.set-seg {
+  background: rgba(0, 0, 0, 0.3);
+}
+.set-seg button {
+  height: 34px;
+  padding: 0 14px;
+  color: var(--chalk-2);
+  font-size: 14px;
+}
+
+/* volume */
+.set-range {
+  width: 200px;
+  height: 6px;
+  border-radius: 3px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(90deg, var(--book-green) var(--fill), var(--raised) var(--fill));
+  cursor: pointer;
+}
+.set-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.set-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.set-range:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* profile */
+.set-profile {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+}
+.set-profile .prof-name {
+  font-size: 22px;
+}
+.set-guest {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  background: radial-gradient(120% 140% at 0% 0%, #26451e 0%, var(--brand) 70%);
+}
+.set-guest .set-row-text b {
+  color: #fff;
+  font-family: var(--display);
+  font-size: 17px;
+}
+.set-guest .set-row-text span {
+  color: var(--brand-muted);
+}
+
+/* linked accounts */
+.set-site {
+  gap: 14px;
+  padding: 18px;
+}
+.set-site.chesscom {
+  --site: #81b64c;
+}
+.set-site.lichess {
+  --site: #e8913a;
+}
+.set-site-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.set-site-head b {
+  font-size: 16px;
+}
+.set-site-dot {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--site);
+}
+.set-site-dot.on {
+  background: var(--site);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--site) 25%, transparent);
+}
+.set-site-form {
+  display: flex;
+  gap: 10px;
+}
+.set-site-form .input {
+  flex: 1;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.set-site-form .btn {
+  height: 46px;
+  min-width: 110px;
+  border-radius: 12px;
+}
+
+/* board */
+.set-board {
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+  padding: 18px;
+}
+.set-board-preview {
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.8);
+}
+/* five colour sets in one row */
+.set-themes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1;
+}
+.set-theme {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 8px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--chalk-2);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast),
+    color var(--t-fast);
+}
+.set-theme:hover {
+  color: var(--chalk);
+}
+.set-theme.on {
+  border-color: var(--book-green);
+  color: var(--chalk);
+}
+.set-swatch {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: conic-gradient(var(--d) 0 25%, var(--l) 0 50%, var(--d) 0 75%, var(--l) 0);
+  background-size: 24px 24px;
+}
+
+@media (max-width: 900px) {
+  .page.settings-page {
+    padding: 16px 14px 24px;
+  }
+  .set-title {
+    font-size: 25px;
+    margin-bottom: 12px;
+  }
+  .set-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .set-nav {
+    flex-direction: row;
+    gap: 6px;
+    padding: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .set-nav-link {
+    height: 40px;
+    padding: 0 12px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .set-panel {
+    padding: 18px 14px 18px;
+  }
+  .set-head h2 {
+    font-size: 21px;
+  }
+  .set-card {
+    padding: 4px 14px;
+  }
+  .set-row {
+    gap: 12px;
+  }
+  .set-range {
+    width: 130px;
+  }
+  .set-board,
+  .set-guest {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .set-board-preview {
+    align-self: center;
+  }
+  .set-themes {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .set-theme {
+    padding: 8px 2px;
+    font-size: 12px;
+  }
+  .set-swatch {
+    width: 36px;
+    height: 36px;
+    background-size: 18px 18px;
+  }
+  .set-site-head {
+    flex-wrap: wrap;
+  }
+  .set-site-form {
+    flex-direction: column;
+  }
+  .set-site-form .input {
+    flex: none;
+  }
+  /* a row with a two- or three-way switch: the words above, the switch under them */
+  .set-row:has(.set-seg) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .set-row:has(.set-seg) .set-seg {
+    width: 100%;
+  }
+  /* the name gets the room: a smaller picture, and the name shortens only if it must */
+  .set-profile {
+    gap: 12px;
+    padding: 14px;
+  }
+  .set-profile .avatar {
+    width: 48px !important;
+    height: 48px !important;
+    font-size: 19px !important;
+  }
+  .set-profile .grow {
+    min-width: 0;
+  }
+  .set-profile .prof-name {
+    font-size: 19px;
+  }
+  .set-site-form .btn {
+    width: 100%;
+  }
+
+}

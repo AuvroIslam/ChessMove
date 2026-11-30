@@ -67,12 +67,29 @@ export function PickLayoutToggle({ layout, onChange }: { layout: PickLayout; onC
   );
 }
 
-export function PlayPhone({ kind, layout, bar, stage, status, children }: { kind?: "pick" | "match"; layout?: PickLayout; bar: ReactNode; stage: ReactNode; status?: ReactNode; children?: ReactNode }) {
+/** `scoreboard`: the bar is a match's You / clock / opponent board, spread across the width */
+export function PlayPhone({
+  kind,
+  layout,
+  bar,
+  stage,
+  status,
+  children,
+  scoreboard = false,
+}: {
+  kind?: "pick" | "match";
+  layout?: PickLayout;
+  bar: ReactNode;
+  stage: ReactNode;
+  status?: ReactNode;
+  children?: ReactNode;
+  scoreboard?: boolean;
+}) {
   const pick = kind === "pick";
   const cls = pick && layout === "stack" ? "is-stacked" : pick && layout === "fit" ? "is-stacked is-fit" : "";
   return (
     <div className={`pm ${pick ? "is-pick" : ""} ${cls}`}>
-      <div className={`pm-bar ${kind === "match" ? "is-match" : ""}`}>{bar}</div>
+      <div className={`pm-bar ${kind === "match" || scoreboard ? "is-match" : ""}`}>{bar}</div>
       <div className="pm-stage">{stage}</div>
       {status && <div className="pm-status-slot">{status}</div>}
       {children && <div className="pm-more">{children}</div>}
@@ -94,7 +111,10 @@ export function RunBar({ title, sub, stats, lives }: { title: string; sub?: Reac
           <span>{s.label}</span>
         </span>
       ))}
-      {lives}
+      <span className="pm-stat pm-lives">
+        {lives}
+        <span>Lives</span>
+      </span>
     </>
   );
 }

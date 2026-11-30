@@ -15,7 +15,8 @@
 .fp-reply {
   flex: 1 1 150px;
   min-width: 0;
-  padding: 6px 8px;
+  padding: 6px 32px 6px 10px;
+  background-position: right 10px center;
   font-size: 13px;
   font-weight: 600;
   margin-left: auto;

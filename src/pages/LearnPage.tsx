@@ -7,6 +7,7 @@ import { ENDGAME_DRILLS } from "../data/endgames";
 import { levelFor, titleFor, useProgress, type Progress } from "../lib/progress";
 import { Icon, type IconName } from "../components/Icon";
 import { ArtBoard, Mascot, Ring, type ArtArrow } from "../components/Fluid";
+import { AuthButtons } from "../components/AuthButtons";
 
 const LINE_COUNT = OPENINGS.reduce((n, o) => n + o.lines.length, 0);
 
@@ -94,6 +95,7 @@ export function LearnPage() {
             <h1>Learn</h1>
             <p>Lessons and drills to get stronger between matches.</p>
           </div>
+          <AuthButtons />
         </div>
 
         <div className="fcard cream learn-level" title={`${progress.xp} XP. Finish lessons and drills to level up.`}>

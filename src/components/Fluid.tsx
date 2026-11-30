@@ -1,11 +1,12 @@
 // Building blocks of PeakChess's "fluid" look (docs/DESIGN.md, "Fluid"): the horse mascot, tilted
 // art boards whose arrows draw themselves, progress rings and numbers that count up.
 // Styles: src/styles/fluid.css.
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { MiniBoard } from "./MiniBoard";
 import { GLINTS, HEAD, MANE, NOSTRILS, QUIFF, SHADES, SHADES_GAP } from "./icons/coach";
 
-const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = () =>
+  typeof window !== "undefined" && (document.documentElement.dataset.motion === "reduced" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
 /* ------------------------------------------------------------------ mascot */
 
@@ -90,7 +91,7 @@ export function ArtBoard({
   }
   const board = (
     <>
-      <MiniBoard fen={fen} />
+      <MiniBoard fen={fen} art />
       {(arrows.length > 0 || marks.length > 0 || spots.length > 0) && (
         <svg className="art-overlay" viewBox="0 0 8 8" preserveAspectRatio="none">
           {marks.map((m) => {
@@ -205,4 +206,44 @@ export function greeting(d = new Date()): string {
   if (h < 12) return "Good morning";
   if (h < 18) return "Good afternoon";
   return "Good evening";
+}
+
+/* ------------------------------------------------------------------ segmented switch */
+
+/** A choice of two or three with a thumb that slides to the picked one (".seg" in fluid.css). */
+export function Seg<T extends string>({
+  value,
+  options,
+  onPick,
+  label,
+  className,
+}: {
+  value: T;
+  options: { value: T; label: ReactNode }[];
+  onPick: (v: T) => void;
+  label: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [thumb, setThumb] = useState<{ x: number; w: number } | null>(null);
+  const index = options.findIndex((o) => o.value === value);
+  useLayoutEffect(() => {
+    const el = ref.current?.querySelectorAll<HTMLElement>("button")[index];
+    if (!el) return;
+    const place = () => setThumb({ x: el.offsetLeft - 4, w: el.offsetWidth });
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(ref.current!);
+    return () => ro.disconnect();
+  }, [index]);
+  return (
+    <div className={`seg ${className ?? ""}`} role="radiogroup" aria-label={label} ref={ref}>
+      {thumb && <span className="seg-thumb" style={{ width: thumb.w, transform: `translateX(${thumb.x}px)` }} aria-hidden />}
+      {options.map((o) => (
+        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} onClick={() => onPick(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
 }

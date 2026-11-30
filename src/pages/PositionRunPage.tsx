@@ -74,7 +74,7 @@ export function PositionRunPage() {
     );
   if (run.stage === "over" || !cur)
     return (
-      <RunOver type="position" solved={run.solved} bestBefore={run.bestBefore} onAgain={startRun} unit={run.solved === 1 ? "position right" : "positions right"}>
+      <RunOver type="position" solved={run.solved} bestBefore={run.bestBefore} onAgain={startRun} unit={run.solved === 1 ? "position solved" : "positions solved"}>
         {log.length > 0 && <RunTrail log={log} onOpen={(i) => setReviewing(i)} title="Look back at this run" />}
       </RunOver>
     );
@@ -156,7 +156,7 @@ export function PositionRunPage() {
             title={`Position ${run.count}`}
             sub={cur.rating ? `Rated ${cur.rating}` : undefined}
             stats={[
-              { label: "Right", value: solvedNow, good: true },
+              { label: "Solved", value: solvedNow, good: true },
               { label: "Best", value: Math.max(run.bestBefore, solvedNow) },
             ]}
             lives={<Lives left={run.lives} />}

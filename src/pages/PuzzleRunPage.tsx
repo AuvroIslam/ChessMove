@@ -2,6 +2,7 @@ import "../styles/pages/runs.css";
 import { Chess } from "chess.js";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { SaveNudge } from "../components/SaveNudge";
 import { loadPracticePuzzles, type Puzzle } from "../lib/banks";
 import { useAuth } from "../lib/auth";
 import { getLocalRunBest, saveRunBest } from "../lib/profiles";
@@ -161,6 +162,9 @@ export function RunOver({ type, solved, bestBefore, onAgain, unit, children }: {
   return (
     <div className="center-page">
       <div className="card run-card">
+        <Link to="/runs" className="run-close" aria-label="Close and go back to Runs" title="Back to Runs">
+          <Icon name="close" size={20} />
+        </Link>
         <IconBadge name={isNew ? "trophy" : "target"} size={52} />
         <h1>Run over</h1>
         <span className="run-big">{solved}</span>
@@ -170,6 +174,7 @@ export function RunOver({ type, solved, bestBefore, onAgain, unit, children }: {
         </span>
         <p className="small muted">{lead}</p>
         {children}
+        <SaveNudge what="your best score" back="/runs" />
         <div className="row">
           <button className="btn primary" onClick={onAgain}>
             <Icon name="restart" /> Play again

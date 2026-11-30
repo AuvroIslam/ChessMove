@@ -326,6 +326,7 @@
   color: var(--chalk-2);
 }
 .run-card {
+  position: relative;
   width: min(440px, 100%);
   display: flex;
   flex-direction: column;
@@ -628,8 +629,15 @@
   gap: 8px;
   align-items: center;
 }
-/* the tools line (layouts, arrows) floats over the boards when it is pinned */
+/* the tools line (layouts, arrows) floats over the boards when it is pinned: a bar that holds
+   both groups inside it */
 .pm.is-stacked .pm-status.plain {
+  padding: 6px;
+  border-radius: var(--r-plate);
+  background: var(--table);
+  box-shadow: 0 -10px 24px -10px rgba(0, 0, 0, 0.7);
+}
+.pm.is-stacked .pm-status.plain .pp-layouts {
   background: var(--hall);
 }
 .pm.is-stacked .mt-count.is-pick {
@@ -701,11 +709,39 @@
   text-transform: uppercase;
   color: var(--pencil);
 }
-.pm-bar .lives {
+/* the hearts sit in a column like the numbers: hearts on the number line, "Lives" under them */
+.pm-lives .lives {
   gap: 2px;
+  height: 17px;
+  color: var(--flag-red);
+  letter-spacing: 0;
+}
+.pm-lives .lives .icon {
+  width: 18px;
+  height: 18px;
 }
 
-/* the scoreboard as the match bar: smaller numbers and clock than on a computer */
+/* the scoreboard as the match bar: You on the left, the clock in the middle, them on the right */
+.pm-bar.is-match .vs {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+}
+.pm-bar.is-match .vs-side {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+}
+.pm-bar.is-match .vs-side.opp {
+  flex-direction: row-reverse;
+}
+.pm-bar.is-match .vs-name {
+  flex-basis: 100%;
+}
+.pm-bar.is-match .vs-side .plo-chip {
+  flex-basis: auto;
+}
+/* smaller numbers and clock than on a computer */
 .pm-bar .vs-score {
   font-size: 28px;
 }
@@ -822,4 +858,24 @@
 .pm .mt-count.is-pick {
   width: 100%;
   height: calc(var(--pb) + var(--pp-q) + var(--pp-label) + var(--pp-foot));
+}
+
+/* the result card's close button: back to the Runs page (to pick the other run) */
+.run-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: var(--pencil);
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.run-close:hover {
+  background: var(--hover);
+  color: var(--chalk);
 }

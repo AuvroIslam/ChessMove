@@ -71,12 +71,14 @@ const PAGES: Record<string, Meta> = {
   "/review": { title: "Chess Game Review", description: "Paste a game and see the best moves, your mistakes and what you should have played instead." },
   "/analysis": { title: "Chess Analysis Board", description: "A free analysis board with engine lines, arrows and an AI coach to explain the position." },
   "/signin": { title: "Sign In", description: HOME_DESC, noindex: true },
+  "/settings": { title: "Settings", description: HOME_DESC, noindex: true },
 };
 
 function metaFor(path: string): Meta {
   const exact = PAGES[path];
   if (exact) return exact;
   const [, section, id] = path.split("/");
+  if (section === "settings") return PAGES["/settings"];
   if (section === "openings" && id) {
     const o = OPENINGS.find((x) => x.id === id);
     if (o) return { title: `${o.name}: Peak Chess Opening Trainer`, description: `Learn the ${o.name} move by move, with the plans and ideas behind each line, then drill it on Peak Chess.` };

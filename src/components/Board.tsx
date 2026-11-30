@@ -3,6 +3,7 @@ import { Chessboard, type Arrow } from "react-chessboard";
 import { Chess, type Square } from "chess.js";
 import { usePreviewBoard } from "../lib/linePreview";
 import { ARROW_START, useTapArrows } from "../lib/arrowMode";
+import { ANIMATION_MS, boardColors, useSettings } from "../lib/settings";
 
 export type Movable = "white" | "black" | "both" | "none";
 
@@ -18,9 +19,7 @@ export interface BoardProps {
   id?: string;
 }
 
-// chess.com-style green board
-const LIGHT = "#ebecd0";
-const DARK = "#739552";
+// the square colours come from /settings (green by default)
 const LAST_MOVE = "rgba(255, 255, 51, 0.45)";
 const SELECTED = "rgba(255, 255, 51, 0.6)";
 
@@ -36,6 +35,8 @@ export function Board(props: BoardProps) {
   // preview position instead of the game, locked, with the next move as an arrow.
   const preview = usePreviewBoard();
   const { orientation = "white", id = "board" } = props;
+  const settings = useSettings();
+  const { light: LIGHT, dark: DARK } = boardColors(settings);
   const fen = preview ? preview.fen : props.fen;
   const onMove = preview ? undefined : props.onMove;
   const movable: Movable = preview ? "none" : (props.movable ?? "none");
@@ -80,7 +81,7 @@ export function Board(props: BoardProps) {
 
   const squareStyles = useMemo(() => {
     const s: Record<string, CSSProperties> = {};
-    if (lastMove) {
+    if (lastMove && settings.lastMove) {
       s[lastMove[0]] = { background: LAST_MOVE };
       s[lastMove[1]] = { background: LAST_MOVE };
     }
@@ -92,7 +93,7 @@ export function Board(props: BoardProps) {
       if (kingSq) s[kingSq] = { background: "radial-gradient(circle, rgba(255,0,0,0.85) 0%, rgba(231,0,0,0.5) 40%, rgba(169,0,0,0) 75%)" };
     }
     if (selected) s[selected] = { ...s[selected], background: SELECTED };
-    for (const m of targets) {
+    for (const m of settings.moveDots ? targets : []) {
       const capture = Boolean(game?.get(m.to));
       s[m.to] = {
         ...s[m.to],
@@ -115,7 +116,7 @@ export function Board(props: BoardProps) {
         : { ...rest, backgroundColor: background };
     }
     return s;
-  }, [lastMove, game, selected, targets, highlights, tapArrows.start]);
+  }, [lastMove, game, selected, targets, highlights, tapArrows.start, settings.lastMove, settings.moveDots]);
 
   return (
     <div className="board-wrap">
@@ -131,7 +132,9 @@ export function Board(props: BoardProps) {
           boardStyle: { borderRadius: 6, boxShadow: "0 8px 30px rgba(0,0,0,0.45)", overflow: "hidden" },
           squareStyles,
           arrows: allArrows,
-          animationDurationInMs: 180,
+          animationDurationInMs: ANIMATION_MS[settings.animation],
+          showAnimations: settings.animation !== "off",
+          showNotation: settings.coordinates,
           allowDrawingArrows: true,
           allowDragging: canMoveNow && !tapArrows.active,
           canDragPiece: ({ piece }) => canMoveNow && !tapArrows.active && piece.pieceType[0] === (turnColor === "white" ? "w" : "b"),

@@ -8,6 +8,7 @@ import { Icon } from "../components/Icon";
 import { Avatar } from "../components/UserMenu";
 import { ploText } from "./LeaderboardPage";
 import { HistoryList } from "../components/HistoryList";
+import { LinkedGames } from "../components/ImportedGames";
 
 /** The public profile fields this page shows (users/{uid}, docs/ARENA.md section 3). */
 interface ProfileView {
@@ -48,7 +49,7 @@ export function ProfilePage() {
 
   const [profile, setProfile] = useState<ProfileView | null | "missing" | "offline">(null);
   const [matches, setMatches] = useState<MatchView[] | null | "offline">(null);
-  const [tab, setTab] = useState<"matches" | "history">("matches");
+  const [tab, setTab] = useState<"matches" | "history" | "chesscom" | "lichess">("matches");
 
   useEffect(() => {
     if (!uid) return;
@@ -225,16 +226,23 @@ export function ProfilePage() {
                 {own ? (
                   <div className="tabs prof-tabs" role="tablist">
                     <button role="tab" className={`tab ${tab === "matches" ? "active" : ""}`} aria-selected={tab === "matches"} onClick={() => setTab("matches")}>
-                      Last matches
+                      Matches
                     </button>
                     <button role="tab" className={`tab ${tab === "history" ? "active" : ""}`} aria-selected={tab === "history"} onClick={() => setTab("history")}>
-                      Recent puzzles
+                      Puzzles
+                    </button>
+                    <button role="tab" className={`tab ${tab === "chesscom" ? "active" : ""}`} aria-selected={tab === "chesscom"} onClick={() => setTab("chesscom")}>
+                      Chess.com
+                    </button>
+                    <button role="tab" className={`tab ${tab === "lichess" ? "active" : ""}`} aria-selected={tab === "lichess"} onClick={() => setTab("lichess")}>
+                      Lichess
                     </button>
                   </div>
                 ) : (
                   <h2 className="acct-h2">Last matches</h2>
                 )}
                 {own && tab === "history" && uid && <HistoryList uid={uid} />}
+                {own && (tab === "chesscom" || tab === "lichess") && <LinkedGames key={tab} site={tab} />}
                 {(!own || tab === "matches") && (
                 <>
                 {matches === null && (
@@ -300,7 +308,7 @@ function Stat({ label, value, tone }: { label: string; value: number | string; t
 }
 
 /** Own name with a small edit button; saves through useAuth().setName. */
-function NameEditor({ name, guest, onSave }: { name: string; guest: boolean; onSave: (name: string) => Promise<unknown> | unknown }) {
+export function NameEditor({ name, guest, onSave }: { name: string; guest: boolean; onSave: (name: string) => Promise<unknown> | unknown }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(name);
   const [error, setError] = useState<string | null>(null);

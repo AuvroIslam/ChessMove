@@ -11,6 +11,7 @@ import { ArtBoard, CountUp, Mascot, Ring, greeting } from "../components/Fluid";
 import { BookArt, PuzzleArt, ScaleArt } from "../components/TileArt";
 import { LeaderLine, LeaderSkeleton, useLeaderboard } from "./LeaderboardPage";
 import { HERO_PAIR, HERO_PUZZLE, useRunBests } from "./RunsPage";
+import { AuthButtons } from "../components/AuthButtons";
 
 type ArenaMode = "puzzle" | "position";
 
@@ -103,6 +104,7 @@ export function HomePage() {
                 <b className="num">{progress.streak}</b>
               </span>
             )}
+            <AuthButtons />
           </div>
 
           {/* the arena: the one deep-green card */}

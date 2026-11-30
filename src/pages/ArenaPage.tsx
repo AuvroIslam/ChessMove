@@ -10,6 +10,7 @@ import type { ArenaMode } from "../lib/arena";
 import { useArena } from "../lib/arena";
 import { useAuth } from "../lib/auth";
 import { formatClock, useNow } from "./MatchPage";
+import { AuthButtons } from "../components/AuthButtons";
 
 const MODES: ModeOption<ArenaMode>[] = [
   { id: "puzzle", label: "Puzzles", icon: "target", hint: "Find the best move. Most solved wins." },
@@ -93,6 +94,8 @@ export function ArenaPage() {
 
   return (
     <div className="page arena-page">
+      {/* top right of the page, not inside the narrow lobby column */}
+      <AuthButtons />
       <div className="arena rise">
         <div className="hub-head arena-head">
           <Mascot size={52} />

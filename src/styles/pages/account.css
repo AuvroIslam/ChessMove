@@ -336,6 +336,13 @@ a.lb-player:hover .lb-name {
 .prof-matches {
   min-width: 0;
 }
+/* four tabs on a small phone: a little less padding each so all of them fit */
+@media (max-width: 420px) {
+  .prof-tabs .tab {
+    padding-inline: 6px;
+    font-size: 13.5px;
+  }
+}
 /* phones: one column, and "Sign out" goes last (after the matches) */
 @media (max-width: 900px) {
   .prof-main {
@@ -364,6 +371,19 @@ a.lb-player:hover .lb-name {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+  }
+  .prof-matches .prof-tabs {
+    flex-shrink: 0;
+  }
+  /* the Chess.com / Lichess tabs: the name row stays, the games scroll */
+  .prof-matches .linked-games {
+    min-height: 0;
+  }
+  .prof-matches .linked-games .rv-games {
+    min-height: 0;
+    overflow-y: auto;
+    margin: 0 -4px;
+    padding: 0 4px 4px;
   }
   /* only the list scrolls, inside the card */
   .prof-matches .match-list {
@@ -526,16 +546,19 @@ a.lb-player:hover .lb-name {
 /* ---------------------------------------------------------------- phones */
 @media (max-width: 900px) {
   .prof-head {
-    flex-wrap: wrap;
     padding: 14px;
     gap: 12px;
   }
+  .prof-head .avatar {
+    width: 52px !important;
+    height: 52px !important;
+    font-size: 20px !important;
+  }
+  .prof-id {
+    min-width: 0;
+  }
   .prof-plo {
-    flex-basis: 100%;
-    flex-direction: row;
-    align-items: baseline;
-    gap: 8px;
-    text-align: left;
+    flex-shrink: 0;
   }
   .prof-plo b {
     font-size: 26px;

@@ -398,6 +398,22 @@ textarea:focus,
 .select:focus {
   border-color: var(--chalk);
 }
+/* dropdowns draw their own arrow, 12px in from the right edge: the browser's own arrow sits
+   against the edge whatever the padding */
+select.select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9d5cb' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px 14px;
+  cursor: pointer;
+}
+select.select option {
+  background: var(--table);
+  color: var(--chalk);
+}
 textarea {
   width: 100%;
   font-size: 14px;
@@ -1019,11 +1035,11 @@ label {
 }
 
 /* ------------------------------------------------------------------ workspace (board + panel) */
+/* the panel keeps to the right edge; the board is centred in the space left of it */
 .ws {
   height: 100%;
   display: grid;
-  grid-template-columns: auto var(--panel-w);
-  justify-content: center;
+  grid-template-columns: minmax(0, 1fr) var(--panel-w);
   gap: var(--ws-gap);
   padding: var(--ws-pad);
   overflow: hidden;
@@ -1043,7 +1059,13 @@ label {
 .ws-board {
   display: flex;
   flex-direction: column;
+  align-items: center;
   min-width: 0;
+}
+/* the name row and the key row are exactly as wide as the eval bar plus the board */
+.ws-board > * {
+  width: 100%;
+  max-width: calc(var(--board) + var(--evalbar-w) + 8px);
 }
 .ws-top {
   height: var(--top-h);
@@ -1055,6 +1077,7 @@ label {
 }
 .ws-board-row {
   display: flex;
+  justify-content: center;
   gap: 8px;
 }
 /* keeps the board in the same place on pages/modes without an eval bar */
@@ -2126,6 +2149,10 @@ details.top-moves[open] > summary {
     width: 100%;
     max-width: calc(var(--board) + var(--evalbar-w) + 8px);
   }
+  /* no eval bar on this page: no empty slot for one, so the board sits in the middle */
+  .eval-slot {
+    display: none;
+  }
   .ws-panel {
     min-height: 0;
   }
@@ -2318,6 +2345,15 @@ details.top-moves[open] > summary {
   .typing span {
     opacity: 0.6;
   }
+}
+/* the same, chosen in /settings (Appearance > Motion) */
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
 }
 
 /* Chess pieces must sit exactly inside their square at every board size. The piece wrapper

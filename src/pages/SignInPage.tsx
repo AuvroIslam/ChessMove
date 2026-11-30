@@ -14,7 +14,7 @@ export function SignInPage() {
   const from = (location.state as { from?: string } | null)?.from;
   const backTo = from && from !== "/signin" ? from : "/";
 
-  const [mode, setMode] = useState<Mode>("signin");
+  const [mode, setMode] = useState<Mode>((location.state as { mode?: Mode } | null)?.mode === "signup" ? "signup" : "signin");
   const [name, setNameValue] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

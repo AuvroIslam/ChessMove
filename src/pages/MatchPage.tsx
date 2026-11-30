@@ -2,6 +2,7 @@ import "../styles/pages/runs.css";
 import "../styles/pages/arena.css";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { SaveNudge } from "../components/SaveNudge";
 import { useArena, type ArenaApi, type ArenaItem, type ArenaMode, type MatchInfo } from "../lib/arena";
 import { Note, Panel } from "../components/Workspace";
 import { Icon, IconBadge, type IconName } from "../components/Icon";
@@ -268,6 +269,7 @@ function Playing({ arena, match }: { arena: ArenaApi; match: MatchInfo }) {
       <PlayPhone
         kind={kind === "position" ? "pick" : undefined}
         layout={layout}
+        scoreboard
         bar={scoreboard}
         stage={stage}
         status={
@@ -423,7 +425,7 @@ function EndScreen({ arena }: { arena: ArenaApi }) {
             : gap === 1
               ? "Close one. The next match is a fresh start."
               : "Not your day. The next match is a fresh start.";
-  const unit = mode === "puzzle" ? "solved" : "right";
+  const unit = "solved";
   const mistakes = (n: number) => `${n} ${n === 1 ? "mistake" : "mistakes"}`;
   return (
     <div className="center-page">
@@ -461,6 +463,7 @@ function EndScreen({ arena }: { arena: ArenaApi }) {
             </span>
           </p>
         )}
+        {!friendly && <SaveNudge what="your PLO" back="/arena" />}
         <div className="row">
           <button
             className="btn primary"

@@ -8,6 +8,7 @@ import { getLocalRunBest, type RunType } from "../lib/profiles";
 import { Icon, type IconName } from "../components/Icon";
 import { CountUp, Mascot } from "../components/Fluid";
 import { PuzzleArt, ScaleArt } from "../components/TileArt";
+import { AuthButtons } from "../components/AuthButtons";
 
 export const RUN_INFO: Record<RunType, { to: string; title: string; icon: IconName; short: string; long: string }> = {
   puzzle: {
@@ -52,9 +53,10 @@ export function RunsPage() {
             <h1>Runs</h1>
             <p>Practice on your own. It gets harder as you go, and runs don't change your PLO.</p>
           </div>
+          <AuthButtons />
         </div>
         <div className="runs-grid">
-          <Link to={RUN_INFO.puzzle.to} className="run-card brand puzzle press">
+          <Link to={RUN_INFO.puzzle.to} className="runhub-card brand puzzle press">
             <h2>{RUN_INFO.puzzle.title}</h2>
             <p>{RUN_INFO.puzzle.long}</p>
             <span className="run-best">
@@ -71,7 +73,7 @@ export function RunsPage() {
               Start run
             </span>
           </Link>
-          <Link to={RUN_INFO.position.to} className="run-card position press">
+          <Link to={RUN_INFO.position.to} className="runhub-card position press">
             <h2>{RUN_INFO.position.title}</h2>
             <p>{RUN_INFO.position.long}</p>
             <span className="run-best">
