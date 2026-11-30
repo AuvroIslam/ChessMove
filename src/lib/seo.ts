@@ -14,7 +14,7 @@ export const TAGLINE = "Puzzle. Rank. Learn. Reach your peak.";
 
 const HOME_TITLE = `${SITE_NAME}: Ranked Chess Puzzles, Battles and Lessons`;
 const HOME_DESC =
-  "PeakChess is a free chess puzzle arena. Solve rated puzzles, battle players one on one, climb the leaderboard, and learn openings, middlegames and endgames with an AI coach.";
+  "PeakChess (Peak Chess) is a free chess puzzle arena. Solve rated puzzles, battle players one on one, climb the leaderboard, and learn openings, middlegames and endgames with an AI coach.";
 
 interface Meta {
   title: string;
@@ -26,38 +26,38 @@ interface Meta {
 const PAGES: Record<string, Meta> = {
   "/": { title: HOME_TITLE, description: HOME_DESC },
   "/arena": {
-    title: "Ranked Chess Puzzle Battles",
-    description: "Play ranked one-on-one chess puzzle and position battles against real players, or invite a friend with a link. Win to raise your PLO rating.",
+    title: "Peak Chess Puzzle Battles: Ranked One on One",
+    description: "Peak Chess arena: play ranked one-on-one chess puzzle and position battles against real players, or invite a friend with a link. Win to raise your PLO rating.",
   },
   "/runs": {
-    title: "Puzzle Runs: Solve Until You Miss Three",
-    description: "Endless chess puzzle runs that get harder as you go. Three lives, a best score to beat, and a coach that explains every miss.",
+    title: "Peak Chess Puzzle Runs: Solve Until You Miss Three",
+    description: "Peak Chess puzzle runs: endless chess puzzles that get harder as you go. Three lives, a best score to beat, and a coach that explains every miss.",
   },
   "/runs/puzzle": { title: "Puzzle Run", description: HOME_DESC, noindex: true },
   "/runs/position": { title: "Position Run", description: HOME_DESC, noindex: true },
   "/leaderboard": {
-    title: "Chess Puzzle Leaderboard",
-    description: "The top PeakChess players by PLO rating and best puzzle run scores. See where you stand and climb the ranks.",
+    title: "Peak Chess Puzzle Leaderboard",
+    description: "The top Peak Chess players by PLO rating and best puzzle run scores. See where you stand and climb the ranks.",
   },
   "/learn": {
-    title: "Learn Chess: Openings, Middlegames and Endgames",
-    description: "Free chess lessons for club players: opening lines with the ideas behind them, middlegame plans and endgame drills, with an AI coach.",
+    title: "Peak Chess Learn: Openings, Middlegames and Endgames",
+    description: "Learn chess on Peak Chess with free lessons for club players: opening lines with the ideas behind them, middlegame plans and endgame drills, with an AI coach.",
   },
   "/openings": {
-    title: "Chess Opening Trainer",
-    description: "Learn the main chess openings move by move, with the plans behind each line, then drill them until they stick.",
+    title: "Peak Chess Openings: Opening Trainer",
+    description: "Learn the main chess openings on Peak Chess move by move, with the plans behind each line, then drill them until they stick.",
   },
   "/middlegame": {
-    title: "Middlegame Lessons and Plans",
-    description: "Learn how to evaluate a position, find a plan and spot tactics with short interactive middlegame lessons.",
+    title: "Peak Chess Middlegame Lessons and Plans",
+    description: "Peak Chess middlegame lessons: learn how to evaluate a position, find a plan and spot tactics with short interactive middlegame lessons.",
   },
   "/middlegame/quiz": {
     title: "Which Position Is Better? Chess Quiz",
     description: "Two positions, one question: which side would you rather play? Train your positional judgement with instant feedback.",
   },
   "/endgames": {
-    title: "Chess Endgame Drills",
-    description: "Practise the endgames every player must know, from basic checkmates to king and pawn endings, against the engine.",
+    title: "Peak Chess Endgame Drills",
+    description: "Peak Chess endgames: practise the endgames every player must know, from basic checkmates to king and pawn endings, against the engine.",
   },
   "/tools": {
     title: "Chess Tools: Bots, Practice, Review and Analysis",
@@ -79,15 +79,15 @@ function metaFor(path: string): Meta {
   const [, section, id] = path.split("/");
   if (section === "openings" && id) {
     const o = OPENINGS.find((x) => x.id === id);
-    if (o) return { title: `${o.name}: Opening Trainer`, description: `Learn the ${o.name} move by move, with the plans and ideas behind each line, then drill it on PeakChess.` };
+    if (o) return { title: `${o.name}: Peak Chess Opening Trainer`, description: `Learn the ${o.name} move by move, with the plans and ideas behind each line, then drill it on Peak Chess.` };
   }
   if (section === "middlegame" && id) {
     const l = MIDDLEGAME_LESSONS.find((x) => x.id === id);
-    if (l) return { title: `${l.title}: Middlegame Lesson`, description: `${l.title}. A short interactive chess lesson with positions to solve, on PeakChess.` };
+    if (l) return { title: `${l.title}: Middlegame Lesson`, description: `${l.title}. A short interactive chess lesson with positions to solve, on Peak Chess.` };
   }
   if (section === "endgames" && id) {
     const d = ENDGAME_DRILLS.find((x) => x.id === id);
-    if (d) return { title: `${d.title}: Endgame Drill`, description: `Learn and drill the ${d.title.toLowerCase()} against the engine until you can do it every time, on PeakChess.` };
+    if (d) return { title: `${d.title}: Endgame Drill`, description: `Learn and drill the ${d.title.toLowerCase()} against the engine until you can do it every time, on Peak Chess.` };
   }
   // profiles, match screens, game history and unknown paths
   return { title: SITE_NAME, description: HOME_DESC, noindex: true };
