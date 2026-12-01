@@ -120,7 +120,6 @@ export function LeaderboardPage() {
                 <span className="lb-rank">#</span>
                 <span className="lb-player">Player</span>
                 <span className="lb-plo">PLO</span>
-                <span className="lb-games">Games</span>
               </li>
               {rows.map((r, i) => (
                 <LeaderLine key={r.uid || i} row={r} rank={i + 1} me={r.uid === myUid} />
@@ -171,7 +170,6 @@ export function LeaderLine({ row, rank, me, compact }: { row: LeaderRow; rank: n
       <span className="lb-plo num">
         {ploText(row.plo)}
       </span>
-      {!compact && <span className="lb-games num">{row.games}</span>}
     </li>
   );
 }

@@ -63,7 +63,7 @@
 }
 .lb-row {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 64px 56px;
+  grid-template-columns: 40px minmax(0, 1fr) 64px;
   align-items: center;
   gap: 8px;
   min-height: 46px;
@@ -129,10 +129,6 @@ a.lb-player:hover .lb-name {
 .lb-head .lb-plo {
   font-weight: inherit;
   color: inherit;
-}
-.lb-games {
-  text-align: right;
-  color: var(--pencil);
 }
 /* your row: the green wash with the 3px bar (VISUAL.md: never the wash alone) */
 .lb-row.me {
@@ -594,7 +590,7 @@ a.lb-player:hover .lb-name {
     width: 100%;
   }
   .lb-row {
-    grid-template-columns: 30px minmax(0, 1fr) 56px 46px;
+    grid-template-columns: 30px minmax(0, 1fr) 56px;
     gap: 6px;
     padding: 0 4px;
   }
