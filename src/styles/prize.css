@@ -1,0 +1,245 @@
+/* The leaderboard cash prize: countdown cells, the home pill, the leaderboard card, the announcement modal.
+   Component: src/components/Prize.tsx. */
+
+/* ---------------------------------------------------------------- countdown cells */
+.prize-cells {
+  display: inline-flex;
+  gap: 8px;
+}
+.prize-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 58px;
+  padding: 8px 6px 6px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+}
+.prize-cell b {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+}
+.prize-cell span {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-muted);
+}
+
+/* ---------------------------------------------------------------- home: pill in the Top players head */
+.prize-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--green-wash);
+  color: var(--brand-text);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: background var(--t-fast);
+}
+.prize-pill:hover {
+  background: rgba(129, 182, 76, 0.2);
+}
+.prize-pill .icon {
+  color: var(--book-green);
+}
+.prize-pill b {
+  font-weight: 800;
+}
+.prize-pill .num {
+  color: var(--brand-muted);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- leaderboard: the prize card */
+.prize-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: radial-gradient(120% 140% at 0% 0%, #26451e 0%, var(--brand) 60%, #172b13 100%);
+  color: var(--brand-text);
+}
+.prize-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--book-green);
+}
+.prize-badge.big {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+}
+.prize-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  color: var(--brand-muted);
+}
+.prize-text b {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+}
+
+/* ---------------------------------------------------------------- the announcement modal */
+.prize-modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 9, 8, 0.62);
+  backdrop-filter: blur(3px);
+  animation: prize-fade 200ms ease both;
+}
+.prize-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(440px, 100%);
+  padding: 30px 26px 24px;
+  border-radius: 22px;
+  background: radial-gradient(130% 120% at 0% 0%, #2b4d22 0%, var(--brand) 55%, #142611 100%);
+  color: var(--brand-text);
+  text-align: center;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(228, 241, 213, 0.08);
+  animation: prize-rise 420ms var(--spring) both;
+}
+.prize-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--brand-muted);
+  cursor: pointer;
+}
+.prize-modal-close:hover {
+  background: rgba(0, 0, 0, 0.22);
+  color: #fff;
+}
+.prize-kicker {
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--book-green);
+}
+.prize-modal h2 {
+  margin: 6px 0 0;
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.prize-modal p {
+  margin: 10px 0 18px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--brand-muted);
+}
+.prize-modal p b {
+  color: var(--brand-text);
+}
+.prize-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(300px, 100%);
+  margin-top: 20px;
+}
+.prize-modal-actions .btn {
+  width: 100%;
+  justify-content: center;
+}
+.prize-modal:focus {
+  outline: none;
+}
+
+@keyframes prize-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes prize-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prize-modal-scrim,
+  .prize-modal {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- phones */
+@media (max-width: 640px) {
+  .prize-card {
+    flex-wrap: wrap;
+  }
+  .prize-card .prize-cells {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .prize-card .prize-cell {
+    flex: 1;
+  }
+  .prize-cell {
+    min-width: 0;
+  }
+  .prize-modal {
+    padding: 26px 18px 18px;
+  }
+  .prize-modal h2 {
+    font-size: 26px;
+  }
+}
+
+/* the home card head wraps the pill onto its own line when it doesn't fit */
+.fhead:has(.prize-pill) {
+  flex-wrap: wrap;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  /* phones: "Top players ... See all" stays one row, the pill sits under it */
+  .fhead:has(.prize-pill) .prize-pill {
+    order: 3;
+    margin-left: 0;
+  }
+  .fhead:has(.prize-pill) .fmore {
+    margin-left: auto;
+  }
+}

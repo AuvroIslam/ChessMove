@@ -30,6 +30,7 @@ import { AnalysisPage } from "./pages/AnalysisPage";
 import { FreePracticePage } from "./pages/FreePracticePage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { RouteMeta } from "./lib/seo";
+import { PrizeModal } from "./components/Prize";
 
 const LEARN_PATHS = ["/learn", "/openings", "/middlegame", "/endgames"];
 const TOOL_PATHS = ["/tools", "/play", "/practice", "/review", "/analysis"];
@@ -117,6 +118,7 @@ export function App() {
           </NavLink>
         ))}
       </nav>
+      <PrizeModal />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { BookArt, PuzzleArt, ScaleArt } from "../components/TileArt";
 import { LeaderLine, LeaderSkeleton, useLeaderboard } from "./LeaderboardPage";
 import { HERO_PAIR, HERO_PUZZLE, useRunBests } from "./RunsPage";
 import { AuthButtons } from "../components/AuthButtons";
+import { PrizePill } from "../components/Prize";
 
 type ArenaMode = "puzzle" | "position";
 
@@ -188,6 +189,7 @@ export function HomePage() {
           <section className="fcard home-ranks" aria-label="Top players">
             <div className="fhead">
               <h2>Top players</h2>
+              <PrizePill />
               <Link to="/leaderboard" className="fmore">
                 See all <Icon name="next" size={16} />
               </Link>

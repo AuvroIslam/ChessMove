@@ -5,6 +5,7 @@ import { useAuth } from "../lib/auth";
 import { getLeaderboard, type Profile } from "../lib/profiles";
 import { Icon } from "../components/Icon";
 import { Avatar } from "../components/UserMenu";
+import { PrizeCard } from "../components/Prize";
 
 /** One leaderboard row (a users/{uid} doc). */
 export type LeaderRow = Pick<Profile, "uid" | "name" | "plo" | "provisional" | "games">;
@@ -70,6 +71,8 @@ export function LeaderboardPage() {
             </span>
           )}
         </div>
+
+        <PrizeCard />
 
         {isGuest && available && (
           <div className="card lb-guest">
