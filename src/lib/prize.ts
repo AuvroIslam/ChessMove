@@ -31,12 +31,12 @@ export function useCountdown(): Countdown {
   return countdownAt(now);
 }
 
-/* ---------------------------------------------------------------- the modal: once per 6 hours */
+/* ---------------------------------------------------------------- the modal: once per hour */
 
 const SEEN_COOKIE = "chessmove_prize_seen";
-const SEEN_FOR_S = 6 * 60 * 60;
+const SEEN_FOR_S = 60 * 60;
 
-/** True if the announcement was shown on this browser in the last 6 hours. */
+/** True if the announcement was shown on this browser in the last hour. */
 export function prizeSeenRecently(): boolean {
   try {
     return document.cookie.split(";").some((c) => c.trim().startsWith(`${SEEN_COOKIE}=`));
@@ -45,7 +45,7 @@ export function prizeSeenRecently(): boolean {
   }
 }
 
-/** Remember for 6 hours that the announcement was shown (a cookie that expires on its own). */
+/** Remember for an hour that the announcement was shown (a cookie that expires on its own). */
 export function markPrizeSeen() {
   try {
     const secure = location.protocol === "https:" ? "; Secure" : "";

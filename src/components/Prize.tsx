@@ -1,5 +1,5 @@
 // The leaderboard cash prize: a countdown (home, leaderboard) and a one-time announcement modal.
-// The deadline and the 6-hour cookie live in src/lib/prize.ts. Styles: src/styles/prize.css.
+// The deadline and the 1-hour cookie live in src/lib/prize.ts. Styles: src/styles/prize.css.
 import "../styles/prize.css";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -60,7 +60,9 @@ export function PrizeCard() {
           </>
         ) : (
           <>
-            <b>Finish #1, win {PRIZE.amount}</b>
+            <b>
+              Finish #1, win <span className="prize-hl">{PRIZE.amount}</span>
+            </b>
             <span>Whoever is top of the leaderboard on {PRIZE.endsText} wins it.</span>
           </>
         )}
@@ -74,7 +76,7 @@ export function PrizeCard() {
 const QUIET = ["/arena/match", "/signin"];
 
 /**
- * The announcement, once per browser every 6 hours (a cookie). Shown a moment after the page opens,
+ * The announcement, once per browser every hour (a cookie). Shown a moment after the page opens,
  * never during a match, and not at all once the round has ended.
  */
 export function PrizeModal() {
@@ -123,14 +125,17 @@ export function PrizeModal() {
         <button className="prize-modal-close" onClick={close} aria-label="Close">
           <Icon name="close" size={20} />
         </button>
-        <span className="prize-badge big">
-          <Icon name="trophy" size={34} />
+        <span className="prize-kicker">
+          <Icon name="trophy" size={16} />
+          Leaderboard prize
         </span>
-        <span className="prize-kicker">Leaderboard prize</span>
-        <h2 id={titleId}>Finish #1, win {PRIZE.amount}</h2>
+        <h2 id={titleId} className="prize-hero">
+          <span className="prize-amount">{PRIZE.amount}</span>
+          <span className="prize-for">for whoever finishes #1</span>
+        </h2>
         <p>
-          Whoever is top of the leaderboard on <b>{PRIZE.endsText}</b> wins {PRIZE.amount}.
-          {guest && " Only signed-in players are on the leaderboard, so sign in to compete."}
+          Top of the leaderboard on <b>{PRIZE.endsText}</b> wins it.
+          {guest && " Only signed-in players are ranked, so sign in to compete."}
         </p>
         <Cells c={c} />
         <div className="prize-modal-actions">

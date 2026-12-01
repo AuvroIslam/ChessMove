@@ -102,6 +102,11 @@
   color: #fff;
 }
 
+.prize-hl {
+  color: #c5e89a;
+  font-size: 1.25em;
+}
+
 /* ---------------------------------------------------------------- the announcement modal */
 .prize-modal-scrim {
   position: fixed;
@@ -147,7 +152,10 @@
   color: #fff;
 }
 .prize-kicker {
-  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -161,6 +169,28 @@
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
+  color: #fff;
+}
+/* the $10 is the headline */
+.prize-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.prize-amount {
+  font-size: 112px;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, #f4ffe6 0%, #c5e89a 45%, var(--book-green) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 28px rgba(129, 182, 76, 0.45));
+}
+.prize-for {
+  margin-top: 6px;
+  font-size: 24px;
+  letter-spacing: -0.01em;
   color: #fff;
 }
 .prize-modal p {
@@ -223,8 +253,11 @@
   .prize-modal {
     padding: 26px 18px 18px;
   }
-  .prize-modal h2 {
-    font-size: 26px;
+  .prize-amount {
+    font-size: 92px;
+  }
+  .prize-for {
+    font-size: 21px;
   }
 }
 
