@@ -1,6 +1,24 @@
+<p align="center">
+  <img src="docs/readme/banner.png" alt="PeakChess: ranked chess puzzles, battles and lessons" width="100%">
+</p>
+
 # PeakChess
 
 A chess puzzle site. Race other players in ranked 1v1 puzzle battles, climb the leaderboard, and practise on your own in solo runs. The learning sections (openings, middlegame, endgames, bots, game review, analysis) are still here, under **Learn**.
+
+Live at [peakchess.tech](https://peakchess.tech). There's also an [Android app](https://github.com/AuvroIslam/PeakChessMobile) on the same accounts.
+
+## Features
+
+<img src="docs/readme/arena.png" alt="Arena: ranked puzzle battles, three minutes against a player near your rating" width="100%">
+
+<img src="docs/readme/openings.png" alt="Openings: learn an opening by playing it; the coach explains mistakes and plays lines on the board" width="100%">
+
+<img src="docs/readme/explorer.png" alt="What if?: see and practise the moves real players choose at your level" width="100%">
+
+<img src="docs/readme/middlegame.png" alt="Middlegame: which of two positions is better" width="100%">
+
+<img src="docs/readme/review.png" alt="Game review: import Chess.com or Lichess games, Stockfish reviews every move" width="100%">
 
 ## What's on the site
 
@@ -13,6 +31,8 @@ A chess puzzle site. Race other players in ranked 1v1 puzzle battles, climb the 
 | **Leaderboard** (`/leaderboard`) | Top 100 signed-in players by PLO, your own row highlighted. |
 | **Profile** (`/profile`, `/profile/:uid`) | PLO, wins, losses and draws, best runs and the last 10 matches. Change your name, sign in or sign out here. |
 | **Accounts** (`/signin`) | Play straight away as a guest. Sign in with Google or email later and your PLO and history come with you. |
+| **Your games** (`/review`) | Type a Chess.com or Lichess username (or link it once in Settings) and pick one of your recent games. Stockfish reviews every move, marks inaccuracies, mistakes and blunders, and the coach explains them. You can also paste a PGN. |
+| **Settings** (`/settings`) | Name, linked Chess.com / Lichess accounts, board colours, coordinates, move dots, animation and sound. Signed-in players get the same settings and linked accounts on every device. |
 | **Learn** (`/learn`) | Openings, middlegame lessons and the "which position is better" quiz, endgame drills, bots from about 400 to full strength, game review, analysis and free practice, with Stockfish and an AI coach. XP and levels live here. |
 
 Navigation: the top bar has **Arena, Runs, Leaderboard, Learn**, then your PLO and your account button on the right. On phones a bottom bar has **Home, Arena, Runs, Ranks, Learn**. Old learning URLs (`/openings`, `/middlegame`, `/endgames`, `/play`, `/review`, `/analysis`, `/practice`) still work.
@@ -83,6 +103,7 @@ Nothing in the code changes, only `.env`:
 - **Engine:** Stockfish 19 "lite single-threaded" WASM in a Web Worker (`src/lib/engine.ts`). It runs in the browser, so no special server headers are needed.
 - **Board:** `react-chessboard` with chess.com-style green squares, click-or-drag moves, legal-move dots and arrows; rules via `chess.js`.
 - **Coach:** the browser builds a `[POSITION DATA]` block (FEN, diagram, Stockfish lines, club stats, positional breakdown, and engine checks of any move the student mentions, e.g. "what if Nf6?"). The server (`server/index.ts`) streams Claude's answer back over SSE. Engine data is treated as ground truth so the coach doesn't invent variations.
+- **Game import:** the browser calls Chess.com's [published-data API](https://www.chess.com/news/view/published-data-api) and Lichess's [game export](https://lichess.org/api#tag/Games/operation/apiGamesUser) directly (`src/lib/gameImport.ts`), so no server is involved. Lichess answers "not found" to clients it treats as scripts, so a 404 on the game list is only reported as "no such player" when the profile is missing too. The Android app sends an identifying User-Agent for the same reason.
 - **Content:** `src/data/*.ts`. Run `npm run verify-content` to check every opening move is legal, every lesson answer is approved by Stockfish, quiz answers match the engine, and endgame drills are winning or drawn as claimed.
 
 ## Project layout
@@ -98,6 +119,10 @@ src/pages/                 one file per page
 firestore.rules            who may write what
 scripts/                   content builders, verifiers and tests
 ```
+
+## Android app
+
+[PeakChessMobile](https://github.com/AuvroIslam/PeakChessMobile) is the React Native (Expo) app: the Arena, runs, leaderboard, opening trainer and settings, on the same Firebase accounts and the same API server. The APK is on its [releases page](https://github.com/AuvroIslam/PeakChessMobile/releases).
 
 ## Credits
 

@@ -139,7 +139,19 @@ interface LichessGame {
 
 async function fromLichess(name: string): Promise<ImportedGame[]> {
   const url = `https://lichess.org/api/games/user/${encodeURIComponent(name)}?max=${WANT + 10}&pgnInJson=true&opening=true&finished=true`;
-  const text = await (await get(url, "lichess", name, "application/x-ndjson")).text();
+  let res: Response;
+  try {
+    res = await get(url, "lichess", name, "application/x-ndjson");
+  } catch (e) {
+    // Lichess answers 404 to game exports it won't serve (e.g. from clients it treats as scripts), not only for
+    // unknown players. Only say the player doesn't exist if their profile is missing too.
+    if (e instanceof ImportError && /no Lichess player/.test(e.message)) {
+      await checkPlayer("lichess", name);
+      throw new ImportError(`Lichess didn't send ${name}'s games just now. Try again in a minute.`);
+    }
+    throw e;
+  }
+  const text = await res.text();
   const user = name.toLowerCase();
   const who = (s: LichessSide): ImportedPlayer => ({ name: s.user?.name ?? (s.aiLevel ? `Stockfish level ${s.aiLevel}` : "Anonymous"), rating: s.rating });
   const out: ImportedGame[] = [];
