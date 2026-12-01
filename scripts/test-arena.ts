@@ -69,7 +69,7 @@ const { Match, decideWinner } = await import("../server/arena/match");
 const { adminDb, guestName } = await import("../server/arena/firebase");
 const { solveChance, thinkMs, createBot, BotPlayer, MIN_THINK_MS, BOT_RANGES } = await import("../server/arena/bot");
 const { searchRange, Matchmaker, BOT_AFTER_MS, BOT_JITTER_MS } = await import("../server/arena/matchmaker");
-const { buildSequence } = await import("../server/arena/banks");
+const { buildSequence, motifOf, isTrivial, PUZZLE_LADDER } = await import("../server/arena/banks");
 const { repeatFactor } = await import("../server/arena/firebase");
 const { rateMatch } = await import("../server/arena/glicko2");
 const { FLOOD_HARD, HELLO_PER_MIN, QUEUE_PER_10S } = await import("../server/arena/ws");
@@ -382,6 +382,17 @@ section("Match engine");
     const bank = getPuzzleBank();
     // The first 30 items (1200 to about 2400, where the bank is dense). Near the top of the bank
     // there are few items, so the end of a long sequence repeats more.
+{
+  // puzzle matches: harder start, no free pieces after the warm-ups, motifs mixed
+  const seqs = [...Array(200)].map(() => buildSequence(getPuzzleBank(), 600, 15, Math.random, PUZZLE_LADDER));
+  check("puzzle match starts at 800 or more", seqs.every((q) => q[0].rating >= 740), `${Math.min(...seqs.map((q) => q[0].rating))}`);
+  check("no free-piece or one-move puzzles after the warm-ups", seqs.every((q) => q.slice(3).every((p) => !isTrivial(p))));
+  const rep = seqs.flatMap((q) => q.map((p, k) => q.slice(Math.max(0, k - 3), k).some((o) => motifOf(o) === motifOf(p)))).filter(Boolean).length;
+  check("a motif rarely repeats within 3 puzzles", rep / (seqs.length * 15) < 0.03, `${((100 * rep) / (seqs.length * 15)).toFixed(1)}%`);
+const pseqs = [...Array(200)].map(() => buildSequence(getPositionBank(), 600, 25) as unknown as { concept: string; title: string }[]);
+const backToBack = pseqs.flatMap((q) => q.map((p, k) => k > 0 && q[k - 1].concept === p.concept)).filter(Boolean).length;
+check("positions: same concept rarely twice in a row", backToBack / (pseqs.length * 25) < 0.03, `${((100 * backToBack) / (pseqs.length * 25)).toFixed(1)}%`);
+}
     const s1 = buildSequence(bank, 1200).slice(0, 30).map((x) => x.id);
     const s2 = new Set(buildSequence(bank, 1200).slice(0, 30).map((x) => x.id));
     const shared = s1.filter((id) => s2.has(id)).length;

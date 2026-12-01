@@ -6,7 +6,7 @@ import type { IncomingMessage, Server } from "node:http";
 import type { Duplex } from "node:stream";
 import { randomInt } from "node:crypto";
 import { WebSocket, WebSocketServer } from "ws";
-import { bankFor, buildSequence, getPositionBank, getPuzzleBank, loadBanks, type ArenaMode, type Bank } from "./banks";
+import { bankFor, buildSequence, getPositionBank, getPuzzleBank, loadBanks, POSITION_LADDER, PUZZLE_LADDER, type ArenaMode, type Bank } from "./banks";
 import { createBot } from "./bot";
 import { AuthUnavailable, firebaseAvailable, getUser, loadUser, verifyToken, watchFirebase, type ArenaUser } from "./firebase";
 import { Match, type Item, type Participant, type Send } from "./match";
@@ -123,7 +123,7 @@ export function attachArena(server: Server, opts: { path?: string } = {}): Arena
     const bank = bankFor(mode) as Bank<Item & { id: string }>;
     // the weaker player's level on the item rating scale (PLO 100 plays like a 600 puzzle)
     const skill = Math.min(players[0].plo, players[1].plo) + PLO_TO_PUZZLE;
-    const items = buildSequence(bank, skill);
+    const items = buildSequence(bank, skill, undefined, undefined, mode === "puzzle" ? PUZZLE_LADDER : POSITION_LADDER);
     const match = new Match({
       mode,
       players,

@@ -271,17 +271,86 @@ function lowerBound(items: { rating: number }[], target: number): number {
 }
 
 /**
- * Ranked difficulty (docs/ARENA.md section 6): the first RANKED_WARMUP items are easy warm-ups from the
- * bank's easiest end; then it jumps to a little below the weaker player's level (`skill`, on the item
- * rating scale) and climbs exponentially: slowly at first, faster later. It never falls back below a
- * gentle +10 per item, so new players still climb.
+ * How a ranked match climbs (docs/ARENA.md section 6). `floor` null starts the warm-ups at the bank's
+ * easiest item. After the warm-ups it jumps to `below` points under the weaker player's level and
+ * climbs exponentially, never slower than `step` per item.
+ */
+export interface Ladder {
+  floor: number | null;
+  warmStep: number;
+  step: number;
+  below: number;
+}
+/** Positions: the original gentle ladder. */
+export const POSITION_LADDER: Ladder = { floor: null, warmStep: 40, step: 10, below: 250 };
+/**
+ * Puzzles: Lichess puzzles under about 800 are mostly "take the free piece" or a one-move fork, so
+ * puzzle matches start at 800 and climb at least +25 per puzzle (a new player reaches about 1200 by
+ * the 15th puzzle).
+ */
+export const PUZZLE_LADDER: Ladder = { floor: 800, warmStep: 50, step: 25, below: 120 };
+
+/**
+ * Ranked difficulty: the first RANKED_WARMUP items are warm-ups from the ladder's floor; then it jumps
+ * to a little below the weaker player's level (`skill`, on the item rating scale) and climbs
+ * exponentially: slowly at first, faster later. It never climbs slower than `ladder.step` per item,
+ * so new players still climb.
  */
 export const RANKED_WARMUP = 3;
-export function rankedTarget(min: number, skill: number, i: number): number {
-  if (i < RANKED_WARMUP) return min + i * 40;
-  const gentle = min + (RANKED_WARMUP - 1) * 40 + (i - RANKED_WARMUP + 1) * 10;
-  const fromRank = skill - 250 + 60 * (Math.exp(0.12 * (i - RANKED_WARMUP)) - 1);
+export function rankedTarget(min: number, skill: number, i: number, ladder: Ladder = POSITION_LADDER): number {
+  const floor = Math.max(min, ladder.floor ?? min);
+  if (i < RANKED_WARMUP) return floor + i * ladder.warmStep;
+  const gentle = floor + (RANKED_WARMUP - 1) * ladder.warmStep + (i - RANKED_WARMUP + 1) * ladder.step;
+  const fromRank = skill - ladder.below + 60 * (Math.exp(0.12 * (i - RANKED_WARMUP)) - 1);
   return Math.max(gentle, fromRank);
+}
+
+/* ---------------------------------------------------------------- puzzle variety */
+
+/** Lichess themes grouped into one main motif per puzzle (all mates count as one motif). */
+const MOTIFS: [string, string[]][] = [
+  ["mate", ["mateIn1", "mateIn2", "mateIn3", "mateIn4", "mateIn5", "backRankMate", "smotheredMate", "anastasiaMate", "arabianMate", "bodenMate", "doubleBishopMate", "dovetailMate", "hookMate", "mate"]],
+  ["fork", ["fork"]],
+  ["pin", ["pin"]],
+  ["skewer", ["skewer", "xRayAttack"]],
+  ["discovered", ["discoveredAttack", "doubleCheck"]],
+  ["deflection", ["deflection", "attraction", "capturingDefender", "interference", "clearance"]],
+  ["sacrifice", ["sacrifice"]],
+  ["trapped", ["trappedPiece"]],
+  ["pawn", ["promotion", "advancedPawn", "underPromotion"]],
+  ["quiet", ["quietMove", "zugzwang", "defensiveMove", "intermezzo"]],
+  ["attack", ["exposedKing", "kingsideAttack", "queensideAttack", "attackingF2F7"]],
+  ["hanging", ["hangingPiece"]],
+];
+const themesOf = (item: object): string[] => (item as { themes?: string[] }).themes ?? [];
+export function motifOf(item: object): string {
+  const t = themesOf(item);
+  for (const [m, names] of MOTIFS) if (names.some((n) => t.includes(n))) return m;
+  return "other";
+}
+/** A free piece or a one-move puzzle: fine as a warm-up, too easy after it. */
+export function isTrivial(item: object): boolean {
+  const t = themesOf(item);
+  return t.includes("hangingPiece") || t.includes("oneMove");
+}
+/** A motif is not repeated within this many puzzles when the pool allows it. */
+export const MOTIF_GAP = 3;
+/** Positions: the same concept (material, king safety, ...) not twice within this many items... */
+export const CONCEPT_GAP = 2;
+/** ...and the same opening (or "Endgame") not within this many. */
+export const TITLE_GAP = 3;
+
+/**
+ * The patterns an item shows, each with how many items it should stay away for: a puzzle's motif,
+ * a position's concept and opening. The first one matters most (kept when the pool is thin).
+ */
+export function patternsOf(item: object): [string, number][] {
+  if ("themes" in item) return [[`m:${motifOf(item)}`, MOTIF_GAP]];
+  const o = item as { concept?: string; title?: string };
+  return [
+    [`c:${o.concept ?? ""}`, CONCEPT_GAP],
+    [`t:${o.title ?? ""}`, TITLE_GAP],
+  ];
 }
 
 export const SEQUENCE_LENGTH = 100; // fast players reached 52 of 60 in a 3-minute position match
@@ -301,6 +370,7 @@ export function buildSequence<T extends { rating: number; id: string }>(
   startRating: number,
   count = SEQUENCE_LENGTH,
   random: () => number = Math.random,
+  ladder: Ladder = POSITION_LADDER,
 ): T[] {
   const { items } = bank;
   if (!items.length) return [];
@@ -310,7 +380,7 @@ export function buildSequence<T extends { rating: number; id: string }>(
   const n = Math.min(count, items.length);
   for (let i = 0; i < n; i++) {
     // a few easy warm-ups, then from the players' level, climbing exponentially
-    const target = Math.min(bank.maxRating, rankedTarget(bank.minRating, startRating, i));
+    const target = Math.min(bank.maxRating, rankedTarget(bank.minRating, startRating, i, ladder));
     void start;
     // Walk outwards from the target and collect the unused items within SEQUENCE_WINDOW (up to
     // SEQUENCE_POOL of them), so the same rating rarely gives the same item twice across
@@ -328,7 +398,22 @@ export function buildSequence<T extends { rating: number; id: string }>(
     }
     // Prefer candidates within the window; otherwise the nearest one.
     const close = cands.filter((k) => Math.abs(items[k].rating - target) <= SEQUENCE_WINDOW);
-    const pool = close.length ? close : cands.slice(0, 1);
+    let pool = close.length ? close : cands.slice(0, 1);
+    // Puzzles: after the warm-ups no free pieces or one-movers.
+    if ("themes" in items[pool[0]] && i >= RANKED_WARMUP) {
+      const hard = cands.filter((c) => !isTrivial(items[c]) && Math.abs(items[c].rating - target) <= SEQUENCE_WINDOW * 2);
+      if (hard.length) pool = hard;
+    }
+    // Every mode: keep patterns apart (puzzle motif; position concept and opening), as far as the
+    // nearby items allow. If no item avoids all of them, at least avoid the main one.
+    const seen = (key: string, gap: number) => out.slice(-gap).some((x) => patternsOf(x).some(([k]) => k === key));
+    const fresh = pool.filter((c) => patternsOf(items[c]).every(([k, gap]) => !seen(k, gap)));
+    const freshMain = pool.filter((c) => {
+      const [k, gap] = patternsOf(items[c])[0];
+      return !seen(k, gap);
+    });
+    if (fresh.length) pool = fresh;
+    else if (freshMain.length) pool = freshMain;
     const k = pool[Math.floor(random() * pool.length)];
     used.add(k);
     out.push(items[k]);

@@ -187,10 +187,17 @@ All match logic is **server-authoritative**: the server holds solutions, the clo
 
 ### Match flow
 - 3-second countdown, then **180 seconds**. Both players get the **same sequence** of 100 items
-  (`rankedTarget`): the first **3 are easy** warm-ups from the bank's easiest end (+40 each), then it jumps
-  to a little below the weaker player's level (min PLO + 500 - 250) and climbs **exponentially**
-  (`+60 * (e^(0.12 * (i - 3)) - 1)`), never slower than +10 per item. Solo runs keep their own gentle
-  curve (`src/lib/curve.ts`).
+  (`rankedTarget`): the first **3 are warm-ups**, then it jumps to a little below the weaker player's
+  level and climbs **exponentially** (`+60 * (e^(0.12 * (i - 3)) - 1)`), never slower than a minimum step.
+  - **Puzzles** (`PUZZLE_LADDER`): warm-ups at 800, 850, 900; then from min PLO + 500 - 120, at least
+    +25 per puzzle (a new player reaches about 1200 by the 15th). After the warm-ups there are no
+    `hangingPiece` or `oneMove` puzzles, and no main motif (mate, fork, pin, skewer, discovered attack,
+    deflection, sacrifice, ...: `motifOf`) repeats within 3 puzzles while nearby puzzles allow it.
+  - **Positions** (`POSITION_LADDER`): warm-ups from the bank's easiest end (+40 each); then from
+    min PLO + 500 - 250, at least +10 per item. The same concept (material, king safety, active
+    pieces, ...) never comes twice in a row and the same opening (or "Endgame") not within 3 items,
+    while nearby items allow it (`patternsOf`). Patterns still recur in a match, just not back to back.
+  Solo runs keep their own gentle curve (`src/lib/curve.ts`).
 - Puzzle items: the client gets `fen` + `setup` (never the solution). The client sends each of its moves;
   the server answers correct/incorrect and, if the puzzle continues, the opponent's reply. Any correct
   solver move that gives **checkmate** also counts as correct (puzzles can have alternative mates).
