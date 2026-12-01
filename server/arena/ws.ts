@@ -105,6 +105,20 @@ export function attachArena(server: Server, opts: { path?: string } = {}): Arena
     if (roomOf.get(r.hostUid) === code) roomOf.delete(r.hostUid);
   };
 
+  /**
+   * Bot matches in a row per player: each next bot is tougher (BOT_RANGES in bot.ts). A match against
+   * a person, or half an hour without a bot match, starts the count again. Kept in memory only.
+   */
+  const botStreak = new Map<string, { n: number; at: number }>();
+  const BOT_STREAK_RESET_MS = 30 * 60 * 1000;
+  const nextBotStreak = (uid: string): number => {
+    const now = Date.now();
+    for (const [k, v] of botStreak) if (now - v.at > BOT_STREAK_RESET_MS) botStreak.delete(k);
+    const n = botStreak.get(uid)?.n ?? 0;
+    botStreak.set(uid, { n: n + 1, at: now });
+    return n;
+  };
+
   const startMatch = (mode: ArenaMode, players: [Participant, Participant], conns2: (Conn | null)[], rated = true) => {
     const bank = bankFor(mode) as Bank<Item & { id: string }>;
     // the weaker player's level on the item rating scale (PLO 100 plays like a 600 puzzle)
@@ -160,12 +174,14 @@ export function attachArena(server: Server, opts: { path?: string } = {}): Arena
     },
     onPair(mode, a, b) {
       if (!a.player.user || !b.player.user) return;
+      botStreak.delete(a.uid);
+      botStreak.delete(b.uid);
       startMatch(mode, [participant(a.player.user), participant(b.player.user)], [a.player, b.player]);
     },
     onBot(mode, e) {
       const u = e.player.user;
       if (!u) return;
-      const bot = createBot(u.rating.rating);
+      const bot = createBot(u.rating.rating, nextBotStreak(e.uid));
       const botP: Participant = {
         uid: bot.uid,
         name: bot.name,

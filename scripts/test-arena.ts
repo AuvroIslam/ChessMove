@@ -67,7 +67,7 @@ const { attachArena } = await import("../server/arena/ws");
 const { getPuzzleBank, getPositionBank, refreshBanks } = await import("../server/arena/banks");
 const { Match, decideWinner } = await import("../server/arena/match");
 const { adminDb, guestName } = await import("../server/arena/firebase");
-const { solveChance, thinkMs, createBot, BotPlayer, MIN_THINK_MS } = await import("../server/arena/bot");
+const { solveChance, thinkMs, createBot, BotPlayer, MIN_THINK_MS, BOT_RANGES } = await import("../server/arena/bot");
 const { searchRange, Matchmaker, BOT_AFTER_MS, BOT_JITTER_MS } = await import("../server/arena/matchmaker");
 const { buildSequence } = await import("../server/arena/banks");
 const { repeatFactor } = await import("../server/arena/firebase");
@@ -326,6 +326,16 @@ section("Match engine");
   check("bot thinks about 20 s on hard items", medHard > 18000 && medHard < 21000, `${medHard} ms`);
   const bots = [...Array(500)].map(() => createBot(1500));
   check("bot rating within +-150", bots.every((b) => Math.abs(b.rating - 1500) <= 150));
+  {
+    // each next bot in a row is tougher: 1st within +-150, 2nd up to +225, 3rd and later up to +300
+    const avg = (xs: { rating: number }[]) => xs.reduce((t, b) => t + b.rating, 0) / xs.length;
+    const second = [...Array(500)].map(() => createBot(1500, 1));
+    const third = [...Array(500)].map(() => createBot(1500, 2));
+    const tenth = [...Array(500)].map(() => createBot(1500, 9));
+    check("2nd bot in a row: -150 to +225", second.every((b) => b.rating - 1500 >= -150 && b.rating - 1500 <= BOT_RANGES[1]));
+    check("3rd+ bot in a row: -150 to +300", [...third, ...tenth].every((b) => b.rating - 1500 >= -150 && b.rating - 1500 <= BOT_RANGES[2]));
+    check("each next bot in a row is tougher", avg(bots) < avg(second) - 50 && avg(second) < avg(third) - 50, `${avg(bots).toFixed(0)} / ${avg(second).toFixed(0)} / ${avg(third).toFixed(0)}`);
+  }
   check("bot names look like guests", bots.every((b) => /^Guest\d{4}$/.test(b.name)));
   check(
     "bot uid looks like a Firebase uid and its name comes from it like a guest's",

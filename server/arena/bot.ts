@@ -39,9 +39,22 @@ export function normal(random: () => number = Math.random): number {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
-/** A bot near the player's rating: player + normal(0, 60), clamped to +-150. */
-export function createBot(playerRating: number, random: () => number = Math.random): BotProfile {
-  const offset = Math.max(-150, Math.min(150, normal(random) * 60));
+/**
+ * How far above the player a bot may be, by how many bot matches the player has had in a row
+ * (1st, 2nd, 3rd and later). Each next bot in a row is tougher: it may be rated higher and is
+ * on average higher (the middle of the range moves up with it).
+ */
+export const BOT_RANGES = [150, 225, 300];
+
+/**
+ * A bot near the player's rating. The first bot in a row is player + normal(0, 60), clamped to +-150;
+ * the 2nd is centred 75 above and can be up to +225, the 3rd and later 150 above and up to +300.
+ * `streak` is how many bot matches in a row the player had before this one.
+ */
+export function createBot(playerRating: number, streak = 0, random: () => number = Math.random): BotProfile {
+  const range = BOT_RANGES[Math.min(Math.max(0, streak), BOT_RANGES.length - 1)];
+  const centre = range - BOT_RANGES[0];
+  const offset = Math.max(-BOT_RANGES[0], Math.min(range, centre + normal(random) * 60));
   const rating = Math.max(RATING_FLOOR, playerRating + offset);
   // Most guests have played a few games or none, so the deviation is usually high.
   const rd = random() < 0.65 ? 140 + random() * 160 : 70 + random() * 40;
@@ -109,7 +122,7 @@ export class BotPlayer {
     const strength = p.strength ?? p.rating;
     // PLO and item ratings are on different scales (PLO 100 plays like a 600 puzzle)
     const correct = this.random() < Math.min(MAX_SOLVE_CHANCE, solveChance(itemRating, strength + PLO_TO_PUZZLE));
-    let ms = thinkMs(itemRating, strength, this.random) * (p.pace ?? 1);
+    let ms = thinkMs(itemRating, strength + PLO_TO_PUZZLE, this.random) * (p.pace ?? 1);
     if (kind === "position") ms *= POSITION_PACE;
     // A miss tends to come a little sooner than a careful solve (a hasty move or a guess).
     if (!correct) ms *= 0.6 + 0.3 * this.random();

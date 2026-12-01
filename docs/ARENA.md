@@ -176,7 +176,10 @@ All match logic is **server-authoritative**: the server holds solutions, the clo
   - Bot name and uid: a random 28-character uid in the Firebase alphabet, and the name made from it the
     same way as a guest's (`Guest` + 4 digits). The client can't tell it apart, even later from
     `matches/*`.
-  - Bot rating: the player's rating + normal(0, 60), clamped to ±150.
+  - Bot rating: the player's rating + normal(0, 60), clamped to ±150. Each next bot in a row is
+    tougher: the 2nd is centred 75 above the player and can be up to +225, the 3rd and later centred
+    150 above and up to +300 (never more than 150 below). A match against a person, or 30 minutes
+    without a bot match, starts the count again (kept in server memory, so a restart resets it too).
   - Per puzzle, the bot "thinks" for a log-normal time (median 7s for easy puzzles up to 20s for hard,
     relative to its rating) and solves with probability `1 / (1 + 10^((puzzleRating - botRating) / 400))`;
     otherwise it makes a mistake (counted like a human mistake) and moves on. Its progress is sent to the
