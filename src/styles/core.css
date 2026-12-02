@@ -2153,8 +2153,10 @@ details.top-moves[open] > summary {
   .eval-slot {
     display: none;
   }
+  /* the panel row grows with its content: min-height 0 let the grid squeeze it to what was left
+     of the screen, and everything under the first few lines spilled out of the card */
   .ws-panel {
-    min-height: 0;
+    min-height: auto;
   }
   /* the panel grows with its content instead of scrolling inside itself (sticky needs no clipping) */
   .ws-panel > .panel {
@@ -2412,4 +2414,69 @@ details.top-moves[open] > summary {
 }
 .note-title .turn-chip {
   margin-left: auto;
+}
+
+/* ------------------------------------------------------------------ "Show best move" switch (practice, review) */
+.best-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: var(--raised);
+  color: var(--chalk);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.best-switch .icon {
+  color: var(--pencil);
+}
+.best-switch.on .icon {
+  color: var(--book-green);
+}
+.best-switch-detail {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+  font-size: 13.5px;
+  color: var(--pencil);
+}
+.best-switch-detail b {
+  color: var(--chalk);
+}
+.best-switch-track {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 26px;
+  border-radius: 13px;
+  background: rgba(0, 0, 0, 0.35);
+  transition: background-color 200ms var(--ease);
+}
+.best-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--chalk-2);
+  transition: transform 260ms var(--spring);
+}
+.best-switch.on .best-switch-track {
+  background: var(--book-green);
+}
+.best-switch.on .best-switch-track::after {
+  transform: translateX(16px);
+  background: #fff;
+}
+.best-switch:focus-visible {
+  outline: 2px solid var(--chalk);
+  outline-offset: 2px;
 }

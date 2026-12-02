@@ -12,10 +12,13 @@ import { CoachSheet, Note, Panel, PanelHead, Workspace } from "../components/Wor
 import { Icon } from "../components/Icon";
 import { ArtBoard, Mascot, Seg } from "../components/Fluid";
 import { GameRows, reviewLabel } from "../components/ImportedGames";
+import { LookalikeHint } from "../components/LookalikeHint";
+import { BestMoveSwitch } from "../components/BestMoveSwitch";
+import { useSettings } from "../lib/settings";
 import { checkPlayer, fetchLinkedGames, getLinked, ImportError, linkedSites, setLinked, SITE_LABEL, useLinked, type GameSite, type ImportedGame, type Linked } from "../lib/gameImport";
 import type { CoachAsk } from "../components/CoachChat";
 import type { CoachContext } from "../lib/coach";
-import { useArrowKeys, useEngine } from "../lib/hooks";
+import { useAnalysis, useArrowKeys, useEngine } from "../lib/hooks";
 import { CancelledError, type Analysis, type Score } from "../lib/engine";
 import {
   CLASS_META,
@@ -351,6 +354,19 @@ export function ReviewPage() {
             <span className="small">{fetchError}</span>
           </Note>
         )}
+        {!fetching &&
+          sites.map((s) => (
+            <LookalikeHint
+              key={s}
+              site={s}
+              name={linked[s]}
+              onUse={(n) => {
+                setLinked(s, n);
+                if (s === site) setUser(n);
+                void loadLinked(getLinked());
+              }}
+            />
+          ))}
         {error && !showPaste && (
           <Note tone="bad" icon="warning" title="Couldn't review this game">
             <span className="small">{error}</span>
@@ -452,7 +468,9 @@ function ReviewView({ review, onBack }: { review: Review; onBack: () => void }) 
   const [ply, setPlyRaw] = useState(0);
   const [orientation, setOrientation] = useState<"white" | "black">(review.mySide === "b" ? "black" : "white");
   const [retry, setRetryRaw] = useState<{ fen: string; result?: string; ok?: boolean; from?: string; to?: string } | null>(null);
-  const [showBest, setShowBest] = useState(true);
+  const { showBest } = useSettings();
+  /** "What if": the player's own moves from game position `ply` (a side line; the game is untouched). */
+  const [whatIf, setWhatIf] = useState<{ ply: number; moves: { san: string; from: string; to: string; fen: string }[] } | null>(null);
   const [coachOpen, setCoachOpen] = useState(false);
   const [autoAsk, setAutoAsk] = useState<CoachAsk | null>(null);
   const checker = useEngine();
@@ -461,17 +479,29 @@ function ReviewView({ review, onBack }: { review: Review; onBack: () => void }) 
   const setRetry = (r: typeof retry) => {
     retryId.current++;
     setRetryRaw(r);
+    if (r) setWhatIf(null);
   };
   const max = review.moves.length;
   const setPly = (n: number) => {
     setRetry(null);
+    setWhatIf(null);
     setPlyRaw(Math.max(0, Math.min(max, n)));
   };
   useArrowKeys({ left: () => setPly(ply - 1), right: () => setPly(ply + 1), home: () => setPly(0), end: () => setPly(max) });
 
   const move = ply > 0 ? review.moves[ply - 1] : null;
-  const fen = retry ? retry.fen : ply === 0 ? review.startFen : review.moves[ply - 1].fenAfter;
-  const score = retry ? null : review.scores[ply];
+  const gameFen = ply === 0 ? review.startFen : review.moves[ply - 1].fenAfter;
+  const whatIfFen = whatIf ? (whatIf.moves.at(-1)?.fen ?? gameFen) : null;
+  const fen = retry ? retry.fen : (whatIfFen ?? gameFen);
+  // the engine follows a what-if line live
+  const { analysis: wiRaw, thinking: wiThinking } = useAnalysis(checker, whatIfFen ?? gameFen, { enabled: Boolean(whatIf), multipv: 1, depth: 16 });
+  const wi = whatIf && wiRaw && wiRaw.fen === whatIfFen ? wiRaw : null;
+  const wiBestUci = wi?.lines[0]?.moves[0] ?? wi?.bestMove ?? null;
+  const wiBestSan = wiBestUci && whatIfFen ? uciLineToSan(whatIfFen, [wiBestUci])[0] : undefined;
+  const score = retry ? null : whatIf ? (wi?.lines[0]?.score ?? null) : review.scores[ply];
+  // the engine's best move in the game position on the board (what to play next)
+  const nextBest = !whatIf && !retry && ply < max ? review.moves[ply] : null;
+  const nextBestSan = nextBest?.bestLine[0];
   const classes = review.moves.map((m) => m.cls);
 
   const counts = useMemo(() => {
@@ -483,8 +513,33 @@ function ReviewView({ review, onBack }: { review: Review; onBack: () => void }) 
   const nextMistakeIdx = review.moves.findIndex((m, idx) => idx >= ply && IS_ERROR(m.cls));
 
   const arrows: Arrow[] = [];
-  if (!retry && move && showBest && move.bestUci && move.cls !== "best" && move.cls !== "book") {
-    arrows.push({ startSquare: move.bestUci.slice(0, 2), endSquare: move.bestUci.slice(2, 4), color: ARROW.best });
+  const arrow = (u: string | null | undefined) => {
+    if (u) arrows.push({ startSquare: u.slice(0, 2), endSquare: u.slice(2, 4), color: ARROW.best });
+  };
+  if (whatIf) {
+    if (showBest) arrow(wiBestUci);
+  } else if (!retry) {
+    // switch on: the best move here (what to play next); off: after a mistake, what should have been played
+    if (showBest) arrow(nextBest?.bestUci);
+    else if (move && move.cls !== "best" && move.cls !== "book") arrow(move.bestUci);
+  }
+
+  /** A move on the board outside a retry starts or extends a what-if line from the shown position. */
+  function onWhatIfMove(from: Square, to: Square, promotion?: string) {
+    const g = new Chess(fen);
+    let san: string;
+    try {
+      san = g.move({ from, to, promotion }).san;
+    } catch {
+      return false;
+    }
+    playMoveSound(san);
+    const entry = { san, from, to, fen: g.fen() };
+    setWhatIf((w) => (w ? { ...w, moves: [...w.moves, entry] } : { ply, moves: [entry] }));
+    return true;
+  }
+  function undoWhatIf() {
+    setWhatIf((w) => (w && w.moves.length > 1 ? { ...w, moves: w.moves.slice(0, -1) } : null));
   }
 
   function nextMistake() {
@@ -591,8 +646,60 @@ function ReviewView({ review, onBack }: { review: Review; onBack: () => void }) 
     </PanelHead>
   );
 
+  const whatIfText = whatIf
+    ? (() => {
+        const first = new Chess(gameFen);
+        let n = Number(first.fen().split(" ")[5]);
+        let white = first.turn() === "w";
+        return whatIf.moves
+          .map((m, i) => {
+            const label = white ? `${n}. ${m.san}` : i === 0 ? `${n}... ${m.san}` : m.san;
+            if (!white) n++;
+            white = !white;
+            return label;
+          })
+          .join(" ");
+      })()
+    : "";
+
   const body = (
     <>
+      <BestMoveSwitch
+        detail={
+          whatIf ? (
+            wiBestSan ? (
+              <>
+                Best here: <b>{wiBestSan}</b>
+              </>
+            ) : wiThinking ? (
+              "Thinking…"
+            ) : null
+          ) : nextBestSan ? (
+            <>
+              Best here: <b>{nextBestSan}</b>
+            </>
+          ) : null
+        }
+      />
+      {whatIf && (
+        <Note tone="info" icon="review" title="What if…">
+          <div className="small">
+            <b>{whatIfText}</b>
+            <span className="muted"> {wi ? `· ${formatScore(wi.lines[0]?.score)}` : wiThinking ? "· engine thinking…" : ""}</span>
+          </div>
+          <div className="small muted" style={{ marginTop: 4 }}>
+            Your own line from this position. Keep playing moves for either side; the game itself is unchanged.
+          </div>
+          <div className="row wrap" style={{ marginTop: 8 }}>
+            <button className="btn small" onClick={undoWhatIf}>
+              <Icon name="takeback" size={15} /> Undo
+            </button>
+            <button className="btn small" onClick={() => setWhatIf(null)}>
+              <Icon name="back" size={15} /> Back to the game
+            </button>
+          </div>
+        </Note>
+      )}
       {move && meta ? (
         <div className="rv-move" style={{ borderLeftColor: meta.color }}>
           <div className="rv-move-head">
@@ -612,15 +719,6 @@ function ReviewView({ review, onBack }: { review: Review; onBack: () => void }) 
               <span className="grow">
                 Best was <b>{move.bestLine[0]}</b> <span className="muted">{formatLine(move.fenBefore, move.bestLine)}</span>
               </span>
-              <button
-                className="btn ghost icon-only small"
-                onClick={() => setShowBest((s) => !s)}
-                title={showBest ? "Hide the green arrow" : "Show the best move as an arrow"}
-                aria-label={showBest ? "Hide best-move arrow" : "Show best-move arrow"}
-                aria-pressed={showBest}
-              >
-                <Icon name={showBest ? "show" : "hide"} size={16} />
-              </button>
             </div>
           )}
           <div className="row wrap">
@@ -644,7 +742,8 @@ function ReviewView({ review, onBack }: { review: Review; onBack: () => void }) 
           <span className="small">
             {mistakeCount
               ? `Found ${mistakeCount} ${mistakeCount === 1 ? "mistake" : "mistakes"}. Press "Next mistake" below to jump to the first one, or step through with the arrows.`
-              : "No real mistakes found. Step through the game with the arrows."}
+              : "No real mistakes found. Step through the game with the arrows."}{" "}
+            Play your own moves on the board any time to see what would have happened.
           </span>
         </Note>
       )}
@@ -731,11 +830,21 @@ function ReviewView({ review, onBack }: { review: Review; onBack: () => void }) 
         <Board
           fen={fen}
           orientation={orientation}
-          lastMove={retry ? (retry.from ? [retry.from, retry.to!] : null) : move ? [move.from, move.to] : null}
+          lastMove={
+            retry
+              ? retry.from
+                ? [retry.from, retry.to!]
+                : null
+              : whatIf
+                ? [whatIf.moves[whatIf.moves.length - 1].from, whatIf.moves[whatIf.moves.length - 1].to]
+                : move
+                  ? [move.from, move.to]
+                  : null
+          }
           arrows={arrows}
-          movable={retryWaiting ? (move?.color === "w" ? "white" : "black") : "none"}
-          onMove={onRetryMove}
-          highlights={move && !retry && meta && move.cls !== "book" ? { [move.to]: { boxShadow: `inset 0 0 0 4px ${meta.color}` } } : undefined}
+          movable={retryWaiting ? (move?.color === "w" ? "white" : "black") : retry ? "none" : new Chess(fen).turn() === "w" ? "white" : "black"}
+          onMove={retry ? onRetryMove : onWhatIfMove}
+          highlights={move && !retry && !whatIf && meta && move.cls !== "book" ? { [move.to]: { boxShadow: `inset 0 0 0 4px ${meta.color}` } } : undefined}
         />
       }
       controls={

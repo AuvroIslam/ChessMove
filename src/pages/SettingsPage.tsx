@@ -10,6 +10,7 @@ import { checkPlayer, ImportError, setLinked, SITE_LABEL, useLinked, type GameSi
 import { BOARD_THEMES, resetSettings, updateSettings, useSettings, type BoardTheme } from "../lib/settings";
 import { isMuted, playMoveSound, setMuted, sounds } from "../lib/sound";
 import { Icon, type IconName } from "../components/Icon";
+import { LookalikeHint } from "../components/LookalikeHint";
 import { MiniBoard } from "../components/MiniBoard";
 import { Seg } from "../components/Fluid";
 import { Avatar } from "../components/UserMenu";
@@ -206,6 +207,7 @@ function SiteCard({ site }: { site: GameSite }) {
           </span>
         )}
       </div>
+      <LookalikeHint site={site} name={name} onUse={(n) => setLinked(site, n)} />
       {!name && (
         <form className="set-site-form" onSubmit={connect}>
           <input
@@ -261,6 +263,9 @@ function BoardTab() {
         </Row>
         <Row title="Highlight the last move" text="Colour the squares the last move went from and to.">
           <Switch on={s.lastMove} onChange={(v) => updateSettings({ lastMove: v })} label="Highlight the last move" />
+        </Row>
+        <Row title="Show the best move" text="In practice and game review, always show the engine's best move.">
+          <Switch on={s.showBest} onChange={(v) => updateSettings({ showBest: v })} label="Show the best move" />
         </Row>
         <Row title="Piece animation">
           <Seg

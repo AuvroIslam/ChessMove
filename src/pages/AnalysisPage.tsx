@@ -12,7 +12,7 @@ import { CoachSheet, Note, Panel, PanelHead, Workspace } from "../components/Wor
 import type { CoachAsk } from "../components/CoachChat";
 import { Icon } from "../components/Icon";
 import { useAnalysis, useArrowKeys, useEngine, useExplorer } from "../lib/hooks";
-import { useGame } from "../lib/useGame";
+import { sansToMoves, useGame, type PlayedMove } from "../lib/useGame";
 import { bookMoves, type BandId } from "../lib/explorer";
 import { START_FEN, uciLineToSan } from "../lib/chessUtils";
 import { sounds } from "../lib/sound";
@@ -24,6 +24,32 @@ function readFen(text: string): { fen: string } | { error: string } {
   const r = checkFen(text);
   if (r.fen) return { fen: new Chess(r.fen).fen() };
   return { error: r.error ?? "That FEN isn't valid." };
+}
+
+/**
+ * A pasted game: a full PGN (headers and all, even squashed onto one line by the input box) or a
+ * bare move list ("1. e4 e5 2. Nf3"). Returns the start position and the moves, or null.
+ */
+function readPgn(text: string): { startFen: string; moves: PlayedMove[] } | null {
+  const t = text
+    .trim()
+    .replace(/\]\s*\[/g, "]\n[") // headers on their own lines
+    .replace(/\]\s*(?=[^\s[])/, "]\n\n"); // a blank line before the moves
+  if (!/\b(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8]|O-O(?:-O)?)\b/.test(t)) return null;
+  const g = new Chess();
+  try {
+    g.loadPgn(t);
+  } catch {
+    return null;
+  }
+  const sans = g.history();
+  if (!sans.length) return null;
+  const startFen = g.getHeaders().FEN || START_FEN;
+  try {
+    return { startFen, moves: sansToMoves(startFen, sans) };
+  } catch {
+    return null;
+  }
 }
 
 export function AnalysisPage() {
@@ -69,7 +95,16 @@ export function AnalysisPage() {
   function loadFen() {
     const r = readFen(fenInput);
     if ("error" in r) {
-      setFenError(r.error);
+      // not a FEN: maybe a whole game. Load it with every move, at the final position.
+      const pgn = readPgn(fenInput);
+      if (!pgn) {
+        setFenError(`${r.error} You can also paste a whole game (PGN) or a move list like "1. e4 e5 2. Nf3".`);
+        return;
+      }
+      game.load(pgn.startFen, pgn.moves);
+      setOrientation(pgn.startFen.split(" ")[1] === "w" ? "white" : "black");
+      setFenError("");
+      setFenInput("");
       return;
     }
     game.reset(r.fen);
@@ -126,7 +161,7 @@ export function AnalysisPage() {
           loadFen();
         }}
       >
-        <input className="input grow" value={fenInput} onChange={(e) => setFenInput(e.target.value)} placeholder="Paste a FEN to set up a position" aria-label="FEN" spellCheck={false} />
+        <input className="input grow" value={fenInput} onChange={(e) => setFenInput(e.target.value)} placeholder="Paste a FEN or a whole game (PGN)" aria-label="FEN or PGN" spellCheck={false} />
         <button className="btn" disabled={!fenInput.trim()}>
           Load
         </button>

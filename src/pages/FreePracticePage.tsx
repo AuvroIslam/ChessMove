@@ -4,6 +4,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Chess, type Square } from "chess.js";
 import type { Arrow } from "react-chessboard";
 import { ARROW, Board } from "../components/Board";
+import { BestMoveSwitch } from "../components/BestMoveSwitch";
+import { useSettings } from "../lib/settings";
 import { EditorBoard, EditorOptions, EditorPalette, checkFen, looksLikeFen, useBoardEditor } from "../components/BoardEditor";
 import { EvalBar } from "../components/EvalBar";
 import { ClassBadge, MoveList, NavButtons } from "../components/MoveList";
@@ -455,6 +457,7 @@ function Practice({ origin, side, onBack }: { origin: Origin; side: Side; onBack
   const [showLines, setShowLines] = useState(false);
   const [showBreakdown, setShowBreakdown] = useState(false);
   const [revealedFen, setRevealedFen] = useState<string | null>(null);
+  const { showBest } = useSettings();
   const [hintFen, setHintFen] = useState<string | null>(null);
   const [judgments, setJudgments] = useState<Record<number, Judgment>>({});
   // move checks still running, by token (the student's and the opponent's can overlap)
@@ -661,7 +664,7 @@ function Practice({ origin, side, onBack }: { origin: Origin; side: Side; onBack
   const prevUserJ = previousUserIdx >= 0 ? judgments[previousUserIdx] : undefined;
   const shownJudgment = userJudgment ?? (prevUserJ && prevUserJ.fenAfter === game.moves[previousUserIdx]?.fen && prevUserJ.color === userColor ? prevUserJ : undefined);
   const currentOpp = oppInfo && oppInfo.fenAfter === game.fen ? oppInfo : null;
-  const revealed = revealedFen === game.fen && bestReady;
+  const revealed = (showBest || revealedFen === game.fen) && bestReady;
   const hinted = hintFen === game.fen && bestReady;
   const classes = game.moves.map((m, i) => (judgments[i]?.fenAfter === m.fen ? judgments[i].cls : null));
   // "Checking your move..." only while the check of the student's latest move (on this branch) is running
@@ -759,6 +762,8 @@ function Practice({ origin, side, onBack }: { origin: Origin; side: Side; onBack
           </div>
         </Note>
       )}
+
+      {!gameOver && <BestMoveSwitch />}
 
       {/* 1. Whose turn is it, and what can I do? (always first: the current step) */}
       {!gameOver &&

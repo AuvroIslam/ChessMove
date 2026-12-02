@@ -21,6 +21,8 @@ export interface Settings {
   moveDots: boolean;
   /** yellow on the last move's squares */
   lastMove: boolean;
+  /** practice and review: always show the engine's best move (an arrow and its name) */
+  showBest: boolean;
   /** how pieces slide */
   animation: "normal" | "fast" | "off";
   /** sound effects, 0 (silent) to 1 */
@@ -34,6 +36,7 @@ const DEFAULTS: Settings = {
   coordinates: true,
   moveDots: true,
   lastMove: true,
+  showBest: false,
   animation: "normal",
   volume: 0.8,
   motion: "full",
@@ -47,9 +50,9 @@ export function cleanSettings(raw: Partial<Settings> | null | undefined): Settin
   if (!(s.board in BOARD_THEMES)) s.board = DEFAULTS.board;
   if (!["normal", "fast", "off"].includes(s.animation)) s.animation = DEFAULTS.animation;
   if (!["full", "reduced"].includes(s.motion)) s.motion = DEFAULTS.motion;
-  for (const k of ["coordinates", "moveDots", "lastMove"] as const) if (typeof s[k] !== "boolean") s[k] = DEFAULTS[k];
+  for (const k of ["coordinates", "moveDots", "lastMove", "showBest"] as const) if (typeof s[k] !== "boolean") s[k] = DEFAULTS[k];
   s.volume = Math.min(1, Math.max(0, Number(s.volume) || 0));
-  return { board: s.board, coordinates: s.coordinates, moveDots: s.moveDots, lastMove: s.lastMove, animation: s.animation, volume: s.volume, motion: s.motion };
+  return { board: s.board, coordinates: s.coordinates, moveDots: s.moveDots, lastMove: s.lastMove, showBest: s.showBest, animation: s.animation, volume: s.volume, motion: s.motion };
 }
 
 function load(): Settings {

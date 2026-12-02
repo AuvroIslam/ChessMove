@@ -286,3 +286,72 @@ export async function fetchLinkedGames(l: Linked): Promise<{ games: ImportedGame
   games.sort((a, b) => b.endedAt - a.endedAt);
   return { games: games.slice(0, WANT), errors };
 }
+
+/* ---------------------------------------------------------------- lookalike usernames */
+
+/** Characters people mix up when typing a username (0 and O, 1 and l and I). Names are case-insensitive. */
+const LOOKALIKE: Record<string, string[]> = { o: ["0"], "0": ["o"], l: ["1", "i"], i: ["1", "l"], "1": ["l", "i"] };
+const MAX_LOOKALIKES = 6;
+/** An account counts as quiet if it has not been online for this long. */
+const QUIET_MS = 30 * 24 * 3600 * 1000;
+
+function lookalikesOf(name: string): string[] {
+  const s = name.toLowerCase();
+  const out = new Set<string>();
+  // every 0/O swapped at once (the usual mistake), then one character at a time
+  if (/[o0]/.test(s)) out.add(s.replace(/[o0]/g, (c) => (c === "o" ? "0" : "o")));
+  [...s].forEach((c, i) => (LOOKALIKE[c] ?? []).forEach((r) => out.add(s.slice(0, i) + r + s.slice(i + 1))));
+  out.delete(s);
+  return [...out].slice(0, MAX_LOOKALIKES);
+}
+
+/** When the player was last online, in ms, or null if there is no such player. */
+async function lastOnline(site: GameSite, name: string): Promise<{ name: string; at: number } | null> {
+  try {
+    if (site === "chesscom") {
+      const res = await fetch(`https://api.chess.com/pub/player/${name.toLowerCase()}`, { headers: { Accept: "application/json" } });
+      if (!res.ok) return null;
+      const p = (await res.json()) as { url?: string; username?: string; last_online?: number };
+      return { name: p.url?.split("/member/")[1] || p.username || name, at: (p.last_online ?? 0) * 1000 };
+    }
+    const res = await fetch(`https://lichess.org/api/user/${encodeURIComponent(name)}`, { headers: { Accept: "application/json" } });
+    if (!res.ok) return null;
+    const p = (await res.json()) as { username?: string; seenAt?: number; disabled?: boolean };
+    return p.disabled ? null : { name: p.username || name, at: p.seenAt ?? 0 };
+  } catch {
+    return null;
+  }
+}
+
+export interface Lookalike {
+  site: GameSite;
+  /** the name that was typed and when it was last online */
+  typed: string;
+  typedAt: number;
+  /** the active lookalike */
+  name: string;
+  at: number;
+}
+
+const lookalikeCache = new Map<string, Promise<Lookalike | null>>();
+
+/**
+ * If `name` has been quiet for a month and a lookalike name (0/O, 1/l/I) has been online more
+ * recently, returns that one: "OITIJYA" when the player meant "0itijya". Null otherwise.
+ */
+export function findLookalike(site: GameSite, name: string): Promise<Lookalike | null> {
+  const key = `${site}:${name.toLowerCase()}`;
+  let p = lookalikeCache.get(key);
+  if (!p) {
+    p = (async () => {
+      const typed = await lastOnline(site, name);
+      if (typed && Date.now() - typed.at < QUIET_MS) return null;
+      const found = (await Promise.all(lookalikesOf(name).map((n) => lastOnline(site, n)))).filter((x): x is { name: string; at: number } => !!x);
+      const best = found.sort((a, b) => b.at - a.at)[0];
+      if (!best || best.at <= (typed?.at ?? 0) + QUIET_MS) return null;
+      return { site, typed: typed?.name ?? name, typedAt: typed?.at ?? 0, name: best.name, at: best.at };
+    })();
+    lookalikeCache.set(key, p);
+  }
+  return p;
+}
