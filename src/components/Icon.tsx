@@ -25,6 +25,7 @@ import {
   CloudOff,
   Copy,
   Dices,
+  Download,
   Ellipsis,
   Eraser,
   Eye,
@@ -179,6 +180,7 @@ export const ICONS = {
   mail: Mail,
   key: KeyRound,
   offline: CloudOff,
+  download: Download,
 } satisfies Record<string, ComponentType<CustomIconProps>>;
 
 export type IconName = keyof typeof ICONS;

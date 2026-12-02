@@ -16,6 +16,13 @@ import { PrizePill } from "../components/Prize";
 
 type ArenaMode = "puzzle" | "position";
 
+// the newest Android build: every GitHub release of the app carries a copy named PeakChess.apk
+const APP_DOWNLOAD = "https://github.com/AuvroIslam/PeakChessMobile/releases/latest/download/PeakChess.apk";
+// no Android app on iPhone and iPad (iPadOS reports itself as a Mac with touch)
+const IS_IOS =
+  typeof navigator !== "undefined" &&
+  (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+
 const MODES: Record<ArenaMode, { label: string; icon: IconName; title: string; lead: string }> = {
   puzzle: {
     label: "Puzzles",
@@ -267,6 +274,19 @@ export function HomePage() {
               Make a link
             </Link>
           </div>
+
+          {!IS_IOS && (
+            <div className="fcard home-app">
+              <div className="home-friend-text">
+                <h2 className="fcard-title">Android app</h2>
+                <p className="fcard-sub">Same account and rating, on your phone.</p>
+              </div>
+              <a href={APP_DOWNLOAD} className="btn home-app-btn" download>
+                <Icon name="download" size={19} />
+                Get the app
+              </a>
+            </div>
+          )}
         </aside>
       </div>
     </div>
