@@ -1,6 +1,7 @@
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Sidebar, isActive, type NavItem } from "./components/Sidebar";
-import { APP_DOWNLOAD, IS_IOS } from "./lib/androidApp";
+import { APP_DOWNLOAD, IS_IOS, onAppLink } from "./lib/androidApp";
+import { AppModal } from "./components/AppModal";
 import { useAuth } from "./lib/auth";
 import { Icon } from "./components/Icon";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -119,13 +120,14 @@ export function App() {
           </NavLink>
         ))}
         {!IS_IOS && (
-          <a href={APP_DOWNLOAD} className="bottom-app" title="Get the Android app" download>
+          <a href={APP_DOWNLOAD} className="bottom-app" title="Get the Android app" onClick={onAppLink}>
             <Icon name="download" size={22} />
             App
           </a>
         )}
       </nav>
       <PrizeModal />
+      <AppModal />
     </div>
   );
 }

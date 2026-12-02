@@ -7,7 +7,7 @@ import { useAuth } from "../lib/auth";
 import { Icon, type IconName } from "./Icon";
 import { PloChip } from "./PloChip";
 import { UserMenu } from "./UserMenu";
-import { APP_DOWNLOAD, IS_IOS } from "../lib/androidApp";
+import { APP_DOWNLOAD, IS_IOS, onAppLink } from "../lib/androidApp";
 
 export interface NavItem {
   to: string;
@@ -62,7 +62,7 @@ export function Sidebar({ items }: { items: NavItem[] }) {
         ))}
         {/* after the pages (the sliding highlight counts .side-link from the top, so this stays last) */}
         {!IS_IOS && (
-          <a href={APP_DOWNLOAD} className="side-link side-app" title="Get the Android app" download>
+          <a href={APP_DOWNLOAD} className="side-link side-app" title="Get the Android app" onClick={onAppLink}>
             <Icon name="download" size={21} />
             <span className="side-label">Android app</span>
           </a>

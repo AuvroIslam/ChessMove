@@ -13,7 +13,7 @@ import { LeaderLine, LeaderSkeleton, useLeaderboard } from "./LeaderboardPage";
 import { HERO_PAIR, HERO_PUZZLE, useRunBests } from "./RunsPage";
 import { AuthButtons } from "../components/AuthButtons";
 import { PrizePill } from "../components/Prize";
-import { APP_DOWNLOAD, IS_IOS } from "../lib/androidApp";
+import { APP_DOWNLOAD, IS_IOS, onAppLink } from "../lib/androidApp";
 
 type ArenaMode = "puzzle" | "position";
 
@@ -276,7 +276,7 @@ export function HomePage() {
                 <h2 className="fcard-title">Android app</h2>
                 <p className="fcard-sub">Same account and rating, on your phone.</p>
               </div>
-              <a href={APP_DOWNLOAD} className="btn home-app-btn" download>
+              <a href={APP_DOWNLOAD} className="btn home-app-btn" onClick={onAppLink}>
                 <Icon name="download" size={19} />
                 Get the app
               </a>
