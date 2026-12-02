@@ -13,15 +13,10 @@ import { LeaderLine, LeaderSkeleton, useLeaderboard } from "./LeaderboardPage";
 import { HERO_PAIR, HERO_PUZZLE, useRunBests } from "./RunsPage";
 import { AuthButtons } from "../components/AuthButtons";
 import { PrizePill } from "../components/Prize";
+import { APP_DOWNLOAD, IS_IOS } from "../lib/androidApp";
 
 type ArenaMode = "puzzle" | "position";
 
-// the newest Android build: every GitHub release of the app carries a copy named PeakChess.apk
-const APP_DOWNLOAD = "https://github.com/AuvroIslam/PeakChessMobile/releases/latest/download/PeakChess.apk";
-// no Android app on iPhone and iPad (iPadOS reports itself as a Mac with touch)
-const IS_IOS =
-  typeof navigator !== "undefined" &&
-  (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
 
 const MODES: Record<ArenaMode, { label: string; icon: IconName; title: string; lead: string }> = {
   puzzle: {

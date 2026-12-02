@@ -7,6 +7,7 @@ import { useAuth } from "../lib/auth";
 import { Icon, type IconName } from "./Icon";
 import { PloChip } from "./PloChip";
 import { UserMenu } from "./UserMenu";
+import { APP_DOWNLOAD, IS_IOS } from "../lib/androidApp";
 
 export interface NavItem {
   to: string;
@@ -60,6 +61,13 @@ export function Sidebar({ items }: { items: NavItem[] }) {
           </NavLink>
         ))}
       </nav>
+
+      {!IS_IOS && (
+        <a href={APP_DOWNLOAD} className="side-link side-app" title="Get the Android app" download>
+          <Icon name="download" size={21} />
+          <span className="side-label">Android app</span>
+        </a>
+      )}
 
       <div className="side-foot">
         {profile && (

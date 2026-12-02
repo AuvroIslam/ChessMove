@@ -133,6 +133,18 @@
 .side-cta:hover .icon {
   transform: rotate(-12deg) scale(1.1);
 }
+/* the Android app download, pinned just above the foot */
+.side-app {
+  margin-top: auto;
+  margin-bottom: 8px;
+  color: var(--book-green);
+}
+.side-app:hover {
+  color: var(--green-hover);
+}
+.side-app + .side-foot {
+  margin-top: 0;
+}
 .side-foot {
   display: flex;
   align-items: center;
