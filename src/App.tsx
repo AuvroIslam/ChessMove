@@ -1,5 +1,6 @@
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Sidebar, isActive, type NavItem } from "./components/Sidebar";
+import { APP_DOWNLOAD, IS_IOS } from "./lib/androidApp";
 import { useAuth } from "./lib/auth";
 import { Icon } from "./components/Icon";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -38,12 +39,12 @@ const TOOL_PATHS = ["/tools", "/play", "/practice", "/review", "/analysis"];
 const HOME: NavItem = { to: "/", label: "Home", short: "Home", icon: "home" };
 const ARENA: NavItem = { to: "/arena", label: "Arena", short: "Arena", icon: "swords" };
 const RUNS: NavItem = { to: "/runs", label: "Runs", short: "Runs", icon: "runs" };
-const RANKS: NavItem = { to: "/leaderboard", label: "Leaderboard", short: "Ranks", icon: "trophy", also: ["/profile"] };
 const LEARN: NavItem = { to: "/learn", label: "Learn", short: "Learn", icon: "learn", also: LEARN_PATHS };
 const TOOLS: NavItem = { to: "/tools", label: "Tools", short: "Tools", icon: "engine", also: TOOL_PATHS };
 
-/** Desktop sidebar and the phone bottom bar: the same five places. */
-const NAV: NavItem[] = [HOME, ARENA, RUNS, RANKS, LEARN, TOOLS];
+/** Desktop sidebar and the phone bottom bar: the same five places, then the Android app download.
+ *  The leaderboard is reached from Home ("See all") and the arena. */
+const NAV: NavItem[] = [HOME, ARENA, RUNS, LEARN, TOOLS];
 
 export function App() {
   const location = useLocation();
@@ -117,6 +118,12 @@ export function App() {
             {n.short}
           </NavLink>
         ))}
+        {!IS_IOS && (
+          <a href={APP_DOWNLOAD} className="bottom-app" title="Get the Android app" download>
+            <Icon name="download" size={22} />
+            App
+          </a>
+        )}
       </nav>
       <PrizeModal />
     </div>

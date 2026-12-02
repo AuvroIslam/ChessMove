@@ -60,14 +60,14 @@ export function Sidebar({ items }: { items: NavItem[] }) {
             <span className="side-label">{n.label}</span>
           </NavLink>
         ))}
+        {/* after the pages (the sliding highlight counts .side-link from the top, so this stays last) */}
+        {!IS_IOS && (
+          <a href={APP_DOWNLOAD} className="side-link side-app" title="Get the Android app" download>
+            <Icon name="download" size={21} />
+            <span className="side-label">Android app</span>
+          </a>
+        )}
       </nav>
-
-      {!IS_IOS && (
-        <a href={APP_DOWNLOAD} className="side-link side-app" title="Get the Android app" download>
-          <Icon name="download" size={21} />
-          <span className="side-label">Android app</span>
-        </a>
-      )}
 
       <div className="side-foot">
         {profile && (
